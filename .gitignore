@@ -1,0 +1,9 @@
+/vendor/
+/composer.phar
+/.env
+/config/local.php
+/uploads/requests/*
+!/uploads/requests/.htaccess
+/storage/logs/*
+/.phpunit.result.cache
+/node_modules/

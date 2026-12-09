@@ -1,0 +1,7 @@
+# Disable PHP execution in this directory
+php_flag engine off
+
+# Only allow image file types
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|pht|phar|phps)$">
+    Deny from all
+</FilesMatch>
