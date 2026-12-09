@@ -30,6 +30,33 @@ interface ServiceRequestRepositoryInterface
      */
     public function cancel(int $id, int $cancelledBy, ?string $reason): bool;
 
+    /**
+     * FR-3.1 feed: pending requests in the technician's category, optionally filtered by area
+     * (district / address contains the text), with the technician's own offer joined in.
+     * Customer contact details are not selected.
+     *
+     * @return ServiceRequest[] emergencies first, then newest
+     */
+    public function openForTechnician(int $categoryId, int $technicianId, ?string $area = null): array;
+
+    /** Read-only list of pending requests in every other category. @return ServiceRequest[] */
+    public function openOutsideCategory(int $categoryId): array;
+
+    /**
+     * Requests assigned to the technician in the given statuses, with customer contact,
+     * agreed offer and (for completed jobs) the review.
+     *
+     * @param string[] $statuses
+     * @return ServiceRequest[]
+     */
+    public function jobsForTechnician(int $technicianId, array $statuses): array;
+
+    /** FR-3.3 accepted → in_progress, only by the assigned technician. */
+    public function startJob(int $id, int $technicianId): bool;
+
+    /** FR-3.3 in_progress → completed (sets completed_at, bumps completed_jobs) in one transaction. */
+    public function completeJob(int $id, int $technicianId): bool;
+
     /** @return RequestAttachment[] */
     public function attachments(int $requestId): array;
 

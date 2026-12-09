@@ -2,6 +2,7 @@
 /** @var App\Models\User $user  @var App\Models\TechnicianProfile|null $profile  @var array<string, int> $stats */
 $specialty = $profile?->categoryName() ?? 'your specialty';
 ?>
+<?= $this->partial('partials/verification-banner', ['profile' => $profile]) ?>
 <div class="welcome-banner">
     <div class="welcome-banner-text">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;">

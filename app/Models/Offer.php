@@ -44,6 +44,10 @@ final class Offer extends Model
                 'rating_avg'          => self::floatOrNull($row, 'rating_avg'),
                 'rating_count'        => (int) ($row['rating_count'] ?? 0),
                 'completed_jobs'      => (int) ($row['completed_jobs'] ?? 0),
+                'request_title'       => self::stringOrNull($row, 'request_title'),
+                'request_status'      => self::stringOrNull($row, 'request_status'),
+                'request_budget'      => self::floatOrNull($row, 'request_budget'),
+                'category_name'       => self::stringOrNull($row, 'category_name'),
             ]
         );
     }
@@ -111,6 +115,32 @@ final class Offer extends Model
     public function createdAt(): ?string
     {
         return $this->createdAt;
+    }
+
+    public function requestTitle(): ?string
+    {
+        return $this->extra['request_title'] ?? null;
+    }
+
+    public function requestStatus(): ?string
+    {
+        return $this->extra['request_status'] ?? null;
+    }
+
+    public function requestBudget(): ?float
+    {
+        return $this->extra['request_budget'] ?? null;
+    }
+
+    public function categoryName(): ?string
+    {
+        return $this->extra['category_name'] ?? null;
+    }
+
+    /** FR-3.2: editable / withdrawable only while both offer and request are open. */
+    public function isEditable(): bool
+    {
+        return $this->isPending() && ($this->requestStatus() ?? 'pending') === 'pending';
     }
 
     public function technicianName(): string

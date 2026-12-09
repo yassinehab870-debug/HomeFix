@@ -8,6 +8,7 @@ use App\Core\Config;
 use App\Core\Database;
 use App\Database\Migrator;
 use App\Models\CustomerProfile;
+use App\Models\Offer;
 use App\Models\RequestAttachment;
 use App\Models\Review;
 use App\Models\ServiceRequest;
@@ -301,5 +302,72 @@ final class RepositoriesTest extends TestCase
         $reviews->update((int) $review->id(), 5, null);
         self::assertSame(5, $reviews->findByRequest((int) $request->id())?->rating());
         self::assertSame($before->ratingCount() + 1, $users->technicianProfile($ahmed)->ratingCount());
+    }
+
+    public function testTechnicianFeedOfferLifecycleAndJobProgress(): void
+    {
+        $users = new UserRepository($this->db());
+        $requests = new ServiceRequestRepository($this->db());
+        $offers = new OfferRepository($this->db());
+        $mona = (int) $users->findByEmail('mona.khalil@example.com', User::ROLE_CUSTOMER)?->id();
+        $youssef = (int) $users->findByEmail('youssef.nabil@example.com', User::ROLE_TECHNICIAN)?->id();
+        $plumbing = (int) $users->technicianProfile($youssef)?->categoryId();
+        $jobsBefore = (int) $users->technicianProfile($youssef)?->completedJobs();
+
+        $id = (int) $requests->create(new ServiceRequest(null, $mona, $plumbing, 'Feed target', 'A description that is long enough.', 'Emergency', 'pending', null, 300.0, 'Zamalek_100%'))->id();
+
+        // Feed: own category, area filter with LIKE wildcards escaped, emergencies first, no customer contact.
+        $feed = $requests->openForTechnician($plumbing, $youssef);
+        self::assertSame($id, $feed[0]->id(), 'Emergency first');
+        self::assertNull($feed[0]->customerPhone());
+        self::assertSame([$id], array_map(static fn ($r) => $r->id(), $requests->openForTechnician($plumbing, $youssef, '_100%')));
+        self::assertSame([], $requests->openForTechnician($plumbing, $youssef, 'Zamalek_1000'));
+        self::assertNotContains($id, array_map(static fn ($r) => $r->id(), $requests->openOutsideCategory($plumbing)));
+
+        // Offer: submit, edit, withdraw, re-open as the same row.
+        $offer = $offers->submit(new Offer(null, $id, $youssef, 280.0, '1 hour', true, 'n'));
+        self::assertSame('pending', $requests->openForTechnician($plumbing, $youssef, 'Zamalek')[0]->myOfferStatus());
+        self::assertTrue($offers->updateTerms((int) $offer->id(), $youssef, 260.0, '2 hours', false, null));
+        self::assertTrue($offers->updateTerms((int) $offer->id(), $youssef, 260.0, '2 hours', false, null), 'Unchanged save still succeeds');
+        self::assertFalse($offers->updateTerms((int) $offer->id(), $youssef + 1000, 1.0, 'x', false, null), 'Only the owner');
+        self::assertTrue($offers->withdraw((int) $offer->id(), $youssef));
+        self::assertFalse($offers->withdraw((int) $offer->id(), $youssef), 'Already withdrawn');
+        $again = $offers->submit(new Offer(null, $id, $youssef, 250.0, 'Today', false));
+        self::assertSame($offer->id(), $again->id());
+        self::assertSame('pending', $again->status());
+        self::assertSame(250.0, $again->price());
+        self::assertSame('Feed target', $offers->forTechnician($youssef)[0]->requestTitle());
+
+        // Accept, then job progress by the assigned technician only.
+        self::assertNotNull($offers->accept($id, (int) $again->id()));
+        self::assertFalse($offers->updateTerms((int) $again->id(), $youssef, 1.0, 'x', false, null), 'Locked after acceptance');
+        self::assertFalse($requests->completeJob($id, $youssef), 'Must start first');
+        self::assertFalse($requests->startJob($id, $youssef + 1000));
+        self::assertTrue($requests->startJob($id, $youssef));
+
+        $active = $requests->jobsForTechnician($youssef, ['accepted', 'in_progress']);
+        $job = array_values(array_filter($active, static fn ($r) => $r->id() === $id))[0];
+        self::assertSame('01223456789', $job->customerPhone(), 'Contact visible once assigned');
+        self::assertSame('in_progress', $job->status());
+
+        self::assertTrue($requests->completeJob($id, $youssef));
+        self::assertFalse($requests->completeJob($id, $youssef), 'Only once');
+        self::assertSame($jobsBefore + 1, $users->technicianProfile($youssef)?->completedJobs());
+        $done = $requests->findById($id);
+        self::assertSame('completed', $done?->status());
+        self::assertNotNull($done?->completedAt());
+    }
+
+    public function testCompletedJobsCarryTheReviewIncludingHiddenFlag(): void
+    {
+        $requests = new ServiceRequestRepository($this->db());
+        $hossam = (int) (new UserRepository($this->db()))->findByEmail('hossam.ibrahim@example.com', User::ROLE_TECHNICIAN)?->id();
+        $completed = $requests->jobsForTechnician($hossam, ['completed']);
+
+        self::assertNotEmpty($completed);
+        $reviewed = array_values(array_filter($completed, static fn ($r) => $r->extra('review_rating') !== null));
+        self::assertNotEmpty($reviewed);
+        self::assertIsBool($reviewed[0]->extra('review_hidden'));
+        self::assertSame([], $requests->jobsForTechnician($hossam, ['bogus']));
     }
 }

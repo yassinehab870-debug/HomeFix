@@ -1072,3 +1072,13 @@ a.topbar-user:hover strong {
 [data-filter-empty][hidden] {
     display: none !important;
 }
+
+/* ===== Checkpoint 5: technician panels (additive) ===== */
+[data-panel][hidden] {
+    display: none !important;
+}
+
+button[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed !important;
+}

@@ -66,6 +66,61 @@ final class InMemoryServiceRequestRepository implements ServiceRequestRepository
         return true;
     }
 
+    public function openForTechnician(int $categoryId, int $technicianId, ?string $area = null): array
+    {
+        $rows = array_filter($this->rows, static fn (array $r): bool => $r['status'] === RequestStatus::PENDING
+            && $r['category_id'] === $categoryId
+            && ($area === null || $area === '' || stripos((string) ($r['district'] ?? ''), $area) !== false));
+        $out = [];
+        foreach ($rows as $row) {
+            $mine = $this->offers?->findForTechnician((int) $row['id'], $technicianId);
+            $out[] = ServiceRequest::fromRow($row + [
+                'my_offer_id' => $mine?->id(), 'my_offer_status' => $mine?->status(), 'my_offer_price' => $mine?->price(),
+            ]);
+        }
+        return $out;
+    }
+
+    public function openOutsideCategory(int $categoryId): array
+    {
+        $rows = array_filter($this->rows, static fn (array $r): bool => $r['status'] === RequestStatus::PENDING && $r['category_id'] !== $categoryId);
+        return array_values(array_map([ServiceRequest::class, 'fromRow'], $rows));
+    }
+
+    public function jobsForTechnician(int $technicianId, array $statuses): array
+    {
+        $rows = array_filter($this->rows, static fn (array $r): bool => ($r['assigned_technician_id'] ?? null) === $technicianId
+            && in_array($r['status'], $statuses, true));
+        return array_values(array_map([ServiceRequest::class, 'fromRow'], $rows));
+    }
+
+    public function startJob(int $id, int $technicianId): bool
+    {
+        return $this->move($id, $technicianId, RequestStatus::ACCEPTED, RequestStatus::IN_PROGRESS);
+    }
+
+    public function completeJob(int $id, int $technicianId): bool
+    {
+        if (!$this->move($id, $technicianId, RequestStatus::IN_PROGRESS, RequestStatus::COMPLETED)) {
+            return false;
+        }
+        $this->rows[$id]['completed_at'] = '2026-12-09 12:00:00';
+        $this->completedJobs[$technicianId] = ($this->completedJobs[$technicianId] ?? 0) + 1;
+        return true;
+    }
+
+    /** @var array<int, int> technician id => completed jobs counted by completeJob */
+    public array $completedJobs = [];
+
+    private function move(int $id, int $technicianId, string $from, string $to): bool
+    {
+        if (($this->rows[$id]['assigned_technician_id'] ?? null) !== $technicianId || ($this->rows[$id]['status'] ?? null) !== $from) {
+            return false;
+        }
+        $this->rows[$id]['status'] = $to;
+        return true;
+    }
+
     public function attachments(int $requestId): array
     {
         return array_values(array_filter($this->attachments, static fn (RequestAttachment $a): bool => $a->requestId() === $requestId));
@@ -89,11 +144,11 @@ final class InMemoryServiceRequestRepository implements ServiceRequestRepository
     }
 
     /** Test helper: put a request straight into a given state. */
-    public function seed(int $customerId, string $status = RequestStatus::PENDING, ?int $technicianId = null): int
+    public function seed(int $customerId, string $status = RequestStatus::PENDING, ?int $technicianId = null, int $categoryId = 1, ?float $budget = null, ?string $district = null): int
     {
         $id = count($this->rows) + 1;
         $this->rows[$id] = [
-            'id' => $id, 'customer_id' => $customerId, 'category_id' => 1, 'title' => "Request {$id}",
+            'id' => $id, 'customer_id' => $customerId, 'category_id' => $categoryId, 'budget_egp' => $budget, 'district' => $district, 'title' => "Request {$id}",
             'description' => 'A description that is long enough.', 'urgency' => 'Flexible', 'status' => $status,
             'assigned_technician_id' => $technicianId, 'created_at' => '2026-12-01 10:00:00',
         ];

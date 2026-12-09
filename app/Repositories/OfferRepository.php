@@ -13,8 +13,10 @@ final class OfferRepository extends Repository implements OfferRepositoryInterfa
 {
     private const SELECT = "
         SELECT o.*, u.full_name AS technician_name, u.status AS technician_status,
-               tp.is_verified, tp.rating_avg, tp.rating_count, tp.completed_jobs
+               tp.is_verified, tp.rating_avg, tp.rating_count, tp.completed_jobs,
+               r.title AS request_title, r.status AS request_status, r.budget_egp AS request_budget
         FROM offers o
+        JOIN service_requests r ON r.id = o.request_id
         JOIN users u ON u.id = o.technician_id
         LEFT JOIN technician_profiles tp ON tp.user_id = u.id";
 
@@ -28,6 +30,68 @@ final class OfferRepository extends Repository implements OfferRepositoryInterfa
     {
         $row = $this->fetchOne(self::SELECT . ' WHERE o.id = ?', [$id]);
         return $row === null ? null : Offer::fromRow($row);
+    }
+
+    public function forTechnician(int $technicianId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT o.*, r.title AS request_title, r.status AS request_status, r.budget_egp AS request_budget, c.name AS category_name
+             FROM offers o
+             JOIN service_requests r ON r.id = o.request_id
+             JOIN categories c ON c.id = r.category_id
+             WHERE o.technician_id = ?
+             ORDER BY FIELD(o.status, \'pending\', \'accepted\', \'rejected\', \'withdrawn\'), o.updated_at DESC, o.id DESC',
+            [$technicianId]
+        );
+        return array_map([Offer::class, 'fromRow'], $rows);
+    }
+
+    public function findForTechnician(int $requestId, int $technicianId): ?Offer
+    {
+        $row = $this->fetchOne(
+            'SELECT o.*, r.title AS request_title, r.status AS request_status, r.budget_egp AS request_budget
+             FROM offers o JOIN service_requests r ON r.id = o.request_id
+             WHERE o.request_id = ? AND o.technician_id = ?',
+            [$requestId, $technicianId]
+        );
+        return $row === null ? null : Offer::fromRow($row);
+    }
+
+    public function submit(Offer $offer): Offer
+    {
+        $this->execute(
+            'INSERT INTO offers (request_id, technician_id, price_egp, eta_or_duration, includes_materials, note, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE price_egp = VALUES(price_egp), eta_or_duration = VALUES(eta_or_duration),
+                 includes_materials = VALUES(includes_materials), note = VALUES(note), status = VALUES(status)',
+            [$offer->requestId(), $offer->technicianId(), $offer->price(), $offer->eta(), (int) $offer->includesMaterials(), $offer->note(), OfferStatus::PENDING]
+        );
+        return $this->findForTechnician($offer->requestId(), $offer->technicianId()) ?? $offer;
+    }
+
+    public function updateTerms(int $id, int $technicianId, float $price, string $eta, bool $includesMaterials, ?string $note): bool
+    {
+        $statement = $this->pdo()->prepare(
+            'UPDATE offers o JOIN service_requests r ON r.id = o.request_id
+             SET o.price_egp = ?, o.eta_or_duration = ?, o.includes_materials = ?, o.note = ?
+             WHERE o.id = ? AND o.technician_id = ? AND o.status = ? AND r.status = ?'
+        );
+        $statement->execute([$price, $eta, (int) $includesMaterials, $note, $id, $technicianId, OfferStatus::PENDING, RequestStatus::PENDING]);
+        // rowCount is 0 for an unchanged save; confirm the offer is still editable.
+        return $statement->rowCount() > 0 || $this->scalar(
+            'SELECT COUNT(*) FROM offers o JOIN service_requests r ON r.id = o.request_id
+             WHERE o.id = ? AND o.technician_id = ? AND o.status = ? AND r.status = ?',
+            [$id, $technicianId, OfferStatus::PENDING, RequestStatus::PENDING]
+        ) > 0;
+    }
+
+    public function withdraw(int $id, int $technicianId): bool
+    {
+        return $this->execute(
+            'UPDATE offers o JOIN service_requests r ON r.id = o.request_id SET o.status = ?
+             WHERE o.id = ? AND o.technician_id = ? AND o.status = ? AND r.status = ?',
+            [OfferStatus::WITHDRAWN, $id, $technicianId, OfferStatus::PENDING, RequestStatus::PENDING]
+        ) === 1;
     }
 
     public function accept(int $requestId, int $offerId): ?array

@@ -7,6 +7,8 @@
  *  - [data-filter-input="selector"] hides items whose text does not contain the query.
  *  - [data-category-pill="id"] buttons set the [data-category-select] in the same form.
  *  - select[data-autosubmit] submits its form on change (offer sorting).
+ *  - [data-panel-toggle="id"] shows / hides the [data-panel] with that id; buttons sharing a
+ *    data-panel-group close each other's panels. [data-panel-close] hides its panel.
  */
 (function () {
     'use strict';
@@ -90,6 +92,31 @@
         });
         select.addEventListener('change', sync);
         form.addEventListener('reset', function () { setTimeout(sync, 0); });
+    });
+
+    document.querySelectorAll('[data-panel-toggle]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var panel = document.getElementById(button.getAttribute('data-panel-toggle'));
+            if (!panel) { return; }
+            var group = button.getAttribute('data-panel-group');
+            if (group) {
+                document.querySelectorAll('[data-panel-group="' + group + '"]').forEach(function (other) {
+                    var otherPanel = document.getElementById(other.getAttribute('data-panel-toggle'));
+                    if (otherPanel && otherPanel !== panel) { otherPanel.hidden = true; }
+                });
+            }
+            panel.hidden = !panel.hidden;
+            if (!panel.hidden) {
+                var first = panel.querySelector('input:not([type=hidden]), textarea');
+                if (first) { first.focus(); }
+            }
+        });
+    });
+    document.querySelectorAll('[data-panel-close]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var panel = button.closest('[data-panel]');
+            if (panel) { panel.hidden = true; }
+        });
     });
 
     document.querySelectorAll('select[data-autosubmit]').forEach(function (select) {

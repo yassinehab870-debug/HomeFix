@@ -10,6 +10,7 @@ use App\Controllers\HomeController;
 use App\Controllers\NotificationController;
 use App\Controllers\ProfileController;
 use App\Controllers\RegisterController;
+use App\Controllers\TechnicianController;
 use App\Core\Router;
 
 /*
@@ -58,6 +59,17 @@ return static function (Router $router): void {
     // ----- Technician -----
     $router->group(['auth', 'role:technician'], static function (Router $r): void {
         $r->get('/technician/dashboard', [DashboardController::class, 'technician']);
+        // FR-3.1–3.4
+        $r->get('/technician/requests', [TechnicianController::class, 'feed']);
+        $r->get('/technician/requests/other', [TechnicianController::class, 'other']);
+        $r->post('/technician/requests/{id:\d+}/offers', [TechnicianController::class, 'submitOffer']);
+        $r->get('/technician/offers', [TechnicianController::class, 'offers']);
+        $r->post('/technician/offers/{id:\d+}', [TechnicianController::class, 'updateOffer']);
+        $r->post('/technician/offers/{id:\d+}/withdraw', [TechnicianController::class, 'withdrawOffer']);
+        $r->get('/technician/jobs', [TechnicianController::class, 'jobs']);
+        $r->post('/technician/jobs/{id:\d+}/start', [TechnicianController::class, 'startJob']);
+        $r->post('/technician/jobs/{id:\d+}/complete', [TechnicianController::class, 'completeJob']);
+        $r->get('/technician/reviews', [TechnicianController::class, 'reviews']);
     });
 
     // ----- Admin -----

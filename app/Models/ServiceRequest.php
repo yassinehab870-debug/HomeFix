@@ -68,6 +68,17 @@ final class ServiceRequest extends Model
                 'pending_offers'       => (int) ($row['pending_offers'] ?? 0),
                 'review_id'            => self::intOrNull($row, 'review_id'),
                 'attachment_count'     => (int) ($row['attachment_count'] ?? 0),
+                // Technician views
+                'customer_phone'       => self::stringOrNull($row, 'customer_phone'),
+                'customer_address'     => self::stringOrNull($row, 'customer_address'),
+                'total_offers'         => (int) ($row['total_offers'] ?? 0),
+                'my_offer_id'          => self::intOrNull($row, 'my_offer_id'),
+                'my_offer_status'      => self::stringOrNull($row, 'my_offer_status'),
+                'my_offer_price'       => self::floatOrNull($row, 'my_offer_price'),
+                'includes_materials'   => (bool) ($row['includes_materials'] ?? false),
+                'review_rating'        => self::intOrNull($row, 'review_rating'),
+                'review_comment'       => self::stringOrNull($row, 'review_comment'),
+                'review_hidden'        => (bool) ($row['review_hidden'] ?? false),
             ]
         );
     }
@@ -218,6 +229,48 @@ final class ServiceRequest extends Model
     public function attachmentCount(): int
     {
         return (int) ($this->extra['attachment_count'] ?? 0);
+    }
+
+    /** A joined, read-only column (see fromRow). */
+    public function extra(string $key): mixed
+    {
+        return $this->extra[$key] ?? null;
+    }
+
+    public function customerPhone(): ?string
+    {
+        return $this->extra['customer_phone'] ?? null;
+    }
+
+    /** Where the technician goes: the request's exact address, else the customer's profile address. */
+    public function visitAddress(): ?string
+    {
+        return $this->locationDetails ?? ($this->extra['customer_address'] ?? null);
+    }
+
+    public function totalOffers(): int
+    {
+        return (int) ($this->extra['total_offers'] ?? 0);
+    }
+
+    public function myOfferId(): ?int
+    {
+        return $this->extra['my_offer_id'] ?? null;
+    }
+
+    public function myOfferStatus(): ?string
+    {
+        return $this->extra['my_offer_status'] ?? null;
+    }
+
+    public function myOfferPrice(): ?float
+    {
+        return $this->extra['my_offer_price'] ?? null;
+    }
+
+    public function isAssignedTo(int $technicianId): bool
+    {
+        return $this->assignedTechnicianId === $technicianId;
     }
 
     public function isOwnedBy(int $userId): bool

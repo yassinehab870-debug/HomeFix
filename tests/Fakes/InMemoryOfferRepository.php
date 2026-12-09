@@ -40,7 +40,72 @@ final class InMemoryOfferRepository implements OfferRepositoryInterface
 
     public function findById(int $id): ?Offer
     {
-        return isset($this->rows[$id]) ? Offer::fromRow($this->rows[$id]) : null;
+        return isset($this->rows[$id]) ? $this->hydrate($this->rows[$id]) : null;
+    }
+
+    public function forTechnician(int $technicianId): array
+    {
+        $rows = array_filter($this->rows, static fn (array $r): bool => $r['technician_id'] === $technicianId);
+        return array_values(array_map(fn (array $r) => $this->hydrate($r), $rows));
+    }
+
+    public function findForTechnician(int $requestId, int $technicianId): ?Offer
+    {
+        foreach ($this->rows as $row) {
+            if ($row['request_id'] === $requestId && $row['technician_id'] === $technicianId) {
+                return $this->hydrate($row);
+            }
+        }
+        return null;
+    }
+
+    public function submit(Offer $offer): Offer
+    {
+        $existing = $this->findForTechnician($offer->requestId(), $offer->technicianId());
+        $id = $existing?->id() ?? count($this->rows) + 1;
+        $this->rows[$id] = [
+            'id' => $id, 'request_id' => $offer->requestId(), 'technician_id' => $offer->technicianId(),
+            'price_egp' => $offer->price(), 'eta_or_duration' => $offer->eta(), 'includes_materials' => $offer->includesMaterials(),
+            'note' => $offer->note(), 'status' => OfferStatus::PENDING, 'technician_status' => 'active', 'is_verified' => 1,
+            'technician_name' => 'Tech ' . $offer->technicianId(), 'rating_avg' => null, 'completed_jobs' => 0,
+        ];
+        return $this->hydrate($this->rows[$id]);
+    }
+
+    public function updateTerms(int $id, int $technicianId, float $price, string $eta, bool $includesMaterials, ?string $note): bool
+    {
+        if (!$this->editable($id, $technicianId)) {
+            return false;
+        }
+        $this->rows[$id] = ['price_egp' => $price, 'eta_or_duration' => $eta, 'includes_materials' => $includesMaterials, 'note' => $note] + $this->rows[$id];
+        return true;
+    }
+
+    public function withdraw(int $id, int $technicianId): bool
+    {
+        if (!$this->editable($id, $technicianId)) {
+            return false;
+        }
+        $this->rows[$id]['status'] = OfferStatus::WITHDRAWN;
+        return true;
+    }
+
+    private function editable(int $id, int $technicianId): bool
+    {
+        $row = $this->rows[$id] ?? null;
+        return $row !== null && $row['technician_id'] === $technicianId && $row['status'] === OfferStatus::PENDING
+            && ($this->requests?->rows[$row['request_id']]['status'] ?? RequestStatus::PENDING) === RequestStatus::PENDING;
+    }
+
+    /** @param array<string, mixed> $row */
+    private function hydrate(array $row): Offer
+    {
+        $request = $this->requests?->rows[$row['request_id']] ?? [];
+        return Offer::fromRow($row + [
+            'request_title' => $request['title'] ?? null,
+            'request_status' => $request['status'] ?? null,
+            'request_budget' => $request['budget_egp'] ?? null,
+        ]);
     }
 
     public function accept(int $requestId, int $offerId): ?array

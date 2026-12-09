@@ -93,6 +93,111 @@ final class ServiceRequestRepository extends Repository implements ServiceReques
         });
     }
 
+    public function openForTechnician(int $categoryId, int $technicianId, ?string $area = null): array
+    {
+        $sql = "SELECT r.id, r.customer_id, r.category_id, r.title, r.description, r.urgency, r.status, r.preferred_time,
+                       r.budget_egp, r.district, r.created_at, c.name AS category_name,
+                       (SELECT COUNT(*) FROM offers o WHERE o.request_id = r.id AND o.status IN ('pending', 'accepted')) AS total_offers,
+                       (SELECT COUNT(*) FROM request_attachments a WHERE a.request_id = r.id) AS attachment_count,
+                       mo.id AS my_offer_id, mo.status AS my_offer_status, mo.price_egp AS my_offer_price
+                FROM service_requests r
+                JOIN categories c ON c.id = r.category_id
+                LEFT JOIN offers mo ON mo.request_id = r.id AND mo.technician_id = ?
+                WHERE r.status = ? AND r.category_id = ?";
+        $params = [$technicianId, RequestStatus::PENDING, $categoryId];
+        $area = trim((string) $area);
+        if ($area !== '') {
+            $sql .= ' AND r.district LIKE ?';
+            $params[] = '%' . addcslashes($area, '%_\\') . '%';
+        }
+        $sql .= " ORDER BY FIELD(r.urgency, 'Emergency', 'Today', 'Within 3 days', 'Flexible'), r.created_at DESC, r.id DESC";
+
+        return $this->withAttachments(array_map([ServiceRequest::class, 'fromRow'], $this->fetchAll($sql, $params)));
+    }
+
+    public function openOutsideCategory(int $categoryId): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT r.id, r.customer_id, r.category_id, r.title, r.description, r.urgency, r.status, r.budget_egp,
+                    r.district, r.created_at, c.name AS category_name
+             FROM service_requests r JOIN categories c ON c.id = r.category_id
+             WHERE r.status = ? AND r.category_id <> ?
+             ORDER BY c.name, r.created_at DESC',
+            [RequestStatus::PENDING, $categoryId]
+        );
+        return array_map([ServiceRequest::class, 'fromRow'], $rows);
+    }
+
+    public function jobsForTechnician(int $technicianId, array $statuses): array
+    {
+        $statuses = array_values(array_intersect($statuses, RequestStatus::ALL));
+        if ($statuses === []) {
+            return [];
+        }
+        $in = implode(', ', array_fill(0, count($statuses), '?'));
+        $rows = $this->fetchAll(
+            "SELECT r.*, c.name AS category_name, cu.full_name AS customer_name, cu.phone AS customer_phone,
+                    cp.address AS customer_address, ao.includes_materials,
+                    rv.id AS review_id, rv.rating AS review_rating, rv.comment AS review_comment, rv.is_hidden AS review_hidden
+             FROM service_requests r
+             JOIN categories c ON c.id = r.category_id
+             JOIN users cu ON cu.id = r.customer_id
+             LEFT JOIN customer_profiles cp ON cp.user_id = cu.id
+             LEFT JOIN offers ao ON ao.id = r.accepted_offer_id
+             LEFT JOIN reviews rv ON rv.request_id = r.id
+             WHERE r.assigned_technician_id = ? AND r.status IN ({$in})
+             ORDER BY FIELD(r.status, 'in_progress', 'accepted', 'completed'), COALESCE(r.completed_at, r.updated_at) DESC, r.id DESC",
+            [$technicianId, ...$statuses]
+        );
+        return $this->withAttachments(array_map([ServiceRequest::class, 'fromRow'], $rows));
+    }
+
+    public function startJob(int $id, int $technicianId): bool
+    {
+        return $this->execute(
+            'UPDATE service_requests SET status = ? WHERE id = ? AND assigned_technician_id = ? AND status = ?',
+            [RequestStatus::IN_PROGRESS, $id, $technicianId, RequestStatus::ACCEPTED]
+        ) === 1;
+    }
+
+    public function completeJob(int $id, int $technicianId): bool
+    {
+        return (bool) $this->db->transaction(function () use ($id, $technicianId): bool {
+            $updated = $this->execute(
+                'UPDATE service_requests SET status = ?, completed_at = NOW() WHERE id = ? AND assigned_technician_id = ? AND status = ?',
+                [RequestStatus::COMPLETED, $id, $technicianId, RequestStatus::IN_PROGRESS]
+            );
+            if ($updated !== 1) {
+                return false;
+            }
+            $this->execute('UPDATE technician_profiles SET completed_jobs = completed_jobs + 1 WHERE user_id = ?', [$technicianId]);
+            return true;
+        });
+    }
+
+    /**
+     * Load photos for a list of requests with one query.
+     *
+     * @param ServiceRequest[] $requests
+     * @return ServiceRequest[]
+     */
+    private function withAttachments(array $requests): array
+    {
+        if ($requests === []) {
+            return [];
+        }
+        $ids = array_map(static fn (ServiceRequest $r): int => (int) $r->id(), $requests);
+        $in = implode(', ', array_fill(0, count($ids), '?'));
+        $byRequest = [];
+        foreach ($this->fetchAll("SELECT * FROM request_attachments WHERE request_id IN ({$in}) ORDER BY id", $ids) as $row) {
+            $byRequest[(int) $row['request_id']][] = RequestAttachment::fromRow($row);
+        }
+        foreach ($requests as $request) {
+            $request->setAttachments($byRequest[(int) $request->id()] ?? []);
+        }
+        return $requests;
+    }
+
     public function attachments(int $requestId): array
     {
         $rows = $this->fetchAll('SELECT * FROM request_attachments WHERE request_id = ? ORDER BY id', [$requestId]);

@@ -73,6 +73,18 @@ final class InMemoryUserRepository implements UserRepositoryInterface
         return $user;
     }
 
+    /** Test helper: add a technician with the profile exactly as given (verification included). */
+    public function addTechnician(User $user, TechnicianProfile $profile): User
+    {
+        $user = $this->add($user);
+        $id = (int) $user->id();
+        $this->technicians[$id] = new TechnicianProfile(
+            $id, $profile->categoryId(), $profile->categoryName(), $profile->serviceArea(), $profile->experienceYears(),
+            $profile->bio(), $profile->isVerified(), $profile->ratingAvg(), $profile->ratingCount(), $profile->completedJobs()
+        );
+        return $user;
+    }
+
     public function customerProfile(int $userId): ?CustomerProfile
     {
         return $this->customers[$userId] ?? null;
