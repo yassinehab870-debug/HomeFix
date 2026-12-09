@@ -1,4 +1,8 @@
 -- ==============================================
+-- DEPRECATED — kept only as the Phase 1 record.
+-- Phase 2 schema (single source of truth): database/schema.sql
+-- Install or upgrade:  php database/install.php --seed
+-- ==============================================
 -- HomeFix Database Setup (Phase 1 Prototype)
 -- Essential User Accounts & Reference Categories
 -- Run this script in phpMyAdmin (SQL tab)

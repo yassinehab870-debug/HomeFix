@@ -9,3 +9,4 @@
 /.phpunit.result.cache
 /node_modules/
 /storage/.phpunit.result.cache
+/storage/backups/

@@ -149,6 +149,8 @@ SRS v2.0 will:
 | D13 | **CSS changes are additive only**, in `dashboard.css` (C2, C4, C5) and `style.css` (C6). No existing rule changes. The palette is documented as built (C1). | Hard rule: preserve the visual design. |
 | D14 | **No inline-JS string injection.** Views pass values through `data-*` attributes or `e(json_encode(...))`. Simulated `alert()` flows become real POST forms; `confirm()` and `prompt()` stay for UX only. | Fixes P16 and keeps the same interactions. |
 | D15 | **Every document (SRS v2, SDD, Testing Document, Final Report) is written in Markdown in `docs/`** and exported with pandoc to `.docx` and `.pdf`, with diagram PNGs embedded. | One source per document, version-controlled, consistent formatting. |
+| D16 *(added in checkpoint 2)* | **Email is unique per role**: `UNIQUE(role_id, email)` on `users`, not a global UNIQUE. Each login page looks up by email + role. | The real Phase 1 data has one email used by both a customer and a technician account. A global UNIQUE would drop one of them during migration. Same reasoning as D12. |
+| D17 *(added in checkpoint 2)* | **Reference data is a migration, demo data is optional.** `002_reference_data.sql` adds the menu tree and a default admin (only if none exists); `seed.sql` adds the demo accounts and requests. Run everything with `php database/install.php [--seed]`. | A fresh install without demo data still has a working menu and an admin who can log in. |
 
 ---
 
