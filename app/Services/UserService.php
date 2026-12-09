@@ -1,0 +1,170 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Validator;
+use App\Factories\UserFactory;
+use App\Models\User;
+use App\Repositories\CategoryRepositoryInterface;
+use App\Repositories\UserRepositoryInterface;
+
+/**
+ * Account registration and self-service profile management (FR-1.1–1.4, 1.7, 1.12).
+ * All input is validated here and a ValidationException carries per-field messages.
+ */
+final class UserService
+{
+    public const EMAIL_TAKEN = 'This email is already registered on the platform.';
+    public const PHONE_TAKEN = 'This phone number is already registered.';
+
+    public function __construct(
+        private UserRepositoryInterface $users,
+        private CategoryRepositoryInterface $categories,
+        private UserFactory $factory
+    ) {
+    }
+
+    /** @param array<string, mixed> $input */
+    public function registerCustomer(array $input): User
+    {
+        $this->validate($input, $this->accountRules(User::ROLE_CUSTOMER) + [
+            'address' => 'required|max_length:255',
+        ]);
+
+        return $this->create('customer', $input);
+    }
+
+    /** @param array<string, mixed> $input */
+    public function registerTechnician(array $input): User
+    {
+        $this->validate($input, $this->accountRules(User::ROLE_TECHNICIAN) + $this->technicianDetailRules() + [
+            'category_id' => ['required', 'integer', fn ($value): ?string => $this->categories->findActive((int) $value) === null
+                ? 'Please select a valid specialty from the list.' : null],
+        ]);
+
+        return $this->create('technician', $input);
+    }
+
+    /** Only an existing admin can call this (route is behind role:admin). @param array<string, mixed> $input */
+    public function createAdmin(array $input): User
+    {
+        $this->validate($input, $this->accountRules(User::ROLE_ADMIN));
+
+        return $this->create('admin', $input);
+    }
+
+    /** @param array<string, mixed> $input */
+    public function updateProfile(User $user, array $input): void
+    {
+        $rules = ['full_name' => 'required|person_name'];
+        if ($user->roleId() !== User::ROLE_ADMIN) {
+            $rules['phone'] = $this->phoneRules($user->roleId(), $user->id());
+        }
+        if ($user->roleId() === User::ROLE_CUSTOMER) {
+            $rules['address'] = 'required|max_length:255';
+            $rules['district'] = 'nullable|max_length:100';
+        }
+        if ($user->roleId() === User::ROLE_TECHNICIAN) {
+            $rules += $this->technicianDetailRules();
+        }
+        $this->validate($input, $rules);
+
+        $id = (int) $user->id();
+        $this->users->updateAccount(
+            $id,
+            trim((string) $input['full_name']),
+            $user->roleId() === User::ROLE_ADMIN ? null : trim((string) $input['phone'])
+        );
+        if ($user->roleId() === User::ROLE_CUSTOMER) {
+            $this->users->updateCustomerProfile($id, trim((string) $input['address']), self::nullable($input['district'] ?? null));
+        }
+        if ($user->roleId() === User::ROLE_TECHNICIAN) {
+            $this->users->updateTechnicianProfile(
+                $id,
+                self::nullable($input['service_area'] ?? null),
+                (int) ($input['experience_years'] ?? 0),
+                self::nullable($input['bio'] ?? null)
+            );
+        }
+    }
+
+    /** @param array<string, mixed> $input */
+    public function changePassword(User $user, array $input): void
+    {
+        $this->validate($input, [
+            'current_password' => ['required', static fn ($value): ?string => $user->verifyPassword((string) $value)
+                ? null : 'Current password is incorrect.'],
+            'password' => ['required', 'password', static fn ($value): ?string => $user->verifyPassword((string) $value)
+                ? 'New password must be different from the current one.' : null],
+            'confirm_password' => 'required|same:password',
+        ], ['password' => 'New password']);
+
+        $this->users->updatePassword((int) $user->id(), password_hash((string) $input['password'], PASSWORD_DEFAULT));
+    }
+
+    /** @param array<string, mixed> $input */
+    private function create(string $role, array $input): User
+    {
+        [$user, $profile] = $this->factory->make($role, $input);
+        return $this->users->create($user, $profile);
+    }
+
+    /** @return array<string, mixed> */
+    private function accountRules(int $roleId): array
+    {
+        $rules = [
+            'full_name' => 'required|person_name',
+            // Unique across all roles for new accounts, as in Phase 1 (D16 keeps old duplicates valid).
+            'email' => ['required', 'email', 'max_length:191', fn ($value): ?string => $this->users->emailTaken((string) $value)
+                ? self::EMAIL_TAKEN : null],
+        ];
+        if ($roleId !== User::ROLE_ADMIN) {
+            $rules['phone'] = $this->phoneRules($roleId);
+        }
+        $rules['password'] = 'required|password';
+        $rules['confirm_password'] = 'required|same:password';
+
+        return $rules;
+    }
+
+    /** @return array<int, mixed> */
+    private function phoneRules(int $roleId, ?int $exceptUserId = null): array
+    {
+        return ['required', 'egyptian_phone', fn ($value): ?string => $this->users->phoneTaken((string) $value, $roleId, $exceptUserId)
+            ? self::PHONE_TAKEN : null];
+    }
+
+    /** @return array<string, string> */
+    private function technicianDetailRules(): array
+    {
+        return [
+            'service_area'     => 'nullable|max_length:150',
+            'experience_years' => 'nullable|integer|between:0,60',
+            'bio'              => 'nullable|max_length:1000',
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     * @param array<string, mixed> $rules
+     * @param array<string, string> $labels
+     */
+    private function validate(array $input, array $rules, array $labels = []): void
+    {
+        Validator::make($input, $rules, $labels + [
+            'experience_years' => 'Years of experience',
+            'category_id'      => 'Specialty',
+            'service_area'     => 'Service area',
+        ], [
+            'confirm_password.same' => 'Passwords do not match.',
+        ])->throwIfFailed();
+    }
+
+    private static function nullable(mixed $value): ?string
+    {
+        $value = trim((string) $value);
+        return $value === '' ? null : $value;
+    }
+}

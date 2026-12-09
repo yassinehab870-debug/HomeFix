@@ -1294,3 +1294,17 @@ textarea.form-control {
         margin-left: auto;
     }
 }
+
+/* Two-column rows on the wide signup cards (Phase 1 used the same grid inline). */
+.auth-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 600px) {
+    .auth-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

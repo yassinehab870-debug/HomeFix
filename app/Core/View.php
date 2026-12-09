@@ -15,18 +15,44 @@ use Throwable;
  */
 final class View
 {
+    /** @var array<string, callable(): array<string, mixed>> */
+    private array $composers = [];
+
     public function __construct(private string $viewsPath)
     {
+    }
+
+    /**
+     * Register a view composer: a callable that supplies shared data (current user, menu,
+     * notifications) every time the given template or layout is rendered.
+     *
+     * @param callable(): array<string, mixed> $composer
+     */
+    public function composer(string $template, callable $composer): void
+    {
+        $this->composers[$template] = $composer;
     }
 
     /** @param array<string, mixed> $data */
     public function render(string $template, array $data = [], ?string $layout = null): string
     {
-        $content = $this->renderFile($template, $data);
+        $content = $this->renderFile($template, $this->compose($template, $data));
         if ($layout === null) {
             return $content;
         }
-        return $this->renderFile('layouts/' . $layout, $data + ['content' => $content]);
+        $layoutName = 'layouts/' . $layout;
+        return $this->renderFile($layoutName, $this->compose($layoutName, $data + ['content' => $content]));
+    }
+
+    /**
+     * Explicit data wins over composed data.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private function compose(string $template, array $data): array
+    {
+        return isset($this->composers[$template]) ? $data + ($this->composers[$template])() : $data;
     }
 
     /** Render a partial from inside a template: $this->partial('partials/flash', [...]). */

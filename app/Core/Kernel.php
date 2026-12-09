@@ -98,16 +98,7 @@ final class Kernel
     /** Same-origin Referer only, otherwise the current path (prevents open redirects). */
     private function safeBackUrl(Request $request): string
     {
-        $referer = $request->referer();
-        $host = $request->server('HTTP_HOST');
-        if ($referer !== null && $host !== null) {
-            $port = parse_url($referer, PHP_URL_PORT);
-            $refererHost = parse_url($referer, PHP_URL_HOST) . ($port ? ':' . $port : '');
-            if (strcasecmp($refererHost, $host) === 0) {
-                return $referer;
-            }
-        }
-        return url($request->path());
+        return $request->sameOriginReferer() ?? url($request->path());
     }
 
     private function errorPage(int $status, string $message): Response

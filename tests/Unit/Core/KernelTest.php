@@ -77,13 +77,14 @@ final class KernelTest extends TestCase
         self::assertStringContainsString('could not be found', $response->body());
     }
 
-    public function testPostWithoutCsrfTokenIsRejectedWith419(): void
+    public function testPostWithoutCsrfTokenIsRejectedWith403(): void
     {
         $this->router->post('/form', static fn (): Response => new Response('saved'));
 
         $response = $this->kernel()->handle(new Request('POST', '/form', [], ['title' => 'x']));
 
-        self::assertSame(419, $response->status());
+        self::assertSame(403, $response->status());
+        self::assertStringContainsString('session expired', $response->body());
     }
 
     public function testPostWithValidCsrfTokenReachesController(): void

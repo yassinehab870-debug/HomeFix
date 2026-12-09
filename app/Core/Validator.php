@@ -175,7 +175,7 @@ final class Validator
         return $value === null || $value === '' || $value === [];
     }
 
-    /** Phase 1 rule kept verbatim (config/security.php validate_password_strength). */
+    /** Phase 1 rule kept verbatim (Phase 1 config/security.php validate_password_strength). */
     public static function passwordStrengthError(string $password): ?string
     {
         return match (true) {
@@ -188,7 +188,7 @@ final class Validator
         };
     }
 
-    /** Phase 1 rule kept verbatim (config/security.php validate_full_name). */
+    /** Phase 1 rule kept verbatim (Phase 1 config/security.php validate_full_name). */
     public static function personNameError(string $name): ?string
     {
         $length = mb_strlen($name);

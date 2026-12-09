@@ -21,7 +21,8 @@ final class CsrfMiddleware implements MiddlewareInterface
     public function handle(Request $request, callable $next, array $params = []): Response
     {
         if ($request->isPost() && !$this->csrf->verify($request->input(Csrf::FIELD))) {
-            throw new HttpException(419);
+            // 403 rather than the non-standard 419: Apache turns unknown status codes into 500.
+            throw new HttpException(403, HttpException::CSRF_MESSAGE);
         }
         return $next($request);
     }

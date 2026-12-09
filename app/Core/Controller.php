@@ -30,4 +30,13 @@ abstract class Controller
         }
         return new RedirectResponse($path);
     }
+
+    /** Back to the previous page of this site, or to $fallback. */
+    protected function back(Request $request, string $fallback, ?string $success = null, ?string $error = null): RedirectResponse
+    {
+        $response = $this->redirect($fallback, $success, $error);
+        $referer = $request->sameOriginReferer();
+
+        return $referer === null ? $response : RedirectResponse::toUrl($referer);
+    }
 }

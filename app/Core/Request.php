@@ -153,6 +153,20 @@ final class Request
         return $this->server('HTTP_REFERER');
     }
 
+    /** The Referer only when it points at this same host, otherwise null (prevents open redirects). */
+    public function sameOriginReferer(): ?string
+    {
+        $referer = $this->referer();
+        $host = $this->server('HTTP_HOST');
+        if ($referer === null || $host === null) {
+            return null;
+        }
+        $port = parse_url($referer, PHP_URL_PORT);
+        $refererHost = parse_url($referer, PHP_URL_HOST) . ($port ? ':' . $port : '');
+
+        return strcasecmp($refererHost, $host) === 0 ? $referer : null;
+    }
+
     /** @param array<string, string> $params */
     public function withRouteParams(array $params): self
     {

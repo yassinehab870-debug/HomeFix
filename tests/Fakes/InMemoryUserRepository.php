@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fakes;
+
+use App\Models\CustomerProfile;
+use App\Models\TechnicianProfile;
+use App\Models\User;
+use App\Repositories\UserRepositoryInterface;
+
+final class InMemoryUserRepository implements UserRepositoryInterface
+{
+    /** @var array<int, User> */
+    public array $users = [];
+    /** @var array<int, CustomerProfile> */
+    public array $customers = [];
+    /** @var array<int, TechnicianProfile> */
+    public array $technicians = [];
+    private int $nextId = 1;
+
+    public function add(User $user): User
+    {
+        $user = $user->withId($this->nextId++);
+        $this->users[(int) $user->id()] = $user;
+        return $user;
+    }
+
+    public function findById(int $id): ?User
+    {
+        return $this->users[$id] ?? null;
+    }
+
+    public function findByEmail(string $email, int $roleId): ?User
+    {
+        foreach ($this->users as $user) {
+            if ($user->email() === mb_strtolower(trim($email)) && $user->roleId() === $roleId) {
+                return $user;
+            }
+        }
+        return null;
+    }
+
+    public function emailTaken(string $email, ?int $exceptUserId = null): bool
+    {
+        foreach ($this->users as $user) {
+            if ($user->email() === mb_strtolower(trim($email)) && $user->id() !== $exceptUserId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function phoneTaken(string $phone, int $roleId, ?int $exceptUserId = null): bool
+    {
+        foreach ($this->users as $user) {
+            if ($user->phone() === $phone && $user->roleId() === $roleId && $user->id() !== $exceptUserId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function create(User $user, CustomerProfile|TechnicianProfile|null $profile = null): User
+    {
+        $user = $this->add($user);
+        $id = (int) $user->id();
+        if ($profile instanceof CustomerProfile) {
+            $this->customers[$id] = new CustomerProfile($id, $profile->address(), $profile->district());
+        } elseif ($profile instanceof TechnicianProfile) {
+            $this->technicians[$id] = new TechnicianProfile($id, $profile->categoryId(), null, $profile->serviceArea(), $profile->experienceYears(), $profile->bio());
+        }
+        return $user;
+    }
+
+    public function customerProfile(int $userId): ?CustomerProfile
+    {
+        return $this->customers[$userId] ?? null;
+    }
+
+    public function technicianProfile(int $userId): ?TechnicianProfile
+    {
+        return $this->technicians[$userId] ?? null;
+    }
+
+    public function updateAccount(int $userId, string $fullName, ?string $phone): void
+    {
+        $u = $this->users[$userId];
+        $this->users[$userId] = new User($userId, $u->roleId(), $fullName, $u->email(), $phone, $u->passwordHash(), $u->status());
+    }
+
+    public function updateCustomerProfile(int $userId, string $address, ?string $district): void
+    {
+        $this->customers[$userId] = new CustomerProfile($userId, $address, $district);
+    }
+
+    public function updateTechnicianProfile(int $userId, ?string $serviceArea, int $experienceYears, ?string $bio): void
+    {
+        $t = $this->technicians[$userId];
+        $this->technicians[$userId] = new TechnicianProfile($userId, $t->categoryId(), null, $serviceArea, $experienceYears, $bio);
+    }
+
+    public function updatePassword(int $userId, string $passwordHash): void
+    {
+        $u = $this->users[$userId];
+        $this->users[$userId] = new User($userId, $u->roleId(), $u->fullName(), $u->email(), $u->phone(), $passwordHash, $u->status());
+    }
+}

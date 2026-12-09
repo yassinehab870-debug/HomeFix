@@ -29,7 +29,7 @@ final class Database
         return self::$instance;
     }
 
-    /** Inject a ready connection (tests use SQLite in memory). Pass null to reset. */
+    /** Inject a ready connection (integration tests use a throwaway MySQL database). Pass null to reset. */
     public static function setConnection(?PDO $pdo): void
     {
         self::$instance = $pdo === null ? null : new self($pdo);
