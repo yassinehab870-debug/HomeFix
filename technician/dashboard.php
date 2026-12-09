@@ -459,7 +459,7 @@ $mock_notifications = [
             </div>
 
             <div class="dashboard-form-card" style="padding: 0; overflow-x: auto;">
-                <table class="dashboard-table">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>#ID</th>
@@ -520,7 +520,7 @@ $mock_notifications = [
             </div>
 
             <div class="dashboard-form-card" style="padding: 0; overflow-x: auto;">
-                <table class="dashboard-table">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>#ID</th>

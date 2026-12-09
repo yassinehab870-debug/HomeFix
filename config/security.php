@@ -91,45 +91,6 @@ function validate_full_name(string $name): string {
 }
 
 /**
- * Create an in-app notification.
- */
-function create_notification(mysqli $conn, string $role, int $user_id, string $message, string $link = ''): void {
-    $stmt = $conn->prepare("INSERT INTO notifications (user_role, user_id, message, link) VALUES (?, ?, ?, ?)");
-    $stmt->bind_param('siss', $role, $user_id, $message, $link);
-    $stmt->execute();
-    $stmt->close();
-}
-
-/**
- * Fetch unread notification count for a user.
- */
-function unread_notification_count(mysqli $conn, string $role, int $user_id): int {
-    $stmt = $conn->prepare("SELECT COUNT(*) FROM notifications WHERE user_role = ? AND user_id = ? AND is_read = 0");
-    $stmt->bind_param('si', $role, $user_id);
-    $stmt->execute();
-    $stmt->bind_result($count);
-    $stmt->fetch();
-    $stmt->close();
-    return (int) $count;
-}
-
-/**
- * Fetch notifications for a user (most recent first, limit 20).
- */
-function fetch_notifications(mysqli $conn, string $role, int $user_id, int $limit = 20): array {
-    $stmt = $conn->prepare("SELECT id, message, link, is_read, created_at FROM notifications WHERE user_role = ? AND user_id = ? ORDER BY created_at DESC LIMIT ?");
-    $stmt->bind_param('sii', $role, $user_id, $limit);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $rows = [];
-    while ($row = $result->fetch_assoc()) {
-        $rows[] = $row;
-    }
-    $stmt->close();
-    return $rows;
-}
-
-/**
  * Map internal status to display label.
  */
 function status_display_label(string $status): string {

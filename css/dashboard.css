@@ -698,3 +698,28 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ==========================================================================
+   Phase 2 additions (additive only; existing rules unchanged)
+   ========================================================================== */
+
+/* C2: badges returned by status_badge_class() that had no style in Phase 1 */
+.badge-in_progress {
+    background: rgba(147, 51, 234, 0.1);
+    color: #9333ea;
+    border: 1px solid rgba(147, 51, 234, 0.3);
+}
+
+.badge-in_progress::before {
+    background: #9333ea;
+}
+
+.badge-cancelled {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+}
+
+.badge-cancelled::before {
+    background: var(--danger);
+}

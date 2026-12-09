@@ -5,5 +5,7 @@
 /uploads/requests/*
 !/uploads/requests/.htaccess
 /storage/logs/*
+!/storage/logs/.gitignore
 /.phpunit.result.cache
 /node_modules/
+/storage/.phpunit.result.cache
