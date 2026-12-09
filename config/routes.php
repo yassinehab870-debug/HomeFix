@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AdminAccountController;
 use App\Controllers\AuthController;
+use App\Controllers\CustomerRequestController;
 use App\Controllers\DashboardController;
 use App\Controllers\HomeController;
 use App\Controllers\NotificationController;
@@ -42,6 +43,16 @@ return static function (Router $router): void {
     // ----- Customer -----
     $router->group(['auth', 'role:customer'], static function (Router $r): void {
         $r->get('/customer/dashboard', [DashboardController::class, 'customer']);
+        // FR-2.1–2.5
+        $r->get('/customer/requests', [CustomerRequestController::class, 'index']);
+        $r->get('/customer/requests/new', [CustomerRequestController::class, 'create']);
+        $r->post('/customer/requests', [CustomerRequestController::class, 'store']);
+        $r->get('/customer/requests/{id:\d+}', [CustomerRequestController::class, 'show']);
+        $r->get('/customer/requests/{id:\d+}/edit', [CustomerRequestController::class, 'edit']);
+        $r->post('/customer/requests/{id:\d+}/edit', [CustomerRequestController::class, 'update']);
+        $r->post('/customer/requests/{id:\d+}/cancel', [CustomerRequestController::class, 'cancel']);
+        $r->post('/customer/requests/{id:\d+}/offers/{offer:\d+}/accept', [CustomerRequestController::class, 'acceptOffer']);
+        $r->post('/customer/requests/{id:\d+}/review', [CustomerRequestController::class, 'review']);
     });
 
     // ----- Technician -----

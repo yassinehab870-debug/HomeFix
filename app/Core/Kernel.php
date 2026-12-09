@@ -37,6 +37,11 @@ final class Kernel
             return $this->pipeline($stack, fn (Request $r): Response => $this->dispatch($route, $r))($request);
         } catch (ValidationException $e) {
             return $this->backWithErrors($request, $e);
+        } catch (BusinessRuleException $e) {
+            /** @var Session $session */
+            $session = $this->container->get(Session::class);
+            $session->flash('error', $e->getMessage());
+            return RedirectResponse::toUrl($this->safeBackUrl($request));
         } catch (HttpException $e) {
             return $this->errorPage($e->statusCode(), $e->getMessage());
         } catch (Throwable $e) {

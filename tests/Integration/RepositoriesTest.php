@@ -8,11 +8,17 @@ use App\Core\Config;
 use App\Core\Database;
 use App\Database\Migrator;
 use App\Models\CustomerProfile;
+use App\Models\RequestAttachment;
+use App\Models\Review;
+use App\Models\ServiceRequest;
 use App\Models\TechnicianProfile;
 use App\Models\User;
 use App\Repositories\LoginAttemptRepository;
 use App\Repositories\MenuRepository;
 use App\Repositories\NotificationRepository;
+use App\Repositories\OfferRepository;
+use App\Repositories\ReviewRepository;
+use App\Repositories\ServiceRequestRepository;
 use App\Repositories\StatsRepository;
 use App\Repositories\UserRepository;
 use App\Services\MenuService;
@@ -188,5 +194,112 @@ final class RepositoriesTest extends TestCase
         self::assertSame(2, $tech['assigned']);
         self::assertSame(1, $tech['completed']);
         self::assertSame(19, $stats->forAdmin()['requests']);
+    }
+
+    private function requestIdByTitle(string $title): int
+    {
+        return (int) self::$pdo->query('SELECT id FROM service_requests WHERE title = ' . self::$pdo->quote($title))->fetchColumn();
+    }
+
+    public function testRequestCreateEditAttachmentsAndJoinedFields(): void
+    {
+        $requests = new ServiceRequestRepository($this->db());
+        $sara = (int) (new UserRepository($this->db()))->findByEmail('sara.ahmed@example.com', User::ROLE_CUSTOMER)?->id();
+
+        $created = $requests->create(new ServiceRequest(null, $sara, 1, 'Integration leak', 'A description that is long enough.', 'Today', 'pending', null, 250.0));
+        $id = (int) $created->id();
+        self::assertSame('Plumbing', $created->categoryName());
+        self::assertSame(0, $created->pendingOffers());
+
+        $requests->addAttachment(new RequestAttachment(null, $id, str_repeat('a', 32) . '.png', 'leak.png', 'image/png', 70));
+        $photo = $requests->attachments($id)[0];
+        self::assertNull($requests->removeAttachment((int) $photo->id(), $id + 1000), 'Attachment must belong to the request');
+
+        self::assertTrue($requests->updateDetails($id, ['title' => 'Integration leak v2', 'status' => 'completed']));
+        self::assertTrue($requests->updateDetails($id, ['title' => 'Integration leak v2']), 'No-op save on a pending request is fine');
+        $fresh = $requests->findById($id);
+        self::assertSame('Integration leak v2', $fresh?->title());
+        self::assertSame('pending', $fresh?->status(), 'Status is not an editable column');
+        self::assertCount(1, $fresh?->attachments() ?? []);
+
+        self::assertNotNull($requests->removeAttachment((int) $photo->id(), $id));
+        self::assertSame([], $requests->attachments($id));
+        self::assertSame($id, $requests->forCustomer($sara)[0]->id(), 'Newest first');
+    }
+
+    public function testAcceptOfferIsOneTransaction(): void
+    {
+        $offers = new OfferRepository($this->db());
+        $requests = new ServiceRequestRepository($this->db());
+        $id = $this->requestIdByTitle('Leaking kitchen sink pipe under cabinet');
+        $list = $offers->forRequest($id);
+        self::assertCount(2, $list);
+        [$first, $second] = $list;
+
+        $result = $offers->accept($id, (int) $first->id());
+        self::assertSame(['technician_id' => $first->technicianId(), 'price' => $first->price(), 'rejected_technicians' => [$second->technicianId()]], $result);
+
+        $request = $requests->findById($id);
+        self::assertSame('accepted', $request?->status());
+        self::assertSame($first->technicianId(), $request?->assignedTechnicianId());
+        self::assertSame((int) $first->id(), $request?->acceptedOfferId());
+        self::assertSame($first->price(), $request?->finalPrice());
+        self::assertSame('Ahmed Hassan', $request?->technicianName());
+        self::assertSame('rejected', $offers->findById((int) $second->id())?->status());
+
+        self::assertNull($offers->accept($id, (int) $second->id()), 'Request is no longer pending');
+    }
+
+    public function testAcceptRefusesUnverifiedTechnicianAndChangesNothing(): void
+    {
+        $offers = new OfferRepository($this->db());
+        $mona = (int) (new UserRepository($this->db()))->findByEmail('mona.khalil@example.com', User::ROLE_CUSTOMER)?->id();
+        $karim = (int) (new UserRepository($this->db()))->findByEmail('karim.adel@example.com', User::ROLE_TECHNICIAN)?->id();
+        self::assertGreaterThan(0, $karim, 'Seed has an unverified technician');
+
+        $requests = new ServiceRequestRepository($this->db());
+        $request = $requests->create(new ServiceRequest(null, $mona, 1, 'Unverified accept', 'A description that is long enough.', 'Flexible'));
+        self::$pdo->prepare("INSERT INTO offers (request_id, technician_id, price_egp, eta_or_duration) VALUES (?, ?, 200, '1 hour')")
+            ->execute([$request->id(), $karim]);
+        $offerId = (int) self::$pdo->lastInsertId();
+
+        self::assertNull($offers->accept((int) $request->id(), $offerId));
+        self::assertSame('pending', $requests->findById((int) $request->id())?->status());
+        self::assertSame('pending', $offers->findById($offerId)?->status());
+    }
+
+    public function testCancelRejectsPendingOffers(): void
+    {
+        $requests = new ServiceRequestRepository($this->db());
+        $offers = new OfferRepository($this->db());
+        $id = $this->requestIdByTitle('Unverified accept');
+        $mona = (int) $requests->findById($id)?->customerId();
+
+        self::assertTrue($requests->cancel($id, $mona, 'Changed my mind'));
+        self::assertSame('cancelled', $requests->findById($id)?->status());
+        self::assertSame(['rejected'], array_map(static fn ($o) => $o->status(), $offers->forRequest($id)));
+        self::assertFalse($requests->cancel($id, $mona, null), 'Already cancelled');
+    }
+
+    public function testReviewsRecalculateTechnicianRating(): void
+    {
+        $users = new UserRepository($this->db());
+        $reviews = new ReviewRepository($this->db());
+        $requests = new ServiceRequestRepository($this->db());
+        $sara = (int) $users->findByEmail('sara.ahmed@example.com', User::ROLE_CUSTOMER)?->id();
+        $ahmed = (int) $users->findByEmail('ahmed.hassan@example.com', User::ROLE_TECHNICIAN)?->id();
+        $before = $users->technicianProfile($ahmed);
+
+        $request = $requests->create(new ServiceRequest(null, $sara, 1, 'Review target', 'A description that is long enough.', 'Flexible'));
+        self::$pdo->prepare("UPDATE service_requests SET status = 'completed', assigned_technician_id = ? WHERE id = ?")->execute([$ahmed, $request->id()]);
+
+        $review = $reviews->create(new Review(null, (int) $request->id(), $sara, $ahmed, 1, 'Late'));
+        $after = $users->technicianProfile($ahmed);
+        self::assertSame($before->ratingCount() + 1, $after->ratingCount());
+        self::assertLessThan((float) $before->ratingAvg(), (float) $after->ratingAvg());
+
+        $reviews->update((int) $review->id(), 5, null);
+        self::assertSame(5, $reviews->findByRequest((int) $request->id())?->rating());
+        self::assertSame($before->ratingCount() + 1, $users->technicianProfile($ahmed)->ratingCount());
     }
 }

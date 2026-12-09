@@ -16,10 +16,18 @@ use App\Repositories\MenuRepository;
 use App\Repositories\MenuRepositoryInterface;
 use App\Repositories\NotificationRepository;
 use App\Repositories\NotificationRepositoryInterface;
+use App\Repositories\OfferRepository;
+use App\Repositories\OfferRepositoryInterface;
+use App\Repositories\ReviewRepository;
+use App\Repositories\ReviewRepositoryInterface;
+use App\Repositories\ServiceRequestRepository;
+use App\Repositories\ServiceRequestRepositoryInterface;
 use App\Repositories\UserRepository;
 use App\Repositories\UserRepositoryInterface;
 use App\Services\AuthService;
 use App\Services\DashboardComposer;
+use App\Services\UploadService;
+use App\Sorting\OfferSorter;
 use App\Support\ClockInterface;
 use App\Support\SystemClock;
 
@@ -47,6 +55,13 @@ return static function (Container $c): void {
     $c->singleton(CategoryRepositoryInterface::class, static fn (Container $c) => $c->get(CategoryRepository::class));
     $c->singleton(MenuRepositoryInterface::class, static fn (Container $c) => $c->get(MenuRepository::class));
     $c->singleton(NotificationRepositoryInterface::class, static fn (Container $c) => $c->get(NotificationRepository::class));
+    $c->singleton(ServiceRequestRepositoryInterface::class, static fn (Container $c) => $c->get(ServiceRequestRepository::class));
+    $c->singleton(OfferRepositoryInterface::class, static fn (Container $c) => $c->get(OfferRepository::class));
+    $c->singleton(ReviewRepositoryInterface::class, static fn (Container $c) => $c->get(ReviewRepository::class));
+
+    // Services with configuration
+    $c->singleton(UploadService::class, static fn (): UploadService => new UploadService(BASE_PATH . '/uploads/requests'));
+    $c->singleton(OfferSorter::class, static fn (): OfferSorter => new OfferSorter());
 
     // Services that hold per-request state
     $c->singleton(AuthService::class, static fn (Container $c): AuthService => new AuthService(

@@ -131,6 +131,12 @@ final class Request
         return is_array($file) ? $file : null;
     }
 
+    /** @return array<string, mixed> raw $_FILES entries (use Validator::normalizeFiles to read one) */
+    public function files(): array
+    {
+        return $this->files;
+    }
+
     public function server(string $key, ?string $default = null): ?string
     {
         $value = $this->server[$key] ?? null;

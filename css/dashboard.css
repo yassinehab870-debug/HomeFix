@@ -992,3 +992,83 @@ a.topbar-user:hover strong {
         min-width: 0;
     }
 }
+
+/* ===== Checkpoint 4: customer requests (additive) ===== */
+.verify-pill.info {
+    background: var(--secondary-soft);
+    color: var(--secondary);
+}
+
+.photo-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.photo-thumb {
+    display: flex;
+    flex-direction: column;
+    width: 120px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-surface-alt);
+}
+
+.photo-thumb img {
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-thumb-removable span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+/* Star rating: radios in reverse order so CSS can colour the hovered star and the ones before it. */
+.star-input {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+    border: 0;
+    padding: 0;
+    margin: 0 0 4px;
+}
+
+.star-input input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.star-input label {
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--border-color);
+}
+
+.star-input input:checked ~ label,
+.star-input label:hover,
+.star-input label:hover ~ label {
+    color: #F59E0B;
+}
+
+.star-input input:focus-visible + label {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+[data-filter-item][hidden],
+[data-filter-empty][hidden] {
+    display: none !important;
+}

@@ -77,6 +77,18 @@ final class Validator
         return $this;
     }
 
+    /**
+     * Cross-field check run after the per-field rules. The callable returns field => message;
+     * a field that already has an error keeps its first one.
+     *
+     * @param callable(array<string, mixed>): array<string, string> $check
+     */
+    public function after(callable $check): self
+    {
+        $this->errors += $check($this->data);
+        return $this;
+    }
+
     public function fails(): bool
     {
         return $this->errors !== [];

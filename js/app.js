@@ -3,6 +3,10 @@
  *  - [data-toggle-password="id"] shows / hides a password field.
  *  - [data-dropdown] with a [data-dropdown-toggle] button opens on click; Escape or a
  *    click outside closes it. Used by the dynamic menu and the notification bell.
+ *  - form[data-confirm="question"] asks before submitting (accept offer, cancel request).
+ *  - [data-filter-input="selector"] hides items whose text does not contain the query.
+ *  - [data-category-pill="id"] buttons set the [data-category-select] in the same form.
+ *  - select[data-autosubmit] submits its form on change (offer sorting).
  */
 (function () {
     'use strict';
@@ -46,5 +50,49 @@
     });
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') { closeAll(null); }
+    });
+
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!window.confirm(form.getAttribute('data-confirm'))) { event.preventDefault(); }
+        });
+    });
+
+    document.querySelectorAll('[data-filter-input]').forEach(function (input) {
+        var selector = input.getAttribute('data-filter-input');
+        input.addEventListener('input', function () {
+            var query = input.value.trim().toLowerCase();
+            var items = document.querySelectorAll(selector);
+            var shown = 0;
+            items.forEach(function (item) {
+                var match = item.textContent.toLowerCase().indexOf(query) !== -1;
+                item.hidden = !match;
+                if (match) { shown++; }
+            });
+            var empty = items.length ? items[0].parentElement.querySelector('[data-filter-empty]') : null;
+            if (empty) { empty.hidden = shown !== 0; }
+        });
+    });
+
+    document.querySelectorAll('[data-category-select]').forEach(function (select) {
+        var form = select.form;
+        var pills = form.querySelectorAll('[data-category-pill]');
+        function sync() {
+            pills.forEach(function (pill) {
+                pill.classList.toggle('active', pill.getAttribute('data-category-pill') === select.value);
+            });
+        }
+        pills.forEach(function (pill) {
+            pill.addEventListener('click', function () {
+                select.value = pill.getAttribute('data-category-pill');
+                sync();
+            });
+        });
+        select.addEventListener('change', sync);
+        form.addEventListener('reset', function () { setTimeout(sync, 0); });
+    });
+
+    document.querySelectorAll('select[data-autosubmit]').forEach(function (select) {
+        select.addEventListener('change', function () { select.form.submit(); });
     });
 }());
