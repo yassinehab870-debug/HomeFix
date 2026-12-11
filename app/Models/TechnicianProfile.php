@@ -18,7 +18,8 @@ final class TechnicianProfile extends Model
         private bool $verified = false,
         private ?float $ratingAvg = null,
         private int $ratingCount = 0,
-        private int $completedJobs = 0
+        private int $completedJobs = 0,
+        private ?string $verifiedAt = null
     ) {
     }
 
@@ -34,7 +35,8 @@ final class TechnicianProfile extends Model
             (bool) ($row['is_verified'] ?? false),
             self::floatOrNull($row, 'rating_avg'),
             (int) ($row['rating_count'] ?? 0),
-            (int) ($row['completed_jobs'] ?? 0)
+            (int) ($row['completed_jobs'] ?? 0),
+            self::stringOrNull($row, 'verified_at')
         );
     }
 
@@ -51,6 +53,7 @@ final class TechnicianProfile extends Model
             'rating_avg'       => $this->ratingAvg,
             'rating_count'     => $this->ratingCount,
             'completed_jobs'   => $this->completedJobs,
+            'verified_at'      => $this->verifiedAt,
         ];
     }
 
@@ -108,5 +111,10 @@ final class TechnicianProfile extends Model
     public function completedJobs(): int
     {
         return $this->completedJobs;
+    }
+
+    public function verifiedAt(): ?string
+    {
+        return $this->verifiedAt;
     }
 }

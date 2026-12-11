@@ -29,4 +29,12 @@ final class RequestStatusTest extends TestCase
         self::assertTrue(S::isAssigned(S::COMPLETED));
         self::assertFalse(S::isAssigned(S::CANCELLED));
     }
+
+    public function testOnlyAnAdminCanStopAJobInProgress(): void
+    {
+        self::assertTrue(S::isAdminCancellable(S::IN_PROGRESS));
+        self::assertFalse(S::isCancellable(S::IN_PROGRESS), 'The customer cannot');
+        self::assertFalse(S::isAdminCancellable(S::COMPLETED));
+        self::assertFalse(S::isAdminCancellable(S::CANCELLED));
+    }
 }

@@ -12,6 +12,12 @@ use App\Core\Model;
  */
 final class MenuItem extends Model
 {
+    /** Icon names the icon() helper can draw; the Menu Manager offers exactly these. */
+    public const ICONS = [
+        'dashboard', 'requests', 'plus', 'list', 'user', 'users', 'search', 'briefcase', 'tool', 'grid',
+        'tag', 'star', 'shield', 'settings', 'menu', 'log', 'bell', 'check', 'eye', 'lock',
+    ];
+
     /** @var MenuItem[] */
     private array $children = [];
     private bool $active = false;

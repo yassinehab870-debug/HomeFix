@@ -1,4 +1,4 @@
-<?php /** @var App\Models\User $user  @var array<string, int> $stats */ ?>
+<?php /** @var App\Models\User $user  @var array<string, int> $stats  @var App\Models\AuditLog[] $activity */ ?>
 <div class="welcome-banner">
     <div class="welcome-banner-text">
         <h1>Platform Control Center 📊</h1>
@@ -24,3 +24,17 @@
     <?= $this->partial('partials/stat-card', ['color' => 'red', 'label' => 'Open / In Progress', 'icon' => 'log', 'value' => $stats['pending'] . ' open', 'note' => (int) $stats['assigned'] . ' assigned / in progress']) ?>
     <?= $this->partial('partials/stat-card', ['color' => 'green', 'label' => 'Platform Admins', 'icon' => 'lock', 'value' => $stats['admins'], 'note' => 'Authorized personnel']) ?>
 </div>
+
+<section style="margin-bottom: 40px;">
+    <div class="dashboard-section-header">
+        <div>
+            <h2 class="section-title">
+                <span class="title-icon"><?= icon('log', 22) ?></span>
+                Recent Admin Activity
+            </h2>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-top: 4px;">The latest moderation and settings changes. Open the audit log for the full history.</p>
+        </div>
+        <a href="<?= e(url('/admin/audit-log')) ?>" class="btn btn-outline btn-sm">View Audit Log &rarr;</a>
+    </div>
+    <?= $this->partial('partials/audit-table', ['entries' => $activity]) ?>
+</section>

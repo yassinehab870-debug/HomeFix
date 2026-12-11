@@ -117,4 +117,48 @@ final class InMemoryUserRepository implements UserRepositoryInterface
         $u = $this->users[$userId];
         $this->users[$userId] = new User($userId, $u->roleId(), $u->fullName(), $u->email(), $u->phone(), $passwordHash, $u->status());
     }
+
+    /** @var array<int, ?int> technician id => admin who verified (null after revoke) */
+    public array $verifiedBy = [];
+
+    public function technicianDirectory(): array
+    {
+        $out = [];
+        foreach ($this->technicians as $id => $profile) {
+            $out[] = ['user' => $this->users[$id], 'profile' => $profile, 'offers' => 0];
+        }
+        return $out;
+    }
+
+    public function customerDirectory(): array
+    {
+        $out = [];
+        foreach ($this->users as $id => $user) {
+            if ($user->roleId() === User::ROLE_CUSTOMER) {
+                $out[] = ['user' => $user, 'profile' => $this->customers[$id] ?? null, 'requests' => 0];
+            }
+        }
+        return $out;
+    }
+
+    public function admins(): array
+    {
+        return array_values(array_filter($this->users, static fn (User $u): bool => $u->roleId() === User::ROLE_ADMIN));
+    }
+
+    public function setStatus(int $userId, string $status): void
+    {
+        $u = $this->users[$userId];
+        $this->users[$userId] = new User($userId, $u->roleId(), $u->fullName(), $u->email(), $u->phone(), $u->passwordHash(), $status);
+    }
+
+    public function setVerified(int $technicianId, bool $verified, ?int $adminId): void
+    {
+        $t = $this->technicians[$technicianId];
+        $this->technicians[$technicianId] = new TechnicianProfile(
+            $technicianId, $t->categoryId(), $t->categoryName(), $t->serviceArea(), $t->experienceYears(), $t->bio(),
+            $verified, $t->ratingAvg(), $t->ratingCount(), $t->completedJobs(), $verified ? '2026-12-10 10:00:00' : null
+        );
+        $this->verifiedBy[$technicianId] = $verified ? $adminId : null;
+    }
 }

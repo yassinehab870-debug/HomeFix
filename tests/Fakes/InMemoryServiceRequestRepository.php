@@ -55,15 +55,22 @@ final class InMemoryServiceRequestRepository implements ServiceRequestRepository
         return true;
     }
 
-    public function cancel(int $id, int $cancelledBy, ?string $reason): bool
+    public function cancel(int $id, int $cancelledBy, ?string $reason, ?array $fromStatuses = null): bool
     {
-        if (!in_array($this->rows[$id]['status'] ?? null, [RequestStatus::PENDING, RequestStatus::ACCEPTED], true)) {
+        if (!in_array($this->rows[$id]['status'] ?? null, $fromStatuses ?? [RequestStatus::PENDING, RequestStatus::ACCEPTED], true)) {
             return false;
         }
         $this->rows[$id]['status'] = RequestStatus::CANCELLED;
         $this->rows[$id]['cancel_reason'] = $reason;
+        $this->rows[$id]['cancelled_by'] = $cancelledBy;
         $this->offers?->rejectPending($id);
         return true;
+    }
+
+    public function allForAdmin(?string $status = null, int $limit = 200): array
+    {
+        $rows = array_filter($this->rows, static fn (array $r): bool => $status === null || $r['status'] === $status);
+        return array_slice(array_values(array_map([ServiceRequest::class, 'fromRow'], array_reverse($rows, true))), 0, $limit);
     }
 
     public function openForTechnician(int $categoryId, int $technicianId, ?string $area = null): array

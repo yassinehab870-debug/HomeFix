@@ -107,4 +107,66 @@ final class UserRepository extends Repository implements UserRepositoryInterface
     {
         $this->execute('UPDATE users SET password = ? WHERE id = ?', [$passwordHash, $userId]);
     }
+
+    public function technicianDirectory(): array
+    {
+        $rows = $this->fetchAll(
+            "SELECT u.*, tp.*, c.name AS category_name,
+                    (SELECT COUNT(*) FROM offers o WHERE o.technician_id = u.id) AS offers_made
+             FROM users u
+             JOIN technician_profiles tp ON tp.user_id = u.id
+             JOIN categories c ON c.id = tp.category_id
+             WHERE u.role_id = ?
+             ORDER BY (tp.is_verified = 0 AND u.status = 'active') DESC, u.full_name, u.id",
+            [User::ROLE_TECHNICIAN]
+        );
+
+        return array_map(static fn (array $row): array => [
+            'user'    => User::fromRow($row),
+            'profile' => TechnicianProfile::fromRow($row),
+            'offers'  => (int) $row['offers_made'],
+        ], $rows);
+    }
+
+    public function customerDirectory(): array
+    {
+        $rows = $this->fetchAll(
+            'SELECT u.*, cp.user_id AS profile_user_id, cp.address, cp.district,
+                    (SELECT COUNT(*) FROM service_requests r WHERE r.customer_id = u.id) AS request_count
+             FROM users u
+             LEFT JOIN customer_profiles cp ON cp.user_id = u.id
+             WHERE u.role_id = ?
+             ORDER BY u.full_name, u.id',
+            [User::ROLE_CUSTOMER]
+        );
+
+        return array_map(static fn (array $row): array => [
+            'user'     => User::fromRow($row),
+            'profile'  => $row['profile_user_id'] === null ? null : CustomerProfile::fromRow(['user_id' => $row['profile_user_id']] + $row),
+            'requests' => (int) $row['request_count'],
+        ], $rows);
+    }
+
+    public function admins(): array
+    {
+        return array_map(
+            [User::class, 'fromRow'],
+            $this->fetchAll('SELECT * FROM users WHERE role_id = ? ORDER BY created_at, id', [User::ROLE_ADMIN])
+        );
+    }
+
+    public function setStatus(int $userId, string $status): void
+    {
+        $this->execute('UPDATE users SET status = ? WHERE id = ?', [$status, $userId]);
+    }
+
+    public function setVerified(int $technicianId, bool $verified, ?int $adminId): void
+    {
+        $this->execute(
+            'UPDATE technician_profiles
+             SET is_verified = ?, verified_by = ?, verified_at = IF(? = 1, NOW(), NULL)
+             WHERE user_id = ?',
+            [(int) $verified, $verified ? $adminId : null, (int) $verified, $technicianId]
+        );
+    }
 }

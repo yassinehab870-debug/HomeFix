@@ -74,13 +74,18 @@ final class ServiceRequestRepository extends Repository implements ServiceReques
             || (string) $this->scalar('SELECT status FROM service_requests WHERE id = ?', [$id]) === RequestStatus::PENDING;
     }
 
-    public function cancel(int $id, int $cancelledBy, ?string $reason): bool
+    public function cancel(int $id, int $cancelledBy, ?string $reason, ?array $fromStatuses = null): bool
     {
-        return (bool) $this->db->transaction(function () use ($id, $cancelledBy, $reason): bool {
+        $from = array_values($fromStatuses ?? [RequestStatus::PENDING, RequestStatus::ACCEPTED]);
+        if ($from === []) {
+            return false;
+        }
+
+        return (bool) $this->db->transaction(function () use ($id, $cancelledBy, $reason, $from): bool {
             $updated = $this->execute(
-                "UPDATE service_requests SET status = ?, cancelled_by = ?, cancel_reason = ?
-                 WHERE id = ? AND status IN (?, ?)",
-                [RequestStatus::CANCELLED, $cancelledBy, $reason, $id, RequestStatus::PENDING, RequestStatus::ACCEPTED]
+                'UPDATE service_requests SET status = ?, cancelled_by = ?, cancel_reason = ?
+                 WHERE id = ? AND status IN (' . implode(', ', array_fill(0, count($from), '?')) . ')',
+                [RequestStatus::CANCELLED, $cancelledBy, $reason, $id, ...$from]
             );
             if ($updated === 0) {
                 return false;
@@ -91,6 +96,25 @@ final class ServiceRequestRepository extends Repository implements ServiceReques
             );
             return true;
         });
+    }
+
+    public function allForAdmin(?string $status = null, int $limit = 200): array
+    {
+        $sql = "SELECT r.*, c.name AS category_name, cu.full_name AS customer_name, cu.phone AS customer_phone,
+                       t.full_name AS technician_name,
+                       (SELECT COUNT(*) FROM offers o WHERE o.request_id = r.id AND o.status IN ('pending', 'accepted')) AS total_offers
+                FROM service_requests r
+                JOIN categories c ON c.id = r.category_id
+                JOIN users cu ON cu.id = r.customer_id
+                LEFT JOIN users t ON t.id = r.assigned_technician_id";
+        $params = [];
+        if ($status !== null && in_array($status, RequestStatus::ALL, true)) {
+            $sql .= ' WHERE r.status = ?';
+            $params[] = $status;
+        }
+        $sql .= ' ORDER BY r.created_at DESC, r.id DESC LIMIT ' . max(1, min($limit, 500));
+
+        return array_map([ServiceRequest::class, 'fromRow'], $this->fetchAll($sql, $params));
     }
 
     public function openForTechnician(int $categoryId, int $technicianId, ?string $area = null): array

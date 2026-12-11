@@ -52,6 +52,15 @@ final class RequestStatus
         return self::canTransition($status, self::CANCELLED);
     }
 
+    /**
+     * FR-4.5 (D19): an administrator may also stop a job that is already in progress
+     * when it breaks platform policy. Finished requests stay as they are.
+     */
+    public static function isAdminCancellable(string $status): bool
+    {
+        return in_array($status, [self::PENDING, self::ACCEPTED, self::IN_PROGRESS], true);
+    }
+
     public static function isAssigned(string $status): bool
     {
         return in_array($status, [self::ACCEPTED, self::IN_PROGRESS, self::COMPLETED], true);

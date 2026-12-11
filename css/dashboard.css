@@ -1082,3 +1082,41 @@ button[disabled] {
     opacity: 0.55;
     cursor: not-allowed !important;
 }
+
+/* ---------------------------------------------------------------------
+ * Phase 2 checkpoint 6 additions (additive only, D13)
+ * ------------------------------------------------------------------- */
+
+/* Destructive confirm buttons in admin forms (suspend, cancel, hide) */
+.btn-danger {
+    background: var(--danger);
+    border: 1px solid var(--danger);
+    color: #fff;
+}
+
+.btn-danger:hover {
+    filter: brightness(0.92);
+    color: #fff;
+}
+
+/* A third menu level opens inside its dropdown instead of floating over it */
+.dash-nav-dropdown .dash-nav-dropdown {
+    position: static;
+    min-width: 0;
+    margin: 2px 0 4px 14px;
+    padding: 0 0 0 6px;
+    border: none;
+    border-left: 2px solid var(--border-color);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Inline edit / reason rows of admin tables */
+.data-table tbody tr.panel-row:hover {
+    background: transparent;
+}
+
+.data-table tbody tr.panel-row td {
+    padding-top: 14px;
+    padding-bottom: 16px;
+}

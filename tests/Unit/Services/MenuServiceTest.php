@@ -102,4 +102,31 @@ final class MenuServiceTest extends TestCase
 
         self::assertSame(['Shown'], $this->labels($service->forRole(1, '/')));
     }
+
+    public function testTreeHelpersSurviveACycleInTheData(): void
+    {
+        $items = [
+            new MenuItem(1, null, 1, 'Root', null),
+            new MenuItem(2, 1, 1, 'Child', null),
+            new MenuItem(3, 2, 1, 'Grandchild', '/g'),
+            new MenuItem(10, 11, 1, 'Loop A', '/a'),
+            new MenuItem(11, 10, 1, 'Loop B', '/b'),
+        ];
+
+        self::assertSame([2, 3], MenuService::descendantIds($items, 1));
+        self::assertSame([11], MenuService::descendantIds($items, 10), 'Visited set stops the loop');
+        self::assertTrue(MenuService::wouldCreateCycle($items, 1, 3));
+        self::assertTrue(MenuService::wouldCreateCycle($items, 1, 1));
+        self::assertFalse(MenuService::wouldCreateCycle($items, 3, 1));
+        self::assertFalse(MenuService::wouldCreateCycle($items, 3, null));
+        self::assertSame(3, MenuService::levelOf($items, 3));
+        self::assertSame(2, MenuService::levelOf($items, 10), 'Walk stops at the loop');
+        self::assertSame(3, MenuService::subtreeHeight($items, 1));
+        self::assertSame(1, MenuService::subtreeHeight($items, 3));
+
+        $pruned = MenuService::buildTree([new MenuItem(1, null, 1, 'Empty heading', null)]);
+        $kept = MenuService::buildTree([new MenuItem(1, null, 1, 'Empty heading', null)], null, 0, false);
+        self::assertSame([], $pruned);
+        self::assertCount(1, $kept, 'The Menu Manager keeps empty headings');
+    }
 }

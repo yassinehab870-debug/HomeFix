@@ -8,6 +8,13 @@ use App\Models\Review;
 
 final class ReviewRepository extends Repository implements ReviewRepositoryInterface
 {
+    private const WITH_NAMES = '
+        SELECT rv.*, r.title AS request_title, cu.full_name AS customer_name, t.full_name AS technician_name
+        FROM reviews rv
+        JOIN service_requests r ON r.id = rv.request_id
+        JOIN users cu ON cu.id = rv.customer_id
+        JOIN users t ON t.id = rv.technician_id';
+
     public function findByRequest(int $requestId): ?Review
     {
         $row = $this->fetchOne('SELECT * FROM reviews WHERE request_id = ?', [$requestId]);
@@ -33,6 +40,25 @@ final class ReviewRepository extends Repository implements ReviewRepositoryInter
             $technicianId = (int) $this->scalar('SELECT technician_id FROM reviews WHERE id = ?', [$id]);
             $this->refreshRating($technicianId);
         });
+    }
+
+    public function findById(int $id): ?Review
+    {
+        $row = $this->fetchOne(self::WITH_NAMES . ' WHERE rv.id = ?', [$id]);
+        return $row === null ? null : Review::fromRow($row);
+    }
+
+    public function allForAdmin(): array
+    {
+        return array_map([Review::class, 'fromRow'], $this->fetchAll(self::WITH_NAMES . ' ORDER BY rv.created_at DESC, rv.id DESC'));
+    }
+
+    public function setHidden(int $id, bool $hidden, ?int $adminId): bool
+    {
+        return $this->execute(
+            'UPDATE reviews SET is_hidden = ?, hidden_by = ? WHERE id = ? AND is_hidden = ?',
+            [(int) $hidden, $hidden ? $adminId : null, $id, (int) !$hidden]
+        ) > 0;
     }
 
     /** D5: NULL until the first review; hidden reviews still count. */

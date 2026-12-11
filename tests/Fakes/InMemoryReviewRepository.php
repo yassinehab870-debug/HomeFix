@@ -33,4 +33,28 @@ final class InMemoryReviewRepository implements ReviewRepositoryInterface
         $old = $this->reviews[$id];
         $this->reviews[$id] = new Review($id, $old->requestId(), $old->customerId(), $old->technicianId(), $rating, $comment, $old->isHidden());
     }
+
+    /** @var array<int, ?int> review id => admin who hid it */
+    public array $hiddenBy = [];
+
+    public function findById(int $id): ?Review
+    {
+        return $this->reviews[$id] ?? null;
+    }
+
+    public function allForAdmin(): array
+    {
+        return array_reverse(array_values($this->reviews));
+    }
+
+    public function setHidden(int $id, bool $hidden, ?int $adminId): bool
+    {
+        $old = $this->reviews[$id] ?? null;
+        if ($old === null || $old->isHidden() === $hidden) {
+            return false;
+        }
+        $this->reviews[$id] = new Review($id, $old->requestId(), $old->customerId(), $old->technicianId(), $old->rating(), $old->comment(), $hidden);
+        $this->hiddenBy[$id] = $hidden ? $adminId : null;
+        return true;
+    }
 }

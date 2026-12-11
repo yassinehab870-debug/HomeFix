@@ -25,10 +25,19 @@ interface ServiceRequestRepositoryInterface
     public function updateDetails(int $id, array $fields): bool;
 
     /**
-     * Cancel if still pending or accepted, rejecting any pending offers, in one transaction.
-     * Returns false when the status no longer allows it.
+     * Cancel if the status is one of $fromStatuses (default: pending or accepted), rejecting any
+     * pending offers, in one transaction. Returns false when the status no longer allows it.
+     *
+     * @param string[]|null $fromStatuses
      */
-    public function cancel(int $id, int $cancelledBy, ?string $reason): bool;
+    public function cancel(int $id, int $cancelledBy, ?string $reason, ?array $fromStatuses = null): bool;
+
+    /**
+     * FR-4.5 admin overview, newest first: customer contact, assigned technician, offer count.
+     *
+     * @return ServiceRequest[]
+     */
+    public function allForAdmin(?string $status = null, int $limit = 200): array;
 
     /**
      * FR-3.1 feed: pending requests in the technician's category, optionally filtered by area

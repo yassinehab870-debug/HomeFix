@@ -6,21 +6,26 @@ namespace Tests\Unit\Services;
 
 use App\Core\ValidationException;
 use App\Factories\UserFactory;
+use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\AuditService;
 use App\Services\UserService;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\FakeCategoryRepository;
+use Tests\Fakes\InMemoryAuditLogRepository;
 use Tests\Fakes\InMemoryUserRepository;
 
 final class UserServiceTest extends TestCase
 {
     private InMemoryUserRepository $users;
     private UserService $service;
+    private InMemoryAuditLogRepository $audit;
 
     protected function setUp(): void
     {
         $this->users = new InMemoryUserRepository();
-        $this->service = new UserService($this->users, new FakeCategoryRepository(), new UserFactory());
+        $this->audit = new InMemoryAuditLogRepository();
+        $this->service = new UserService($this->users, new FakeCategoryRepository(), new UserFactory(), new AuditService($this->audit));
     }
 
     /** @return array<string, string> */
@@ -121,14 +126,19 @@ final class UserServiceTest extends TestCase
         self::assertFalse($profile?->isVerified(), 'New technicians wait for admin verification');
     }
 
-    public function testCreateAdminHasNoPhone(): void
+    public function testCreateAdminHasNoPhoneAndIsAudited(): void
     {
-        $admin = $this->service->createAdmin([
+        $creator = $this->users->add(new User(null, User::ROLE_ADMIN, 'HomeFix Admin', 'admin@homefix.com', null, 'x'));
+
+        $admin = $this->service->createAdmin($creator, [
             'full_name' => 'Second Admin', 'email' => 'ops@homefix.com', 'password' => 'Admin@1234', 'confirm_password' => 'Admin@1234',
         ]);
 
         self::assertSame(User::ROLE_ADMIN, $admin->roleId());
         self::assertNull($admin->phone());
+        self::assertSame(AuditLog::ADMIN_CREATE, $this->audit->last()?->action());
+        self::assertSame($creator->id(), $this->audit->last()?->adminId());
+        self::assertSame($admin->id(), $this->audit->last()?->targetId());
     }
 
     public function testUpdateProfileAllowsKeepingOwnPhone(): void

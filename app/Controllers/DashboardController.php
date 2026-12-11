@@ -11,6 +11,7 @@ use App\Core\View;
 use App\Models\User;
 use App\Repositories\StatsRepository;
 use App\Repositories\UserRepositoryInterface;
+use App\Services\AuditService;
 use App\Services\AuthService;
 
 /**
@@ -24,7 +25,8 @@ final class DashboardController extends Controller
         Session $session,
         private AuthService $auth,
         private StatsRepository $stats,
-        private UserRepositoryInterface $users
+        private UserRepositoryInterface $users,
+        private AuditService $audit
     ) {
         parent::__construct($view, $session);
     }
@@ -56,9 +58,10 @@ final class DashboardController extends Controller
     public function admin(): Response
     {
         return $this->render('dashboard/admin', [
-            'title' => 'Admin Dashboard — HomeFix',
-            'user'  => $this->user(),
-            'stats' => $this->stats->forAdmin(),
+            'title'    => 'Admin Dashboard — HomeFix',
+            'user'     => $this->user(),
+            'stats'    => $this->stats->forAdmin(),
+            'activity' => $this->audit->latest(null, 6),
         ]);
     }
 

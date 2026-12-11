@@ -7,13 +7,18 @@ namespace Tests\Integration;
 use App\Core\Config;
 use App\Core\Database;
 use App\Database\Migrator;
+use App\Models\AuditLog;
+use App\Models\Category;
 use App\Models\CustomerProfile;
+use App\Models\MenuItem;
 use App\Models\Offer;
 use App\Models\RequestAttachment;
 use App\Models\Review;
 use App\Models\ServiceRequest;
 use App\Models\TechnicianProfile;
 use App\Models\User;
+use App\Repositories\AuditLogRepository;
+use App\Repositories\CategoryRepository;
 use App\Repositories\LoginAttemptRepository;
 use App\Repositories\MenuRepository;
 use App\Repositories\NotificationRepository;
@@ -369,5 +374,131 @@ final class RepositoriesTest extends TestCase
         self::assertNotEmpty($reviewed);
         self::assertIsBool($reviewed[0]->extra('review_hidden'));
         self::assertSame([], $requests->jobsForTechnician($hossam, ['bogus']));
+    }
+
+    // ----- Checkpoint 6: admin module (these run last; they only add rows or change their own) -----
+
+    public function testTechnicianDirectoryListsPendingFirstAndVerificationIsRecorded(): void
+    {
+        $users = new UserRepository($this->db());
+        $admin = (int) $users->findByEmail('admin@homefix.com', User::ROLE_ADMIN)?->id();
+        $directory = $users->technicianDirectory();
+
+        self::assertNotEmpty($directory);
+        self::assertFalse($directory[0]['profile']->isVerified(), 'Technicians waiting for verification come first');
+        self::assertTrue($directory[0]['user']->isActive());
+        $karim = $directory[0]['user'];
+
+        $users->setVerified((int) $karim->id(), true, $admin);
+        $row = self::$pdo->query('SELECT verified_by, verified_at FROM technician_profiles WHERE user_id = ' . (int) $karim->id())->fetch();
+        self::assertSame($admin, (int) $row['verified_by']);
+        self::assertNotNull($row['verified_at']);
+        self::assertNotNull($users->technicianProfile((int) $karim->id())?->verifiedAt());
+
+        $users->setVerified((int) $karim->id(), false, $admin);
+        $row = self::$pdo->query('SELECT is_verified, verified_by, verified_at FROM technician_profiles WHERE user_id = ' . (int) $karim->id())->fetch();
+        self::assertSame([0, null, null], [(int) $row['is_verified'], $row['verified_by'], $row['verified_at']], 'Revoke clears who and when');
+
+        $customers = $users->customerDirectory();
+        $sara = array_values(array_filter($customers, static fn (array $c): bool => $c['user']->email() === 'sara.ahmed@example.com'))[0];
+        self::assertGreaterThan(0, $sara['requests']);
+        self::assertSame('Maadi, Cairo', $sara['profile']?->district());
+
+        $users->setStatus((int) $sara['user']->id(), User::STATUS_SUSPENDED);
+        self::assertFalse($users->findById((int) $sara['user']->id())?->isActive());
+        $users->setStatus((int) $sara['user']->id(), User::STATUS_ACTIVE);
+        self::assertCount(1, $users->admins());
+    }
+
+    public function testCategoryCrudRefusesToDeleteACategoryInUse(): void
+    {
+        $categories = new CategoryRepository($this->db());
+        $plumbing = array_values(array_filter($categories->allWithCounts(), static fn (Category $c): bool => $c->name() === 'Plumbing'))[0];
+        self::assertGreaterThan(0, $plumbing->technicianCount());
+        self::assertGreaterThan(0, $plumbing->requestCount());
+        self::assertTrue($plumbing->isInUse());
+        self::assertFalse($categories->delete((int) $plumbing->id()), 'Used category is kept');
+        self::assertNotNull($categories->findById((int) $plumbing->id()));
+
+        $new = $categories->create(new Category(null, 'Pest Control', 'Insects and rodents', 'maintenance'));
+        $id = (int) $new->id();
+        self::assertTrue($categories->nameTaken('PEST CONTROL'));
+        self::assertFalse($categories->nameTaken('Pest Control', $id), 'Own name is not a clash');
+
+        $categories->update($id, 'Pest Control & Fumigation', null, 'hvac');
+        self::assertSame('Pest Control & Fumigation', $categories->findById($id)?->name());
+        $categories->setActive($id, false);
+        self::assertNull($categories->findActive($id));
+        self::assertFalse($new->isInUse());
+        self::assertTrue($categories->delete($id));
+        self::assertNull($categories->findById($id));
+    }
+
+    public function testMenuCrudKeepsAnItemThatStillHasChildren(): void
+    {
+        $menus = new MenuRepository($this->db());
+        $heading = $menus->create(new MenuItem(null, null, User::ROLE_ADMIN, 'Reports', null, 'log', 50));
+        $child = $menus->create(new MenuItem(null, $heading->id(), User::ROLE_ADMIN, 'Monthly', '/admin/reports', 'list', 10));
+
+        self::assertSame($heading->id(), $child->parentId());
+        self::assertFalse($menus->delete((int) $heading->id()), 'Parent with children is kept');
+
+        $menus->update(new MenuItem($child->id(), $heading->id(), User::ROLE_ADMIN, 'Monthly report', '/admin/reports/monthly', 'list', 5, false));
+        $saved = $menus->findById((int) $child->id());
+        self::assertSame('Monthly report', $saved?->label());
+        self::assertFalse($saved?->isEnabled());
+        $menus->setActive((int) $child->id(), true);
+        $menus->setSortOrder((int) $child->id(), 30);
+        self::assertSame(30, $menus->findById((int) $child->id())?->sortOrder());
+        self::assertCount(count($menus->all()), array_unique(array_map(static fn (MenuItem $m): ?int => $m->id(), $menus->all())));
+
+        self::assertTrue($menus->delete((int) $child->id()));
+        self::assertTrue($menus->delete((int) $heading->id()));
+        self::assertNull($menus->findById((int) $heading->id()));
+    }
+
+    public function testAdminCancelStopsAJobInProgressAndTheAuditLogNamesIt(): void
+    {
+        $requests = new ServiceRequestRepository($this->db());
+        $audit = new AuditLogRepository($this->db());
+        $admin = (int) (new UserRepository($this->db()))->findByEmail('admin@homefix.com', User::ROLE_ADMIN)?->id();
+        $id = $this->requestIdByTitle('Repaint living room walls');
+        self::assertSame('in_progress', $requests->findById($id)?->status());
+
+        self::assertFalse($requests->cancel($id, $admin, 'Customer path'), 'Default statuses exclude in_progress');
+        self::assertTrue($requests->cancel($id, $admin, 'Unsafe work reported', ['pending', 'accepted', 'in_progress']));
+        $cancelled = $requests->findById($id);
+        self::assertSame('cancelled', $cancelled?->status());
+        self::assertSame('Unsafe work reported', $cancelled?->cancelReason());
+
+        $listed = $requests->allForAdmin('cancelled');
+        self::assertContains($id, array_map(static fn ($r) => $r->id(), $listed));
+        self::assertNotNull($listed[0]->customerName());
+
+        $audit->record(new AuditLog(null, $admin, AuditLog::REQUEST_CANCEL, AuditLog::TARGET_REQUEST, $id, 'Unsafe work reported'));
+        $latest = $audit->latest(5, AuditLog::REQUEST_CANCEL)[0];
+        self::assertSame($id, $latest->targetId());
+        self::assertSame('HomeFix Admin', $latest->adminName());
+        self::assertStringContainsString('Repaint living room walls', $latest->targetLabel());
+        self::assertSame([], $audit->latest(5, 'no.such.action'));
+    }
+
+    public function testHidingAReviewKeepsTheRatingAggregate(): void
+    {
+        $reviews = new ReviewRepository($this->db());
+        $admin = (int) (new UserRepository($this->db()))->findByEmail('admin@homefix.com', User::ROLE_ADMIN)?->id();
+        $visible = array_values(array_filter($reviews->allForAdmin(), static fn (Review $r): bool => !$r->isHidden()))[0];
+        $technician = $visible->technicianId();
+        $before = self::$pdo->query('SELECT rating_avg, rating_count FROM technician_profiles WHERE user_id = ' . $technician)->fetch();
+
+        self::assertNotNull($visible->requestTitle());
+        self::assertTrue($reviews->setHidden((int) $visible->id(), true, $admin));
+        self::assertFalse($reviews->setHidden((int) $visible->id(), true, $admin), 'Already hidden');
+        self::assertTrue($reviews->findById((int) $visible->id())?->isHidden());
+        $after = self::$pdo->query('SELECT rating_avg, rating_count FROM technician_profiles WHERE user_id = ' . $technician)->fetch();
+        self::assertSame($before, $after, 'D5: hidden reviews still count');
+
+        self::assertTrue($reviews->setHidden((int) $visible->id(), false, null));
+        self::assertNull(self::$pdo->query('SELECT hidden_by FROM reviews WHERE id = ' . (int) $visible->id())->fetchColumn() ?: null);
     }
 }

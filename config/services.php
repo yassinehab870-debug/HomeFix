@@ -8,6 +8,8 @@ use App\Core\Database;
 use App\Core\Router;
 use App\Core\Session;
 use App\Core\View;
+use App\Repositories\AuditLogRepository;
+use App\Repositories\AuditLogRepositoryInterface;
 use App\Repositories\CategoryRepository;
 use App\Repositories\CategoryRepositoryInterface;
 use App\Repositories\LoginAttemptRepository;
@@ -58,6 +60,7 @@ return static function (Container $c): void {
     $c->singleton(ServiceRequestRepositoryInterface::class, static fn (Container $c) => $c->get(ServiceRequestRepository::class));
     $c->singleton(OfferRepositoryInterface::class, static fn (Container $c) => $c->get(OfferRepository::class));
     $c->singleton(ReviewRepositoryInterface::class, static fn (Container $c) => $c->get(ReviewRepository::class));
+    $c->singleton(AuditLogRepositoryInterface::class, static fn (Container $c) => $c->get(AuditLogRepository::class));
 
     // Services with configuration
     $c->singleton(UploadService::class, static fn (): UploadService => new UploadService(BASE_PATH . '/uploads/requests'));

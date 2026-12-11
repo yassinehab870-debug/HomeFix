@@ -32,5 +32,5 @@
         <button type="submit" class="btn btn-primary btn-block" style="margin-top: 10px;">Create Admin Account</button>
     </form>
 
-    <p class="form-footer-link"><a href="<?= e(url('/admin/dashboard')) ?>">&larr; Back to Dashboard</a></p>
+    <p class="form-footer-link"><a href="<?= e(url('/admin/admins')) ?>">&larr; Back to Administrators</a></p>
 </div>

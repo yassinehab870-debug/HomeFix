@@ -2,7 +2,12 @@
 
 declare(strict_types=1);
 
-use App\Controllers\AdminAccountController;
+use App\Controllers\Admin\AdminAccountController;
+use App\Controllers\Admin\AuditLogController;
+use App\Controllers\Admin\CategoryController;
+use App\Controllers\Admin\MarketplaceController;
+use App\Controllers\Admin\MenuController;
+use App\Controllers\Admin\UserModerationController;
 use App\Controllers\AuthController;
 use App\Controllers\CustomerRequestController;
 use App\Controllers\DashboardController;
@@ -75,7 +80,36 @@ return static function (Router $router): void {
     // ----- Admin -----
     $router->group(['auth', 'role:admin'], static function (Router $r): void {
         $r->get('/admin/dashboard', [DashboardController::class, 'admin']);
+        // FR-4.2 / 4.3 people
+        $r->get('/admin/technicians', [UserModerationController::class, 'technicians']);
+        $r->post('/admin/technicians/{id:\d+}/verify', [UserModerationController::class, 'verify']);
+        $r->post('/admin/technicians/{id:\d+}/revoke', [UserModerationController::class, 'revoke']);
+        $r->get('/admin/customers', [UserModerationController::class, 'customers']);
+        $r->post('/admin/users/{id:\d+}/suspend', [UserModerationController::class, 'suspend']);
+        $r->post('/admin/users/{id:\d+}/reactivate', [UserModerationController::class, 'reactivate']);
+        $r->get('/admin/admins', [AdminAccountController::class, 'index']);
         $r->get('/admin/admins/new', [AdminAccountController::class, 'create']);
         $r->post('/admin/admins/new', [AdminAccountController::class, 'store']);
+        // FR-4.5 marketplace moderation
+        $r->get('/admin/requests', [MarketplaceController::class, 'requests']);
+        $r->post('/admin/requests/{id:\d+}/cancel', [MarketplaceController::class, 'cancelRequest']);
+        $r->get('/admin/reviews', [MarketplaceController::class, 'reviews']);
+        $r->post('/admin/reviews/{id:\d+}/hide', [MarketplaceController::class, 'hideReview']);
+        $r->post('/admin/reviews/{id:\d+}/restore', [MarketplaceController::class, 'restoreReview']);
+        // FR-4.4 categories
+        $r->get('/admin/categories', [CategoryController::class, 'index']);
+        $r->post('/admin/categories', [CategoryController::class, 'store']);
+        $r->post('/admin/categories/{id:\d+}/update', [CategoryController::class, 'update']);
+        $r->post('/admin/categories/{id:\d+}/toggle', [CategoryController::class, 'toggle']);
+        $r->post('/admin/categories/{id:\d+}/delete', [CategoryController::class, 'destroy']);
+        // FR-4.6 menu manager
+        $r->get('/admin/menu', [MenuController::class, 'index']);
+        $r->post('/admin/menu', [MenuController::class, 'store']);
+        $r->post('/admin/menu/{id:\d+}/update', [MenuController::class, 'update']);
+        $r->post('/admin/menu/{id:\d+}/toggle', [MenuController::class, 'toggle']);
+        $r->post('/admin/menu/{id:\d+}/move', [MenuController::class, 'move']);
+        $r->post('/admin/menu/{id:\d+}/delete', [MenuController::class, 'destroy']);
+        // FR-4.7 audit log
+        $r->get('/admin/audit-log', [AuditLogController::class, 'index']);
     });
 };

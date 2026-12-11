@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Core\Validator;
 use App\Factories\UserFactory;
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Repositories\CategoryRepositoryInterface;
 use App\Repositories\UserRepositoryInterface;
@@ -22,7 +23,8 @@ final class UserService
     public function __construct(
         private UserRepositoryInterface $users,
         private CategoryRepositoryInterface $categories,
-        private UserFactory $factory
+        private UserFactory $factory,
+        private AuditService $audit
     ) {
     }
 
@@ -47,12 +49,25 @@ final class UserService
         return $this->create('technician', $input);
     }
 
-    /** Only an existing admin can call this (route is behind role:admin). @param array<string, mixed> $input */
-    public function createAdmin(array $input): User
+    /**
+     * FR-1.12: only an existing admin can call this (route is behind role:admin). Audited.
+     *
+     * @param array<string, mixed> $input
+     */
+    public function createAdmin(User $createdBy, array $input): User
     {
         $this->validate($input, $this->accountRules(User::ROLE_ADMIN));
 
-        return $this->create('admin', $input);
+        $admin = $this->create('admin', $input);
+        $this->audit->record($createdBy, AuditLog::ADMIN_CREATE, AuditLog::TARGET_USER, $admin->id());
+
+        return $admin;
+    }
+
+    /** @return User[] FR-4.3: administrator accounts for the Administrators page */
+    public function admins(): array
+    {
+        return $this->users->admins();
     }
 
     /** @param array<string, mixed> $input */
