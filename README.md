@@ -112,6 +112,9 @@ The full design is in [docs/SDD.md](docs/SDD.md).
 |---|---|
 | [docs/SRS_v2.md](docs/SRS_v2.md) | Software Requirements Specification v2.0: user and system requirements, NFRs, every page, scenarios, use cases, form-based and tabular specifications, change log |
 | [docs/TESTING.md](docs/TESTING.md) | Testing Document: test plan, unit test inventory, system, validation and security test cases with results, browser checks, defect log |
+| [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) | Final Report: summary, Phase 1 vs Phase 2, rubric evidence, install guide, lessons, future work |
+| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 20-minute discussion demo for all 3 roles, with likely questions |
+| `docs/*.docx`, `docs/*.pdf` | Word and PDF copies of the SRS, SDD, Testing Document and Final Report |
 | `docs/test-results/` | Saved results: PHPUnit (text and JUnit XML), system tests, browser check |
 | [docs/SDD.md](docs/SDD.md) | Software Design Document: architecture, class, sequence and state diagrams, ERD, data dictionary, UI, project plan |
 | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Requirement → route → code → test |
@@ -137,6 +140,12 @@ node tools/screenshots.mjs
 ```
 
 The screenshot script signs in with the demo accounts and only opens pages; it changes no data.
+
+To rebuild the Word and PDF copies of the documents, install [pandoc](https://pandoc.org) and point `PANDOC` at it (no LaTeX needed: Chrome prints the PDFs):
+
+```powershell
+$env:PANDOC = "C:\path\to\pandoc.exe"; node tools/export-docs.mjs
+```
 
 ## Troubleshooting
 

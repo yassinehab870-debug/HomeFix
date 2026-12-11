@@ -1020,7 +1020,8 @@ tc('TC-SEC-11', 'NFR-1.6', 'A PHP file placed in the uploads folder is never run
 
 $passed = count(array_filter($cases, static fn ($c) => $c['ok']));
 $total = count($cases);
-$cell = static fn (string $s): string => str_replace(["\r", "\n", '|'], ['', '<br>', '\\|'], $s);
+// Escape < > and $ so payloads such as <script> and bcrypt's $2y$ stay plain text in Markdown, Word and PDF.
+$cell = static fn (string $s): string => str_replace(["\r", '<', '>', '$', "\n", '|'], ['', '&lt;', '&gt;', '\\$', '<br>', '\\|'], $s);
 
 $md = "# System test results\n\n";
 $md .= sprintf("Run on %s by `tools/system-tests.php` against %s (database `%s`, PHP %s).\n\n", date('Y-m-d H:i'), $base, $database, PHP_VERSION);
