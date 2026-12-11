@@ -1,0 +1,18 @@
+%% Use cases: Administrator (FR-1.3–1.7, FR-4.x, FR-5.1)
+flowchart LR
+    actor(["🛡️ Administrator"])
+    subgraph HomeFix
+        uc1([Sign in / Sign out<br/>FR-1.3, 1.4, 1.5])
+        uc2([View platform KPIs<br/>FR-4.1])
+        uc3([Verify / revoke technician<br/>FR-4.2])
+        uc4([Suspend / reactivate account<br/>FR-4.3])
+        uc5([Manage service categories<br/>FR-4.4])
+        uc6([Cancel any request with reason<br/>FR-4.5])
+        uc7([Hide / restore review<br/>FR-4.5])
+        uc8([Manage navigation menu tree<br/>FR-4.6])
+        uc9([Read audit log<br/>FR-4.7])
+        uc10([Register another administrator<br/>FR-1.3])
+        uc11([Read notifications<br/>FR-5.1])
+    end
+    actor --- uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc7 & uc8 & uc9 & uc10 & uc11
+    uc3 & uc4 & uc5 & uc6 & uc7 & uc8 & uc10 -. "«include» audit entry" .-> uc9

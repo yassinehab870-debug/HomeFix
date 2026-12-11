@@ -1,0 +1,19 @@
+%% Use cases: Technician (FR-1.x, FR-3.x, FR-5.1)
+flowchart LR
+    actor(["🔧 Technician"])
+    admin(["🛡️ Administrator"])
+    subgraph HomeFix
+        uc1([Sign up with specialty / Sign in<br/>FR-1.2, 1.4–1.6])
+        uc2([Edit profile, change password<br/>FR-1.7])
+        uc3([Browse open requests in own specialty, filter by area<br/>FR-3.1])
+        uc4([View other specialties read-only<br/>FR-3.1])
+        uc5([Send offer or accept customer budget<br/>FR-3.2])
+        uc6([Edit / withdraw own pending offer<br/>FR-3.2])
+        uc7([Start job / Mark completed<br/>FR-3.3])
+        uc8([View rating, completed jobs and reviews<br/>FR-3.4])
+        uc9([Read notifications<br/>FR-5.1])
+        ucv([Verify technician<br/>FR-4.2])
+    end
+    actor --- uc1 & uc2 & uc3 & uc4 & uc5 & uc6 & uc7 & uc8 & uc9
+    admin --- ucv
+    uc5 -. "«precondition» verified + active" .-> ucv

@@ -1,0 +1,43 @@
+%% Navigation map per role (seeded menu_items tree + public pages)
+flowchart LR
+    home["/ Landing"] --> sel["/select-role"]
+    sel --> cl["/customer/login"] & tl["/technician/login"] & al["/admin/login"]
+    cl <--> cs["/customer/signup"]
+    tl <--> ts["/technician/signup"]
+
+    subgraph Customer
+        cd["Dashboard<br/>/customer/dashboard"]
+        cr["Requests ▸ My Requests<br/>/customer/requests"]
+        cn["Requests ▸ New Request<br/>/customer/requests/new"]
+        cshow["Request detail + offers<br/>/customer/requests/{id}"]
+        cedit["Edit request<br/>/customer/requests/{id}/edit"]
+        cd --> cr --> cshow --> cedit
+        cd --> cn --> cshow
+    end
+    subgraph Technician
+        td["Dashboard<br/>/technician/dashboard"]
+        tf["Find Work ▸ My Specialty<br/>/technician/requests"]
+        to["Find Work ▸ Other Specialties<br/>/technician/requests/other"]
+        tof["My Work ▸ My Offers<br/>/technician/offers"]
+        tj["My Work ▸ Active Jobs<br/>/technician/jobs"]
+        tr["My Work ▸ Reviews<br/>/technician/reviews"]
+        td --> tf & to & tof & tj & tr
+    end
+    subgraph Admin
+        ad["Overview<br/>/admin/dashboard"]
+        at["People ▸ Technicians"]
+        ac["People ▸ Customers"]
+        aa["People ▸ Administrators ▸ new"]
+        arq["Marketplace ▸ Requests"]
+        arv["Marketplace ▸ Reviews"]
+        acat["Settings ▸ Categories"]
+        am["Settings ▸ Menu Manager"]
+        aal["Settings ▸ Audit Log"]
+        ad --> at & ac & aa & arq & arv & acat & am & aal
+    end
+    shared["All roles: Account ▸ Profile /profile<br/>bell ▸ /notifications"]
+
+    cl --> cd
+    tl --> td
+    al --> ad
+    cd & td & ad -.-> shared

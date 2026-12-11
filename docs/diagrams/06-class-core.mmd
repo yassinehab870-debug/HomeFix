@@ -1,0 +1,92 @@
+%% Class diagram: core framework, MVC base classes and the Singleton / Factory patterns
+classDiagram
+    direction TB
+    class App { +run() void }
+    class Kernel {
+        -Router router
+        -Container container
+        -array global
+        +handle(Request) Response
+    }
+    class Router {
+        +get(path, action) Route
+        +post(path, action) Route
+        +group(middleware, callback) void
+        +match(method, path) array
+    }
+    class Route
+    class Container {
+        +bind(id, factory) void
+        +singleton(id, factory) void
+        +instance(id, object) void
+        +get(id) mixed
+    }
+    class MiddlewareInterface {
+        <<interface>>
+        +handle(Request, next, params) Response
+    }
+    class CsrfMiddleware
+    class GuestMiddleware
+    class AuthMiddleware
+    class RoleMiddleware
+    class Controller {
+        <<abstract>>
+        #render(view, data, layout) Response
+        #redirect(path) RedirectResponse
+        #back(fallback) RedirectResponse
+    }
+    class AdminController { <<abstract>> }
+    class CustomerRequestController
+    class TechnicianController
+    class View {
+        +composer(template, callable) void
+        +render(template, data, layout) string
+        +partial(name, data) string
+    }
+    class Response
+    class RedirectResponse
+    class Model {
+        <<abstract>>
+        +fromRow(array)$ static
+        +toArray() array
+    }
+    class User
+    class ServiceRequest
+    class Offer
+    class Database {
+        <<Singleton>>
+        -Database instance$
+        +getInstance()$ Database
+        +pdo() PDO
+        +transaction(callable) mixed
+    }
+    class UserFactory {
+        <<Factory>>
+        +make(role, data) User
+    }
+    class Validator {
+        +run(rules) self
+        +fails() bool
+        +errors() array
+        +throwIfFailed() void
+    }
+
+    App --> Kernel
+    Kernel --> Router
+    Kernel --> Container
+    Router "1" o-- "*" Route
+    Kernel ..> MiddlewareInterface : pipeline
+    MiddlewareInterface <|.. CsrfMiddleware
+    MiddlewareInterface <|.. GuestMiddleware
+    MiddlewareInterface <|.. AuthMiddleware
+    MiddlewareInterface <|.. RoleMiddleware
+    Controller <|-- AdminController
+    Controller <|-- CustomerRequestController
+    Controller <|-- TechnicianController
+    Controller --> View
+    Controller ..> Response
+    Response <|-- RedirectResponse
+    Model <|-- User
+    Model <|-- ServiceRequest
+    Model <|-- Offer
+    UserFactory ..> User : creates

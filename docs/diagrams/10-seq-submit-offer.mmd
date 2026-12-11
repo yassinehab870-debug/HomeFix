@@ -1,0 +1,39 @@
+%% Sequence: technician submits an offer (FR-3.2)
+sequenceDiagram
+    autonumber
+    actor T as Technician
+    participant K as Kernel (+ Csrf, Auth, Role:technician)
+    participant TC as TechnicianController
+    participant TS as TechnicianService
+    participant UR as UserRepository
+    participant RR as ServiceRequestRepository
+    participant OR as OfferRepository
+    participant ED as EventDispatcher
+    participant NL as NotifyPartiesListener
+
+    T->>K: POST /technician/requests/{id}/offers (price_egp, eta, mode)
+    K->>TC: submitOffer(request, id)
+    TC->>TS: submitOffer(technician, id, input)
+    TS->>UR: technicianProfile(technicianId)
+    alt not verified or suspended
+        TS-->>K: BusinessRuleException(NOT_VERIFIED) → flash + back
+    end
+    TS->>RR: findById(id)
+    alt missing
+        TS-->>K: HttpException(404)
+    else status ≠ pending
+        TS-->>K: BusinessRuleException(REQUEST_CLOSED)
+    else other specialty
+        TS-->>K: BusinessRuleException(WRONG_SPECIALTY)
+    end
+    TS->>OR: findForTechnician(id, technicianId)
+    alt already offered
+        TS-->>K: BusinessRuleException(ALREADY_OFFERED)
+    end
+    Note over TS: mode=budget → price = request.budget_egp
+    TS->>OR: submit(Offer status=pending)
+    TS->>ED: dispatch(OfferSubmitted)
+    ED->>NL: handle(event)
+    NL->>NL: notices() → customer "New offer on #id"
+    TS-->>TC: Offer
+    TC-->>T: 302 /technician/offers + flash "Your offer of … has been sent"

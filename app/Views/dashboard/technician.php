@@ -17,7 +17,7 @@ $specialty = $profile?->categoryName() ?? 'your specialty';
             Specialty: <strong><?= e($specialty) ?></strong>
             <?php if ($profile?->serviceArea()): ?> · Service Area: <strong><?= e($profile->serviceArea()) ?></strong><?php endif; ?>
             <?php if ($profile && $profile->experienceYears() > 0): ?> · Experience: <strong><?= (int) $profile->experienceYears() ?> years</strong><?php endif; ?>
-            · Rating: <strong>⭐ <?= e($profile?->ratingLabel() ?? 'New') ?><?= $profile?->ratingAvg() !== null ? ' / 5.0' : '' ?></strong> (<?= (int) ($profile?->completedJobs() ?? 0) ?> jobs)
+            · Rating: <strong>⭐ <?= e($profile?->ratingLabel() ?? 'New') ?><?= $profile?->ratingAvg() !== null ? ' / 5.0' : '' ?></strong> (<?= $jobsDone = (int) ($profile?->completedJobs() ?? 0) ?> <?= $jobsDone === 1 ? 'job' : 'jobs' ?>)
         </p>
     </div>
     <div class="welcome-banner-action">

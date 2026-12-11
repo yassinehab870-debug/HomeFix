@@ -1,0 +1,27 @@
+%% Project plan: course schedule (Project Plan docx), Week 1 = 18 Sep 2025, Week 15 = 25 Dec 2025
+gantt
+    title HomeFix project plan (MIU Fall 2025)
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Inception
+    Ideas and team selection (W1)          :done, a1, 2025-09-18, 7d
+    Idea and team confirmed (W2)           :milestone, done, m1, 2025-09-25, 0d
+    Proposal                               :done, a2, 2025-09-25, 7d
+    section Phase 1
+    SRS v1 (requirements, use cases)       :done, b1, 2025-10-02, 14d
+    UI prototype (HTML/CSS/JS + PHP pages) :done, b2, 2025-10-02, 21d
+    Phase 1 discussion (W6)                :milestone, done, m2, 2025-10-23, 0d
+    section Phase 2 build
+    Plan, MVC foundation, schema (CP0-2)   :c1, 2025-10-30, 10d
+    Auth, roles, dynamic menu (CP3)        :c2, after c1, 5d
+    Customer module (CP4)                  :c3, after c2, 7d
+    Technician module (CP5)                :c4, after c3, 6d
+    Admin module (CP6)                     :c5, after c4, 6d
+    Events and notifications (CP7)         :c6, after c5, 5d
+    Quality pass (CP8)                     :c7, after c6, 4d
+    section Phase 2 documents
+    SDD + diagrams (CP9)                   :d1, after c7, 4d
+    SRS v2.0 + Testing Document (CP10)     :d2, after d1, 4d
+    Deployment bonus (CP11)                :d3, after d2, 2d
+    Final report, demo script (CP12)       :d4, after d2, 4d
+    Phase 2 discussion (W15)               :milestone, m3, 2025-12-25, 0d

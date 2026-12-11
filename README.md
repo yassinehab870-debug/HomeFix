@@ -1,8 +1,17 @@
 # HomeFix
 
-Home-repair marketplace (MIU Software Engineering, Fall 2025). Customers post repair
+Home-repair marketplace (MIU Web Application Development, Fall 2025). Customers post repair
 requests, verified technicians send offers, customers accept one, and admins moderate.
 Custom MVC in plain PHP 8 (no framework) on XAMPP.
+
+## Features
+
+| Portal | What works |
+|---|---|
+| Customer | Sign up, post a request with up to 3 photos, edit or cancel it, compare offers (sort by price, rating or ETA), accept one, follow the job, review the technician |
+| Technician | Sign up with a specialty, browse open requests in that trade (filter by area), send / edit / withdraw offers or accept the posted budget, start and complete jobs, see rating and reviews |
+| Admin | KPIs, verify or revoke technicians, suspend or reactivate accounts, cancel requests, hide or restore reviews, manage categories and the navigation menu, read the audit log, add admins |
+| Everyone | Profile and password change, in-app notifications (bell with live unread count) |
 
 ## Requirements
 
@@ -72,3 +81,63 @@ C:\xampp\php\php.exe composer.phar test
 
 The integration tests create and then drop a temporary `homefix_phpunit_*` database.
 They are skipped when MySQL is not running.
+
+Other checks (Apache and MySQL must be running for the last two):
+
+| Command | What it checks |
+|---|---|
+| `C:\xampp\php\php.exe composer.phar style` | PSR-12 style on `app/`, `config/`, `tests/`, `tools/`, `database/` |
+| `C:\xampp\php\php.exe tools\security-smoke.php` | 23 live checks: CSRF, SQL injection, XSS, role access, IDOR, headers, blocked folders, uploads |
+| `C:\xampp\php\php.exe tools\crawl.php` | Opens every reachable page for 5 roles; fails on an error status or a PHP warning |
+
+## How the code is organised
+
+```
+index.php → app/Core (Router, Kernel, middleware) → app/Controllers → app/Services
+          → app/Repositories (PDO) → MariaDB          app/Events → app/Listeners
+app/Views (layouts, partials)   app/Models   config/routes.php   config/services.php
+```
+
+- **Patterns:** Singleton (`Database`), Factory (`UserFactory`), Repository, Strategy (offer sorting), Observer (events → notifications and audit log).
+- **Dynamic menu:** the portal navigation is the self-referencing `menu_items` table, edited in Admin → Settings → Menu Manager.
+- **Security:** CSRF tokens on every form, prepared statements, escaped output, Content-Security-Policy, bcrypt, login throttling, owner checks on every `{id}`.
+
+The full design is in [docs/SDD.md](docs/SDD.md).
+
+## Documents
+
+| File | Contents |
+|---|---|
+| [docs/SDD.md](docs/SDD.md) | Software Design Document: architecture, class, sequence and state diagrams, ERD, data dictionary, UI, project plan |
+| [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Requirement → route → code → test |
+| [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) | Phase 2 plan and design decisions D1–D25 |
+| `docs/diagrams/` | Mermaid sources (`.mmd`) and PNG renders |
+| `docs/screenshots/` | A screenshot of every page |
+| `SRS_Document.md` | Phase 1 SRS, kept for the record |
+
+### Re-rendering diagrams and screenshots (optional)
+
+Needs Node.js and Google Chrome. This installs mermaid-cli and Puppeteer into `node_modules/` (git-ignored) without downloading another browser:
+
+```powershell
+$env:PUPPETEER_SKIP_DOWNLOAD = "true"; npm install --no-save @mermaid-js/mermaid-cli@12.2.0
+```
+
+```powershell
+Get-ChildItem docs/diagrams/*.mmd | ForEach-Object { node_modules/.bin/mmdc -p docs/diagrams/puppeteer.json -c docs/diagrams/mermaid-config.json -i $_.FullName -o ($_.FullName -replace '\.mmd$', '.png') -s 2 -b white }
+```
+
+```powershell
+node tools/screenshots.mjs
+```
+
+The screenshot script signs in with the demo accounts and only opens pages; it changes no data.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Every page except `/` gives 404 | `mod_rewrite` is off or `AllowOverride` is not `All`. Turn it on, or set `APP_CLEAN_URLS=false` in `.env` to use `index.php?route=…` links. |
+| Error page 500; with `APP_DEBUG=true` it shows `PDOException: SQLSTATE[HY000] [2002]` | Start MySQL in the XAMPP Control Panel, or set the `DB_*` values in `.env`. |
+| A photo upload says it is too large | Each photo must be 5 MB or smaller. PHP's own limits are `upload_max_filesize` and `post_max_size` in `php.ini`. |
+| Errors are logged where? | `storage/logs/app.log`. Set `APP_DEBUG=false` in `.env` on a shared machine so error details are not shown. |

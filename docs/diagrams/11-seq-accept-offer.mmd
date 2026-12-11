@@ -1,0 +1,40 @@
+%% Sequence: customer accepts an offer, one DB transaction + Observer (FR-2.3)
+sequenceDiagram
+    autonumber
+    actor Cu as Customer
+    participant RC as CustomerRequestController
+    participant OS as OfferService
+    participant RS as RequestService
+    participant OR as OfferRepository
+    participant DB as Database (Singleton)
+    participant ED as EventDispatcher
+    participant NL as NotifyPartiesListener
+    participant NR as NotificationRepository
+
+    Cu->>RC: POST /customer/requests/{id}/offers/{offer}/accept
+    RC->>OS: accept(customer, id, offerId)
+    OS->>RS: findOwned(customer, id)
+    alt not the owner
+        RS-->>Cu: 404 (no IDOR)
+    end
+    OS->>OR: findById(offerId)
+    Note over OS: request pending? offer pending and on this request?<br/>technician active and verified?
+    OS->>OR: accept(id, offerId)
+    OR->>DB: transaction(callable)
+    activate DB
+    DB->>DB: SELECT status … FOR UPDATE (lock request)
+    DB->>DB: SELECT offer + technician … FOR UPDATE
+    DB->>DB: UPDATE offers SET status='accepted' (this one)
+    DB->>DB: UPDATE offers SET status='rejected' (others pending)
+    DB->>DB: UPDATE service_requests SET status='accepted',<br/>assigned_technician_id, accepted_offer_id, final_price
+    DB-->>OR: COMMIT → technician_id, price, rejected_technicians
+    deactivate DB
+    alt result null (race lost)
+        OS-->>Cu: flash REQUEST_CLOSED
+    end
+    OS->>ED: dispatch(OfferAccepted)
+    ED->>NL: handle(event)
+    NL->>NR: create() for winner: "Your offer was accepted"
+    NL->>NR: create() for each rejected technician
+    OS-->>RC: Offer
+    RC-->>Cu: 302 /customer/requests/{id} + flash

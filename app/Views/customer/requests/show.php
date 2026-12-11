@@ -94,7 +94,7 @@ $ratingValue = (int) old('rating', $review !== null ? (string) $review->rating()
                                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                                     <strong style="font-size:14px;"><?= e($offer->technicianName()) ?></strong>
                                     <?php if ($offer->technicianVerified()): ?><span style="background:var(--success-bg);color:var(--success);font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;">✓ Verified</span><?php endif; ?>
-                                    <span style="font-size:12px;color:var(--text-muted);">⭐ <?= e($offer->ratingLabel()) ?> · <?= $offer->completedJobs() ?> jobs</span>
+                                    <span style="font-size:12px;color:var(--text-muted);">⭐ <?= e($offer->ratingLabel()) ?> · <?= $offer->completedJobs() ?> <?= $offer->completedJobs() === 1 ? 'job' : 'jobs' ?></span>
                                 </div>
                                 <div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
                                     💰 <strong style="color:var(--primary);"><?= e(egp($offer->price())) ?></strong>

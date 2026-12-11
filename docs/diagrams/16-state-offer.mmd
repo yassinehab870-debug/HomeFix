@@ -1,0 +1,10 @@
+%% State: offer lifecycle (App\Domain\OfferStatus)
+stateDiagram-v2
+    [*] --> pending : technician submits
+    pending --> pending : technician edits price / ETA
+    pending --> withdrawn : technician withdraws
+    pending --> accepted : customer accepts
+    pending --> rejected : customer accepts another offer or request cancelled
+    accepted --> [*]
+    rejected --> [*]
+    withdrawn --> [*]

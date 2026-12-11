@@ -1,0 +1,32 @@
+%% Sequence: customer creates a request with photos (FR-2.1)
+sequenceDiagram
+    autonumber
+    actor Cu as Customer
+    participant K as Kernel (+ Csrf, Auth, Role:customer)
+    participant RC as CustomerRequestController
+    participant RS as RequestService
+    participant V as Validator
+    participant US as UploadService
+    participant RR as ServiceRequestRepository
+    participant FS as uploads/requests/
+
+    Cu->>K: POST /customer/requests (fields + photos[] ≤ 3)
+    K->>RC: store(request)
+    RC->>RS: create(customer, input, files)
+    RS->>V: run(rules) incl. file_image, file_max:5MB, 8000×8000 px
+    alt invalid
+        V-->>RS: ValidationException(errors)
+        RS-->>K: rethrow
+        K-->>Cu: 302 back, per-field errors + old input
+    end
+    RS->>US: store(photos)
+    US->>FS: move_uploaded_file → <32 hex>.jpg|png|webp
+    US-->>RS: stored [file_path, original_name, mime, size]
+    RS->>RR: create(ServiceRequest status=pending)
+    RS->>RR: addAttachment(...) × n
+    alt DB error
+        RS->>US: delete(stored paths)
+        RS-->>K: rethrow → 500 page
+    end
+    RS-->>RC: ServiceRequest
+    RC-->>Cu: 302 /customer/requests/{id} + flash "Request posted"
