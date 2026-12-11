@@ -82,13 +82,15 @@ C:\xampp\php\php.exe composer.phar test
 The integration tests create and then drop a temporary `homefix_phpunit_*` database.
 They are skipped when MySQL is not running.
 
-Other checks (Apache and MySQL must be running for the last two):
+Other checks (Apache and MySQL must be running for all but the first):
 
 | Command | What it checks |
 |---|---|
 | `C:\xampp\php\php.exe composer.phar style` | PSR-12 style on `app/`, `config/`, `tests/`, `tools/`, `database/` |
 | `C:\xampp\php\php.exe tools\security-smoke.php` | 23 live checks: CSRF, SQL injection, XSS, role access, IDOR, headers, blocked folders, uploads |
 | `C:\xampp\php\php.exe tools\crawl.php` | Opens every reachable page for 5 roles; fails on an error status or a PHP warning |
+| `C:\xampp\php\php.exe tools\system-tests.php --base=… --database=…` | 59 system test cases over HTTP. **They change data**, so they run only against a throw-away install (see [docs/TESTING.md](docs/TESTING.md) §1.4); `homefix_db` is refused |
+| `node tools\browser-check.mjs` | Layout at 1366/768/375 px, console and CSP errors, and the JavaScript behaviours, in headless Chrome (needs `npm install` first) |
 
 ## How the code is organised
 
@@ -108,12 +110,15 @@ The full design is in [docs/SDD.md](docs/SDD.md).
 
 | File | Contents |
 |---|---|
+| [docs/SRS_v2.md](docs/SRS_v2.md) | Software Requirements Specification v2.0: user and system requirements, NFRs, every page, scenarios, use cases, form-based and tabular specifications, change log |
+| [docs/TESTING.md](docs/TESTING.md) | Testing Document: test plan, unit test inventory, system, validation and security test cases with results, browser checks, defect log |
+| `docs/test-results/` | Saved results: PHPUnit (text and JUnit XML), system tests, browser check |
 | [docs/SDD.md](docs/SDD.md) | Software Design Document: architecture, class, sequence and state diagrams, ERD, data dictionary, UI, project plan |
 | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Requirement → route → code → test |
-| [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) | Phase 2 plan and design decisions D1–D25 |
+| [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) | Phase 2 plan and design decisions D1–D26 |
 | `docs/diagrams/` | Mermaid sources (`.mmd`) and PNG renders |
 | `docs/screenshots/` | A screenshot of every page |
-| `SRS_Document.md` | Phase 1 SRS, kept for the record |
+| `SRS_Document.md` | Phase 1 SRS (v1.0), kept for the record; replaced by `docs/SRS_v2.md` |
 
 ### Re-rendering diagrams and screenshots (optional)
 
