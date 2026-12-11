@@ -6,6 +6,7 @@
  * @var App\Models\Category[] $categories active categories with technician counts
  * @var App\Models\Category[] $popular the five most requested, for quick tags and the footer
  * @var array{verified_technicians: int, completed: int, reviews: int, average_rating: ?float} $stats
+ * @var string|null $staffHome dashboard of a signed-in technician/admin (they cannot post requests)
  */
 ?>
 
@@ -137,13 +138,17 @@
                         <p class="service-card-desc" style="font-size:12px;margin-top:-4px;">
                             <?= $verified > 0 ? $verified . ' verified technician' . ($verified === 1 ? '' : 's') : 'Technicians joining soon' ?>
                         </p>
-                        <a href="<?= e(url('/customer/requests/new', ['category' => (int) $category->id()])) ?>" class="service-card-link">Request Service &rarr;</a>
+                        <?php if ($staffHome !== null): ?>
+                            <a href="<?= e(url($staffHome)) ?>" class="service-card-link">Go to your dashboard &rarr;</a>
+                        <?php else: ?>
+                            <a href="<?= e(url('/customer/requests/new', ['category' => (int) $category->id()])) ?>" class="service-card-link">Request Service &rarr;</a>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
                 <div class="service-card" data-services-empty<?= $categories === [] ? '' : ' hidden' ?>>
                     <h3 class="service-card-title">No matching service</h3>
                     <p class="service-card-desc">Try another word, or describe the problem in a new request and the right technicians will see it.</p>
-                    <a href="<?= e(url('/customer/requests/new')) ?>" class="service-card-link">Request Service &rarr;</a>
+                    <a href="<?= e(url($staffHome ?? '/customer/requests/new')) ?>" class="service-card-link"><?= $staffHome !== null ? 'Go to your dashboard' : 'Request Service' ?> &rarr;</a>
                 </div>
             </div>
         </div>

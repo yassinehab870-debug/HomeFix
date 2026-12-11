@@ -10,6 +10,7 @@ use App\Core\Session;
 use App\Core\View;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Tests\Fakes\NeedsSessionAndView;
 
 final class ContainerViewHelpersTest extends TestCase
 {
@@ -106,12 +107,5 @@ final class ContainerViewHelpersTest extends TestCase
         self::assertSame('&lt;b&gt;&#039;x&#039;&lt;/b&gt;', e("<b>'x'</b>"));
         self::assertSame('', e(null));
         self::assertSame('1,200 EGP', egp(1200));
-    }
-}
-
-final class NeedsSessionAndView
-{
-    public function __construct(public Session $session, public View $view)
-    {
     }
 }

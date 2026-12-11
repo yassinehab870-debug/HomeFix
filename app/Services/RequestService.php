@@ -144,7 +144,10 @@ final class RequestService
 
         $pendingTechnicians = array_map(
             static fn ($offer): int => $offer->technicianId(),
-            array_filter($this->offers->forRequest($id), static fn ($offer): bool => $offer->status() === OfferStatus::PENDING)
+            array_filter(
+                $this->offers->forRequest($id),
+                static fn ($offer): bool => $offer->status() === OfferStatus::PENDING
+            )
         );
 
         if (!$this->requests->cancel($id, (int) $customer->id(), $reason)) {

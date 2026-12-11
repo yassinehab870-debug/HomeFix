@@ -232,7 +232,13 @@ final class ServiceRequestRepository extends Repository implements ServiceReques
     {
         $this->execute(
             'INSERT INTO request_attachments (request_id, file_path, original_name, mime, size_bytes) VALUES (?, ?, ?, ?, ?)',
-            [$attachment->requestId(), $attachment->filePath(), $attachment->originalName(), $attachment->mime(), $attachment->sizeBytes()]
+            [
+                $attachment->requestId(),
+                $attachment->filePath(),
+                $attachment->originalName(),
+                $attachment->mime(),
+                $attachment->sizeBytes(),
+            ]
         );
         $row = $this->fetchOne('SELECT * FROM request_attachments WHERE id = ?', [(int) $this->pdo()->lastInsertId()]);
         return $row === null ? $attachment : RequestAttachment::fromRow($row);

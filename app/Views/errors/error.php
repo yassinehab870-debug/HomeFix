@@ -8,7 +8,7 @@
             </div>
 
             <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-                <a href="javascript:history.back()" class="btn btn-outline btn-sm">&larr; Go Back</a>
+                <a href="<?= e(url('/select-role')) ?>" class="btn btn-outline btn-sm" data-history-back>&larr; Go Back</a>
                 <a href="<?= e(url('/')) ?>" class="btn btn-primary btn-sm">Return to Homepage</a>
             </div>
         </div>

@@ -1179,3 +1179,19 @@ button[disabled] {
     font-size: 13px;
     color: var(--text-secondary);
 }
+
+/* Checkpoint 8 (responsive): below 768px the bell sits on the left, so the dropdown is
+   anchored to the full-width sticky topbar instead of the bell and never leaves the screen. */
+@media (max-width: 768px) {
+    .notif-wrapper {
+        position: static;
+    }
+
+    .notif-dropdown {
+        top: calc(100% - 4px);
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: none;
+    }
+}

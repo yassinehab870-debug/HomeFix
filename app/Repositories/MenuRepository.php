@@ -31,7 +31,15 @@ final class MenuRepository extends Repository implements MenuRepositoryInterface
     {
         $this->execute(
             'INSERT INTO menu_items (parent_id, role_id, label, route, icon, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [$item->parentId(), $item->roleId(), $item->label(), $item->route(), $item->icon(), $item->sortOrder(), (int) $item->isEnabled()]
+            [
+                $item->parentId(),
+                $item->roleId(),
+                $item->label(),
+                $item->route(),
+                $item->icon(),
+                $item->sortOrder(),
+                (int) $item->isEnabled(),
+            ]
         );
         return $this->findById((int) $this->pdo()->lastInsertId()) ?? $item;
     }
@@ -40,7 +48,16 @@ final class MenuRepository extends Repository implements MenuRepositoryInterface
     {
         $this->execute(
             'UPDATE menu_items SET parent_id = ?, role_id = ?, label = ?, route = ?, icon = ?, sort_order = ?, is_active = ? WHERE id = ?',
-            [$item->parentId(), $item->roleId(), $item->label(), $item->route(), $item->icon(), $item->sortOrder(), (int) $item->isEnabled(), $item->id()]
+            [
+                $item->parentId(),
+                $item->roleId(),
+                $item->label(),
+                $item->route(),
+                $item->icon(),
+                $item->sortOrder(),
+                (int) $item->isEnabled(),
+                $item->id(),
+            ]
         );
     }
 

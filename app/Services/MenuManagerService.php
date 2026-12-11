@@ -75,7 +75,12 @@ final class MenuManagerService
         $item = $this->menus->create(new MenuItem(
             null, $data['parent_id'], $data['role_id'], $data['label'], $data['route'], $data['icon'], $data['sort_order'], $data['is_active']
         ));
-        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::MENU_CREATE, AuditLog::TARGET_MENU, $item->id()));
+        $this->events->dispatch(new AdminActionPerformed(
+            $admin,
+            AuditLog::MENU_CREATE,
+            AuditLog::TARGET_MENU,
+            $item->id()
+        ));
 
         return $item;
     }
@@ -101,7 +106,12 @@ final class MenuManagerService
     {
         $item = $this->find($id);
         $this->menus->setActive($id, !$item->isEnabled());
-        $this->events->dispatch(new AdminActionPerformed($admin, $item->isEnabled() ? AuditLog::MENU_DISABLE : AuditLog::MENU_ENABLE, AuditLog::TARGET_MENU, $id));
+        $this->events->dispatch(new AdminActionPerformed(
+            $admin,
+            $item->isEnabled() ? AuditLog::MENU_DISABLE : AuditLog::MENU_ENABLE,
+            AuditLog::TARGET_MENU,
+            $id
+        ));
 
         return $this->find($id);
     }
@@ -120,7 +130,10 @@ final class MenuManagerService
             $this->menus->all(),
             static fn (MenuItem $m): bool => $m->parentId() === $item->parentId() && $m->roleId() === $item->roleId()
         ));
-        usort($siblings, static fn (MenuItem $a, MenuItem $b): int => [$a->sortOrder(), $a->id()] <=> [$b->sortOrder(), $b->id()]);
+        usort(
+            $siblings,
+            static fn (MenuItem $a, MenuItem $b): int => [$a->sortOrder(), $a->id()] <=> [$b->sortOrder(), $b->id()]
+        );
 
         $ids = array_map(static fn (MenuItem $m): int => (int) $m->id(), $siblings);
         $index = (int) array_search($id, $ids, true);

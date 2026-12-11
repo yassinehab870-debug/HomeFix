@@ -57,7 +57,14 @@ final class ReviewService
             return false;
         }
 
-        $this->reviews->create(new Review(null, $requestId, (int) $customer->id(), $request->assignedTechnicianId(), $rating, $comment));
+        $this->reviews->create(new Review(
+            null,
+            $requestId,
+            (int) $customer->id(),
+            $request->assignedTechnicianId(),
+            $rating,
+            $comment
+        ));
         $this->events->dispatch(new ReviewSubmitted($request, $request->assignedTechnicianId(), $rating));
         return true;
     }

@@ -162,7 +162,10 @@ final class ModerationService
 
         $pendingTechnicians = array_unique(array_map(
             static fn ($offer): int => $offer->technicianId(),
-            array_filter($this->offers->forRequest($requestId), static fn ($offer): bool => $offer->status() === OfferStatus::PENDING)
+            array_filter(
+                $this->offers->forRequest($requestId),
+                static fn ($offer): bool => $offer->status() === OfferStatus::PENDING
+            )
         ));
 
         $allowed = [RequestStatus::PENDING, RequestStatus::ACCEPTED, RequestStatus::IN_PROGRESS];
@@ -170,7 +173,12 @@ final class ModerationService
             throw new BusinessRuleException(self::NOT_CANCELLABLE);
         }
 
-        $this->events->dispatch(new RequestCancelledByAdmin($admin, $request, $reason, array_values($pendingTechnicians)));
+        $this->events->dispatch(new RequestCancelledByAdmin(
+            $admin,
+            $request,
+            $reason,
+            array_values($pendingTechnicians)
+        ));
 
         return $request;
     }
@@ -189,7 +197,13 @@ final class ModerationService
         if ($review->isHidden() || !$this->reviews->setHidden($reviewId, true, $admin->id())) {
             throw new BusinessRuleException(self::ALREADY_HIDDEN);
         }
-        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::REVIEW_HIDE, AuditLog::TARGET_REVIEW, $reviewId, $reason));
+        $this->events->dispatch(new AdminActionPerformed(
+            $admin,
+            AuditLog::REVIEW_HIDE,
+            AuditLog::TARGET_REVIEW,
+            $reviewId,
+            $reason
+        ));
 
         return $review;
     }
@@ -200,7 +214,12 @@ final class ModerationService
         if (!$review->isHidden() || !$this->reviews->setHidden($reviewId, false, null)) {
             throw new BusinessRuleException(self::ALREADY_VISIBLE);
         }
-        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::REVIEW_RESTORE, AuditLog::TARGET_REVIEW, $reviewId));
+        $this->events->dispatch(new AdminActionPerformed(
+            $admin,
+            AuditLog::REVIEW_RESTORE,
+            AuditLog::TARGET_REVIEW,
+            $reviewId
+        ));
 
         return $review;
     }
@@ -209,7 +228,9 @@ final class ModerationService
     private function technician(int $id): array
     {
         $user = $this->users->findById($id);
-        $profile = $user !== null && $user->roleId() === User::ROLE_TECHNICIAN ? $this->users->technicianProfile($id) : null;
+        $profile = $user !== null && $user->roleId() === User::ROLE_TECHNICIAN
+            ? $this->users->technicianProfile($id)
+            : null;
         if ($user === null || $profile === null) {
             throw new HttpException(404);
         }

@@ -32,8 +32,12 @@ abstract class Controller
     }
 
     /** Back to the previous page of this site, or to $fallback. */
-    protected function back(Request $request, string $fallback, ?string $success = null, ?string $error = null): RedirectResponse
-    {
+    protected function back(
+        Request $request,
+        string $fallback,
+        ?string $success = null,
+        ?string $error = null
+    ): RedirectResponse {
         $response = $this->redirect($fallback, $success, $error);
         $referer = $request->sameOriginReferer();
 

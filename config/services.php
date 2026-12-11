@@ -58,11 +58,20 @@ return static function (Container $c): void {
 
     // Repositories
     $c->singleton(UserRepositoryInterface::class, static fn (Container $c) => $c->get(UserRepository::class));
-    $c->singleton(LoginAttemptRepositoryInterface::class, static fn (Container $c) => $c->get(LoginAttemptRepository::class));
+    $c->singleton(
+        LoginAttemptRepositoryInterface::class,
+        static fn (Container $c) => $c->get(LoginAttemptRepository::class)
+    );
     $c->singleton(CategoryRepositoryInterface::class, static fn (Container $c) => $c->get(CategoryRepository::class));
     $c->singleton(MenuRepositoryInterface::class, static fn (Container $c) => $c->get(MenuRepository::class));
-    $c->singleton(NotificationRepositoryInterface::class, static fn (Container $c) => $c->get(NotificationRepository::class));
-    $c->singleton(ServiceRequestRepositoryInterface::class, static fn (Container $c) => $c->get(ServiceRequestRepository::class));
+    $c->singleton(
+        NotificationRepositoryInterface::class,
+        static fn (Container $c) => $c->get(NotificationRepository::class)
+    );
+    $c->singleton(
+        ServiceRequestRepositoryInterface::class,
+        static fn (Container $c) => $c->get(ServiceRequestRepository::class)
+    );
     $c->singleton(OfferRepositoryInterface::class, static fn (Container $c) => $c->get(OfferRepository::class));
     $c->singleton(ReviewRepositoryInterface::class, static fn (Container $c) => $c->get(ReviewRepository::class));
     $c->singleton(AuditLogRepositoryInterface::class, static fn (Container $c) => $c->get(AuditLogRepository::class));

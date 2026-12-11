@@ -21,8 +21,13 @@ final class AuditService
     {
     }
 
-    public function record(User $admin, string $action, string $targetType, ?int $targetId, ?string $reason = null): void
-    {
+    public function record(
+        User $admin,
+        string $action,
+        string $targetType,
+        ?int $targetId,
+        ?string $reason = null
+    ): void {
         $this->store(new AuditLog(null, $admin->id(), $action, $targetType, $targetId, $reason));
     }
 
@@ -37,7 +42,14 @@ final class AuditService
             $reason = mb_substr($reason, 0, 500);
         }
 
-        $this->logs->record(new AuditLog(null, $entry->adminId(), $entry->action(), $entry->targetType(), $entry->targetId(), $reason));
+        $this->logs->record(new AuditLog(
+            null,
+            $entry->adminId(),
+            $entry->action(),
+            $entry->targetType(),
+            $entry->targetId(),
+            $reason
+        ));
     }
 
     /**

@@ -43,7 +43,14 @@ final class UserRepository extends Repository implements UserRepositoryInterface
         return $this->db->transaction(function () use ($user, $profile): User {
             $this->execute(
                 'INSERT INTO users (role_id, full_name, email, phone, password, status) VALUES (?, ?, ?, ?, ?, ?)',
-                [$user->roleId(), $user->fullName(), $user->email(), $user->phone(), $user->passwordHash(), $user->status()]
+                [
+                    $user->roleId(),
+                    $user->fullName(),
+                    $user->email(),
+                    $user->phone(),
+                    $user->passwordHash(),
+                    $user->status(),
+                ]
             );
             $id = (int) $this->pdo()->lastInsertId();
 

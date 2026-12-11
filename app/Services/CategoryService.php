@@ -21,6 +21,7 @@ use App\Repositories\CategoryRepositoryInterface;
 final class CategoryService
 {
     public const NAME_TAKEN = 'A category with this name already exists.';
+    private const NAME_PATTERN = "~^[\\p{L}\\p{N}][\\p{L}\\p{N} &/,.'-]*$~u";
     public const NAME_FORMAT = 'Category name may contain letters, numbers, spaces and & / , . \' - only.';
 
     public function __construct(private CategoryRepositoryInterface $categories, private EventDispatcher $events)
@@ -43,7 +44,12 @@ final class CategoryService
             self::nullable($input['description'] ?? null),
             (string) ($input['icon'] ?? 'maintenance') ?: 'maintenance'
         ));
-        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::CATEGORY_CREATE, AuditLog::TARGET_CATEGORY, $category->id()));
+        $this->events->dispatch(new AdminActionPerformed(
+            $admin,
+            AuditLog::CATEGORY_CREATE,
+            AuditLog::TARGET_CATEGORY,
+            $category->id()
+        ));
 
         return $category;
     }
@@ -73,7 +79,12 @@ final class CategoryService
         $category = $this->find($id);
         $active = !$category->isActive();
         $this->categories->setActive($id, $active);
-        $this->events->dispatch(new AdminActionPerformed($admin, $active ? AuditLog::CATEGORY_ENABLE : AuditLog::CATEGORY_DISABLE, AuditLog::TARGET_CATEGORY, $id));
+        $this->events->dispatch(new AdminActionPerformed(
+            $admin,
+            $active ? AuditLog::CATEGORY_ENABLE : AuditLog::CATEGORY_DISABLE,
+            AuditLog::TARGET_CATEGORY,
+            $id
+        ));
 
         return $this->find($id);
     }
@@ -104,9 +115,14 @@ final class CategoryService
     private function validate(array $input, ?int $exceptId = null): void
     {
         Validator::make($input, [
-            'name' => ['required', 'max_length:100', static fn ($value): ?string => preg_match("~^[\\p{L}\\p{N}][\\p{L}\\p{N} &/,.'-]*$~u", self::cleanName((string) $value)) === 1
-                ? null : self::NAME_FORMAT,
-                fn ($value): ?string => $this->categories->nameTaken(self::cleanName((string) $value), $exceptId) ? self::NAME_TAKEN : null],
+            'name' => [
+                'required',
+                'max_length:100',
+                static fn ($value): ?string => preg_match(self::NAME_PATTERN, self::cleanName((string) $value)) === 1
+                    ? null : self::NAME_FORMAT,
+                fn ($value): ?string => $this->categories->nameTaken(self::cleanName((string) $value), $exceptId)
+                    ? self::NAME_TAKEN : null,
+            ],
             'description' => 'nullable|max_length:255',
             'icon'        => 'nullable|in:' . implode(',', array_keys(Category::ICONS)),
         ], [

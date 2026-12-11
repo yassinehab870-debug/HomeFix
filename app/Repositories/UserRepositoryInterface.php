@@ -31,7 +31,12 @@ interface UserRepositoryInterface
 
     public function updateCustomerProfile(int $userId, string $address, ?string $district): void;
 
-    public function updateTechnicianProfile(int $userId, ?string $serviceArea, int $experienceYears, ?string $bio): void;
+    public function updateTechnicianProfile(
+        int $userId,
+        ?string $serviceArea,
+        int $experienceYears,
+        ?string $bio
+    ): void;
 
     public function updatePassword(int $userId, string $passwordHash): void;
 

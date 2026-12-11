@@ -27,6 +27,13 @@ abstract class AdminEvent extends DomainEvent implements AuditableEvent
 
     public function auditEntry(): ?AuditLog
     {
-        return new AuditLog(null, $this->admin->id(), $this->action(), $this->targetType(), $this->targetId(), $this->reason());
+        return new AuditLog(
+            null,
+            $this->admin->id(),
+            $this->action(),
+            $this->targetType(),
+            $this->targetId(),
+            $this->reason()
+        );
     }
 }

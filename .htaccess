@@ -3,7 +3,7 @@ Options -Indexes
 DirectoryIndex index.php
 
 # Never serve internal folders or project files, even without mod_rewrite.
-RedirectMatch 403 (?i)/(app|config|database|tests|vendor|storage|docs|sql)(/|$)
+RedirectMatch 403 (?i)/(app|config|database|tests|tools|vendor|storage|docs|sql)(/|$)
 <FilesMatch "(?i)^(composer\.(json|lock|phar)|phpunit\.xml(\.dist)?|\.env.*|.*\.md|\.git.*)$">
     Require all denied
 </FilesMatch>

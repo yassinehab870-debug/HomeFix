@@ -54,7 +54,11 @@ final class TechnicianService
     /** @return ServiceRequest[] FR-3.1 */
     public function feed(User $technician, ?string $area = null): array
     {
-        return $this->requests->openForTechnician($this->profile($technician)->categoryId(), (int) $technician->id(), $area);
+        return $this->requests->openForTechnician(
+            $this->profile($technician)->categoryId(),
+            (int) $technician->id(),
+            $area
+        );
     }
 
     /** @return ServiceRequest[] */
@@ -72,7 +76,10 @@ final class TechnicianService
     /** @return ServiceRequest[] accepted or in progress */
     public function activeJobs(User $technician): array
     {
-        return $this->requests->jobsForTechnician((int) $technician->id(), [RequestStatus::ACCEPTED, RequestStatus::IN_PROGRESS]);
+        return $this->requests->jobsForTechnician(
+            (int) $technician->id(),
+            [RequestStatus::ACCEPTED, RequestStatus::IN_PROGRESS]
+        );
     }
 
     /** @return ServiceRequest[] with review fields */
@@ -169,7 +176,8 @@ final class TechnicianService
     public function startJob(User $technician, int $requestId): void
     {
         $request = $this->assignedJob($technician, $requestId);
-        if ($request->status() !== RequestStatus::ACCEPTED || !$this->requests->startJob($requestId, (int) $technician->id())) {
+        $technicianId = (int) $technician->id();
+        if ($request->status() !== RequestStatus::ACCEPTED || !$this->requests->startJob($requestId, $technicianId)) {
             throw new BusinessRuleException(self::CANNOT_START);
         }
         $this->events->dispatch(new JobStarted($request, $technician));
@@ -179,7 +187,8 @@ final class TechnicianService
     public function completeJob(User $technician, int $requestId): void
     {
         $request = $this->assignedJob($technician, $requestId);
-        if ($request->status() !== RequestStatus::IN_PROGRESS || !$this->requests->completeJob($requestId, (int) $technician->id())) {
+        $technicianId = (int) $technician->id();
+        if ($request->status() !== RequestStatus::IN_PROGRESS || !$this->requests->completeJob($requestId, $technicianId)) {
             throw new BusinessRuleException(self::CANNOT_COMPLETE);
         }
         $this->events->dispatch(new JobCompleted($request, $technician));

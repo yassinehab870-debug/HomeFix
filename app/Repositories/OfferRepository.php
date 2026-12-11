@@ -64,19 +64,42 @@ final class OfferRepository extends Repository implements OfferRepositoryInterfa
              VALUES (?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE price_egp = VALUES(price_egp), eta_or_duration = VALUES(eta_or_duration),
                  includes_materials = VALUES(includes_materials), note = VALUES(note), status = VALUES(status)',
-            [$offer->requestId(), $offer->technicianId(), $offer->price(), $offer->eta(), (int) $offer->includesMaterials(), $offer->note(), OfferStatus::PENDING]
+            [
+                $offer->requestId(),
+                $offer->technicianId(),
+                $offer->price(),
+                $offer->eta(),
+                (int) $offer->includesMaterials(),
+                $offer->note(),
+                OfferStatus::PENDING,
+            ]
         );
         return $this->findForTechnician($offer->requestId(), $offer->technicianId()) ?? $offer;
     }
 
-    public function updateTerms(int $id, int $technicianId, float $price, string $eta, bool $includesMaterials, ?string $note): bool
-    {
+    public function updateTerms(
+        int $id,
+        int $technicianId,
+        float $price,
+        string $eta,
+        bool $includesMaterials,
+        ?string $note
+    ): bool {
         $statement = $this->pdo()->prepare(
             'UPDATE offers o JOIN service_requests r ON r.id = o.request_id
              SET o.price_egp = ?, o.eta_or_duration = ?, o.includes_materials = ?, o.note = ?
              WHERE o.id = ? AND o.technician_id = ? AND o.status = ? AND r.status = ?'
         );
-        $statement->execute([$price, $eta, (int) $includesMaterials, $note, $id, $technicianId, OfferStatus::PENDING, RequestStatus::PENDING]);
+        $statement->execute([
+            $price,
+            $eta,
+            (int) $includesMaterials,
+            $note,
+            $id,
+            $technicianId,
+            OfferStatus::PENDING,
+            RequestStatus::PENDING,
+        ]);
         // rowCount is 0 for an unchanged save; confirm the offer is still editable.
         return $statement->rowCount() > 0 || $this->scalar(
             'SELECT COUNT(*) FROM offers o JOIN service_requests r ON r.id = o.request_id

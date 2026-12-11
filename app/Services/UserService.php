@@ -69,7 +69,12 @@ final class UserService
         $this->validate($input, $this->accountRules(User::ROLE_ADMIN));
 
         $admin = $this->create('admin', $input);
-        $this->events->dispatch(new AdminActionPerformed($createdBy, AuditLog::ADMIN_CREATE, AuditLog::TARGET_USER, $admin->id()));
+        $this->events->dispatch(new AdminActionPerformed(
+            $createdBy,
+            AuditLog::ADMIN_CREATE,
+            AuditLog::TARGET_USER,
+            $admin->id()
+        ));
 
         return $admin;
     }

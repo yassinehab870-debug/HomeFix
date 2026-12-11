@@ -23,7 +23,14 @@ interface OfferRepositoryInterface
     public function submit(Offer $offer): Offer;
 
     /** Change terms of a pending offer on a pending request. */
-    public function updateTerms(int $id, int $technicianId, float $price, string $eta, bool $includesMaterials, ?string $note): bool;
+    public function updateTerms(
+        int $id,
+        int $technicianId,
+        float $price,
+        string $eta,
+        bool $includesMaterials,
+        ?string $note
+    ): bool;
 
     /** Pending offer on a pending request → withdrawn. */
     public function withdraw(int $id, int $technicianId): bool;

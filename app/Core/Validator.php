@@ -22,6 +22,11 @@ final class Validator
 {
     public const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+    /** Largest accepted photo side in pixels (stops "decompression bomb" images). */
+    public const MAX_IMAGE_SIDE = 8000;
+
+    private const IMAGE_TYPES = ['image/jpeg' => IMAGETYPE_JPEG, 'image/png' => IMAGETYPE_PNG, 'image/webp' => IMAGETYPE_WEBP];
+
     /** @var array<string, string> */
     private array $errors = [];
 
@@ -46,8 +51,13 @@ final class Validator
      * @param array<string, string>                         $messages
      * @param array<string, mixed>                          $files
      */
-    public static function make(array $data, array $rules, array $labels = [], array $messages = [], array $files = []): self
-    {
+    public static function make(
+        array $data,
+        array $rules,
+        array $labels = [],
+        array $messages = [],
+        array $files = []
+    ): self {
         $validator = new self($data, $labels, $messages, $files);
         $validator->run($rules);
         return $validator;
@@ -233,12 +243,25 @@ final class Validator
         }
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         foreach ($files as $file) {
-            if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+            if ($error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE) {
+                return 'One of the files is too large. Each photo must be 5 MB or smaller.';
+            }
+            if ($error !== UPLOAD_ERR_OK) {
                 return 'One of the files failed to upload. Please try again.';
             }
-            $mime = is_file((string) $file['tmp_name']) ? $finfo->file((string) $file['tmp_name']) : false;
+            $path = (string) $file['tmp_name'];
+            $mime = is_file($path) ? $finfo->file($path) : false;
             if (!in_array($mime, self::IMAGE_MIME_TYPES, true)) {
                 return 'Only JPG, PNG or WebP images are allowed.';
+            }
+            // The header must parse as the same image type, with sane dimensions.
+            $info = @getimagesize($path);
+            if ($info === false || $info[2] !== self::IMAGE_TYPES[$mime] || $info[0] < 1 || $info[1] < 1) {
+                return 'One of the files is not a valid image.';
+            }
+            if ($info[0] > self::MAX_IMAGE_SIDE || $info[1] > self::MAX_IMAGE_SIDE) {
+                return sprintf('Images may be at most %d × %d pixels.', self::MAX_IMAGE_SIDE, self::MAX_IMAGE_SIDE);
             }
         }
         return null;

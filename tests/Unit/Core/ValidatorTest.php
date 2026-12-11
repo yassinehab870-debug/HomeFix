@@ -216,6 +216,37 @@ final class ValidatorTest extends TestCase
         self::assertSame(['photos' => 'You can upload at most 3 files.'], $this->errors([], ['photos' => 'max_files:3'], ['photos' => $four]));
     }
 
+    /** Checkpoint 8: the header must parse as a real image of sane size; PHP size errors are explained. */
+    public function testImageHeaderDimensionsAndUploadErrors(): void
+    {
+        $png = static fn (int $w, int $h): string => "\x89PNG\r\n\x1a\n" . pack('N', 13) . 'IHDR' . pack('NN', $w, $h)
+            . "\x08\x02\x00\x00\x00" . pack('N', crc32('IHDR' . pack('NN', $w, $h) . "\x08\x02\x00\x00\x00"));
+        $broken = tempnam(sys_get_temp_dir(), 'hf');
+        file_put_contents($broken, $png(0, 0)); // looks like a PNG to finfo, but has no pixels
+        $huge = tempnam(sys_get_temp_dir(), 'hf');
+        file_put_contents($huge, $png(9000, 9000));
+        $fine = tempnam(sys_get_temp_dir(), 'hf');
+        file_put_contents($fine, $png(1200, 800));
+        $rules = ['photos' => 'image'];
+        $one = static fn (string $path, int $error = UPLOAD_ERR_OK): array => ['photos' => [
+            'name' => ['p.png'], 'type' => ['image/png'], 'tmp_name' => [$path], 'error' => [$error], 'size' => [100],
+        ]];
+
+        try {
+            self::assertSame(['photos' => 'One of the files is not a valid image.'], $this->errors([], $rules, $one($broken)));
+            self::assertSame(['photos' => 'Images may be at most 8000 × 8000 pixels.'], $this->errors([], $rules, $one($huge)));
+            self::assertSame([], $this->errors([], $rules, $one($fine)));
+            self::assertSame(
+                ['photos' => 'One of the files is too large. Each photo must be 5 MB or smaller.'],
+                $this->errors([], $rules, $one('', UPLOAD_ERR_INI_SIZE))
+            );
+        } finally {
+            unlink($broken);
+            unlink($huge);
+            unlink($fine);
+        }
+    }
+
     public function testUnknownRuleThrows(): void
     {
         $this->expectException(\InvalidArgumentException::class);

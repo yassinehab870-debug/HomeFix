@@ -26,7 +26,13 @@ final class ReviewRepository extends Repository implements ReviewRepositoryInter
         return $this->db->transaction(function () use ($review): Review {
             $this->execute(
                 'INSERT INTO reviews (request_id, customer_id, technician_id, rating, comment) VALUES (?, ?, ?, ?, ?)',
-                [$review->requestId(), $review->customerId(), $review->technicianId(), $review->rating(), $review->comment()]
+                [
+                    $review->requestId(),
+                    $review->customerId(),
+                    $review->technicianId(),
+                    $review->rating(),
+                    $review->comment(),
+                ]
             );
             $this->refreshRating($review->technicianId());
             return $this->findByRequest($review->requestId()) ?? $review;

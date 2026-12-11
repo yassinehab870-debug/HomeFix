@@ -60,4 +60,19 @@ final class RequestTest extends TestCase
         self::assertTrue((new Request('GET', '/', [], [], [], ['HTTPS' => 'on']))->isSecure());
         self::assertFalse((new Request('GET', '/', [], [], [], ['HTTPS' => 'off']))->isSecure());
     }
+
+    public function testDetectsAPostBodyDroppedForBeingTooLarge(): void
+    {
+        self::assertSame(41943040, Request::iniBytes('40M'));
+        self::assertSame(2048, Request::iniBytes('2k'));
+        self::assertSame(1073741824, Request::iniBytes('1G'));
+        self::assertSame(500, Request::iniBytes('500'));
+
+        $dropped = new Request('POST', '/customer/requests', [], [], [], ['CONTENT_LENGTH' => '50000000']);
+        self::assertTrue($dropped->exceedsPostLimit(41943040));
+        $normal = new Request('POST', '/customer/requests', [], ['_csrf_token' => 'x'], [], ['CONTENT_LENGTH' => '500']);
+        self::assertFalse($normal->exceedsPostLimit(41943040));
+        $get = new Request('GET', '/', [], [], [], ['CONTENT_LENGTH' => '50000000']);
+        self::assertFalse($get->exceedsPostLimit(41943040));
+    }
 }

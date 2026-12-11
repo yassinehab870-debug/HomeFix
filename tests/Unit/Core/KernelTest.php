@@ -16,8 +16,8 @@ use App\Core\Session;
 use App\Core\ValidationException;
 use App\Core\View;
 use App\Middleware\CsrfMiddleware;
-use App\Middleware\MiddlewareInterface;
 use PHPUnit\Framework\TestCase;
+use Tests\Fakes\TraceMiddleware;
 
 final class KernelTest extends TestCase
 {
@@ -152,17 +152,5 @@ final class KernelTest extends TestCase
         self::assertSame('/HomeFix/customer/dashboard', (new RedirectResponse('/customer/dashboard'))->location());
         self::assertSame('/HomeFix/customer/login.php', RedirectResponse::toUrl('/HomeFix/customer/login.php')->location());
         self::assertInstanceOf(View::class, $this->container->get(View::class));
-    }
-}
-
-final class TraceMiddleware implements MiddlewareInterface
-{
-    /** @var string[] */
-    public static array $log = [];
-
-    public function handle(Request $request, callable $next, array $params = []): Response
-    {
-        self::$log[] = $params[0] ?? 'trace';
-        return $next($request);
     }
 }

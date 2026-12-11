@@ -19,7 +19,14 @@ final class RequestStatus
     public const CANCELLED = 'cancelled';
     public const EXPIRED = 'expired';
 
-    public const ALL = [self::PENDING, self::ACCEPTED, self::IN_PROGRESS, self::COMPLETED, self::CANCELLED, self::EXPIRED];
+    public const ALL = [
+        self::PENDING,
+        self::ACCEPTED,
+        self::IN_PROGRESS,
+        self::COMPLETED,
+        self::CANCELLED,
+        self::EXPIRED,
+    ];
 
     /** @var array<string, string[]> allowed next states */
     private const TRANSITIONS = [

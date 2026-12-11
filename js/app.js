@@ -9,6 +9,7 @@
  *  - select[data-autosubmit] submits its form on change (offer sorting).
  *  - [data-panel-toggle="id"] shows / hides the [data-panel] with that id; buttons sharing a
  *    data-panel-group close each other's panels. [data-panel-close] hides its panel.
+ *  - a[data-history-back] goes back one page when there is history (else follows its href).
  *  - [data-notif-poll="url"] re-reads the unread count every minute while the tab is
  *    visible and updates the bell badge (FR-5.1). Stops quietly if the session ends.
  */
@@ -123,6 +124,15 @@
 
     document.querySelectorAll('select[data-autosubmit]').forEach(function (select) {
         select.addEventListener('change', function () { select.form.submit(); });
+    });
+
+    document.querySelectorAll('a[data-history-back]').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            if (window.history.length > 1) {
+                e.preventDefault();
+                window.history.back();
+            }
+        });
     });
 
     var bell = document.querySelector('[data-notif-poll]');

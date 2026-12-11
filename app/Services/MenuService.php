@@ -46,8 +46,14 @@ final class MenuService
             return [];
         }
 
-        $level = array_values(array_filter($items, static fn (MenuItem $item): bool => $item->parentId() === $parentId));
-        usort($level, static fn (MenuItem $a, MenuItem $b): int => [$a->sortOrder(), $a->id()] <=> [$b->sortOrder(), $b->id()]);
+        $level = array_values(array_filter(
+            $items,
+            static fn (MenuItem $item): bool => $item->parentId() === $parentId
+        ));
+        usort(
+            $level,
+            static fn (MenuItem $a, MenuItem $b): int => [$a->sortOrder(), $a->id()] <=> [$b->sortOrder(), $b->id()]
+        );
 
         foreach ($level as $item) {
             $item->setChildren(self::buildTree($items, $item->id(), $depth + 1, $prune));
@@ -57,7 +63,10 @@ final class MenuService
         }
 
         // A heading (no route) with no children leads nowhere: hide it.
-        return array_values(array_filter($level, static fn (MenuItem $item): bool => $item->route() !== null || $item->hasChildren()));
+        return array_values(array_filter(
+            $level,
+            static fn (MenuItem $item): bool => $item->route() !== null || $item->hasChildren()
+        ));
     }
 
     /**

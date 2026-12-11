@@ -12,6 +12,7 @@ use App\Core\View;
 use App\Models\Category;
 use App\Repositories\CategoryRepositoryInterface;
 use App\Repositories\StatsRepository;
+use App\Services\AuthService;
 
 /**
  * Public pages: landing page and portal (role) selection.
@@ -22,7 +23,8 @@ final class HomeController extends Controller
         View $view,
         Session $session,
         private CategoryRepositoryInterface $categories,
-        private StatsRepository $stats
+        private StatsRepository $stats,
+        private AuthService $auth
     ) {
         parent::__construct($view, $session);
     }
@@ -37,13 +39,19 @@ final class HomeController extends Controller
         // Phase 1 order (oldest category first); "popular" = most requested.
         usort($categories, static fn (Category $a, Category $b): int => $a->id() <=> $b->id());
         $popular = $categories;
-        usort($popular, static fn (Category $a, Category $b): int => [$b->requestCount(), $a->id()] <=> [$a->requestCount(), $b->id()]);
+        usort(
+            $popular,
+            static fn (Category $a, Category $b): int
+                => [$b->requestCount(), $a->id()] <=> [$a->requestCount(), $b->id()]
+        );
 
         return $this->render('home/index', [
             'title'      => 'HomeFix — Find Trusted Professionals for Every Home Repair',
             'categories' => $categories,
             'popular'    => array_slice($popular, 0, 5),
             'stats'      => $this->stats->forPublic(),
+            // Technicians and admins cannot open customer pages: their cards link home instead.
+            'staffHome'  => ($user = $this->auth->user()) !== null && $user->role() !== 'customer' ? $user->homePath() : null,
         ], 'public');
     }
 

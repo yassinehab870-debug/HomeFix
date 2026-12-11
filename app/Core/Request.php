@@ -143,6 +143,30 @@ final class Request
         return is_scalar($value) ? (string) $value : $default;
     }
 
+    /**
+     * True when PHP threw the whole POST body away because it was bigger than post_max_size
+     * (then $_POST and $_FILES are empty, so even the CSRF token is missing).
+     */
+    public function exceedsPostLimit(?int $limitBytes = null): bool
+    {
+        $length = (int) ($this->server('CONTENT_LENGTH', '0') ?? '0');
+        $limit = $limitBytes ?? self::iniBytes((string) ini_get('post_max_size'));
+        return $this->isPost() && $limit > 0 && $length > $limit && $this->post === [] && $this->files === [];
+    }
+
+    /** "40M" → 41943040 (php.ini shorthand). */
+    public static function iniBytes(string $value): int
+    {
+        $value = trim($value);
+        $number = (int) $value;
+        return match (strtoupper(substr($value, -1))) {
+            'G' => $number * 1024 ** 3,
+            'M' => $number * 1024 ** 2,
+            'K' => $number * 1024,
+            default => $number,
+        };
+    }
+
     public function ip(): string
     {
         return $this->server('REMOTE_ADDR', '0.0.0.0') ?? '0.0.0.0';

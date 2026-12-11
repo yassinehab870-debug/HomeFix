@@ -9,6 +9,18 @@ namespace App\Core;
  */
 class Response
 {
+    /**
+     * Sent with every page (Checkpoint 8). Scripts only from this site (no inline JS, D14);
+     * inline style attributes and Google Fonts are allowed because the Phase 1 markup uses them.
+     * nosniff, X-Frame-Options and Referrer-Policy come from .htaccess for every file.
+     */
+    public const SECURITY_HEADERS = [
+        'Content-Security-Policy' => "default-src 'self'; script-src 'self'; "
+            . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+            . "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+            . "form-action 'self'; frame-ancestors 'self'",
+    ];
+
     /** @param array<string, string> $headers */
     public function __construct(
         protected string $body = '',
@@ -61,7 +73,7 @@ class Response
             if (!isset($this->headers['Content-Type'])) {
                 header('Content-Type: text/html; charset=UTF-8');
             }
-            foreach ($this->headers as $name => $value) {
+            foreach ($this->headers + self::SECURITY_HEADERS as $name => $value) {
                 header($name . ': ' . $value);
             }
         }

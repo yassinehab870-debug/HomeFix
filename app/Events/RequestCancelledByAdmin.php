@@ -12,8 +12,12 @@ use App\Models\User;
 final class RequestCancelledByAdmin extends AdminEvent implements NotifiesUsers
 {
     /** @param int[] $pendingTechnicianIds */
-    public function __construct(User $admin, public ServiceRequest $request, public string $reason, public array $pendingTechnicianIds = [])
-    {
+    public function __construct(
+        User $admin,
+        public ServiceRequest $request,
+        public string $reason,
+        public array $pendingTechnicianIds = []
+    ) {
         parent::__construct($admin);
     }
 
