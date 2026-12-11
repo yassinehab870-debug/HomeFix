@@ -42,7 +42,11 @@ return static function (Router $router): void {
         $r->get('/profile', [ProfileController::class, 'edit']);
         $r->post('/profile', [ProfileController::class, 'update']);
         $r->post('/profile/password', [ProfileController::class, 'updatePassword']);
+        // FR-5.1
+        $r->get('/notifications', [NotificationController::class, 'index']);
+        $r->get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
         $r->post('/notifications/read-all', [NotificationController::class, 'readAll']);
+        $r->post('/notifications/{id:\d+}/open', [NotificationController::class, 'open']);
         $r->post('/notifications/{id:\d+}/read', [NotificationController::class, 'read']);
     });
 

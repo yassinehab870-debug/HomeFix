@@ -40,10 +40,18 @@ if (!function_exists('url')) {
 }
 
 if (!function_exists('asset')) {
-    /** URL of a static file (css/, images/, uploads/). */
+    /**
+     * URL of a static file (css/, images/, uploads/). Stylesheets and scripts get a
+     * ?v=<modified time> suffix so browsers fetch the new file after every change.
+     */
     function asset(string $path): string
     {
-        return rtrim((string) Config::get('app.base_path', ''), '/') . '/' . ltrim($path, '/');
+        $path = ltrim($path, '/');
+        $url = rtrim((string) Config::get('app.base_path', ''), '/') . '/' . $path;
+        if (preg_match('/\.(css|js)$/', $path) === 1 && defined('BASE_PATH') && is_file(BASE_PATH . '/' . $path)) {
+            $url .= '?v=' . filemtime(BASE_PATH . '/' . $path);
+        }
+        return $url;
     }
 }
 
@@ -179,6 +187,33 @@ if (!function_exists('icon')) {
             '<svg width="%1$d" height="%1$d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%2$s</svg>',
             $size,
             $body
+        );
+    }
+}
+
+if (!function_exists('category_icon')) {
+    /**
+     * Large icon for a service category (landing page cards). Keys are Category::ICONS;
+     * the first six are the Phase 1 artwork, unknown keys fall back to the wrench.
+     */
+    function category_icon(string $key, int $size = 28): string
+    {
+        $wrench = '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>';
+        $paths = [
+            'plumbing'    => '<path d="M2 12h5a2 2 0 0 0 2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h5"></path><path d="M12 5V2"></path><path d="M12 17v5"></path><circle cx="12" cy="14" r="3"></circle>',
+            'electrical'  => '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>',
+            'hvac'        => '<path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>',
+            'carpentry'   => $wrench,
+            'painting'    => '<path d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3z"></path><path d="M9 8c-2 3-4 3.5-7 4l8 8c1.5-3 2-5 4-7"></path><path d="M14.5 17.5L4.5 7.5"></path>',
+            'maintenance' => $wrench,
+            'appliance'   => '<rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="4" y1="7" x2="20" y2="7"></line><circle cx="12" cy="14" r="4"></circle><line x1="8" y1="4.5" x2="8.01" y2="4.5"></line>',
+            'locksmith'   => '<rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path><line x1="12" y1="15" x2="12" y2="17"></line>',
+        ];
+
+        return sprintf(
+            '<svg width="%1$d" height="%1$d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%2$s</svg>',
+            $size,
+            $paths[$key] ?? $wrench
         );
     }
 }

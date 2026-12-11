@@ -9,6 +9,8 @@
  *  - select[data-autosubmit] submits its form on change (offer sorting).
  *  - [data-panel-toggle="id"] shows / hides the [data-panel] with that id; buttons sharing a
  *    data-panel-group close each other's panels. [data-panel-close] hides its panel.
+ *  - [data-notif-poll="url"] re-reads the unread count every minute while the tab is
+ *    visible and updates the bell badge (FR-5.1). Stops quietly if the session ends.
  */
 (function () {
     'use strict';
@@ -122,4 +124,42 @@
     document.querySelectorAll('select[data-autosubmit]').forEach(function (select) {
         select.addEventListener('change', function () { select.form.submit(); });
     });
+
+    var bell = document.querySelector('[data-notif-poll]');
+    if (bell && window.fetch) {
+        var button = bell.querySelector('[data-dropdown-toggle]');
+        var timer = null;
+        var showCount = function (count) {
+            var badge = button.querySelector('.notif-count');
+            if (count > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'notif-count';
+                    button.appendChild(badge);
+                }
+                badge.textContent = String(count);
+            } else if (badge) {
+                badge.remove();
+            }
+            button.setAttribute('aria-label', 'Notifications' + (count > 0 ? ' (' + count + ' unread)' : ''));
+        };
+        var poll = function () {
+            if (document.hidden) { return; }
+            fetch(bell.getAttribute('data-notif-poll'), {
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' }
+            }).then(function (response) {
+                if (!response.ok || response.redirected) { throw new Error('stopped'); }
+                return response.json();
+            }).then(function (data) {
+                if (data && typeof data.unread === 'number') { showCount(data.unread); }
+            }).catch(function () {
+                clearInterval(timer);
+            });
+        };
+        timer = setInterval(poll, 60000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) { poll(); }
+        });
+    }
 }());

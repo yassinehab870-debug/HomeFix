@@ -13,7 +13,6 @@ use App\Models\AuditLog;
 use App\Models\Review;
 use App\Models\TechnicianProfile;
 use App\Models\User;
-use App\Services\AuditService;
 use App\Services\ModerationService;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\InMemoryAuditLogRepository;
@@ -22,6 +21,7 @@ use Tests\Fakes\InMemoryOfferRepository;
 use Tests\Fakes\InMemoryReviewRepository;
 use Tests\Fakes\InMemoryServiceRequestRepository;
 use Tests\Fakes\InMemoryUserRepository;
+use Tests\Fakes\TestEvents;
 
 /** FR-4.2, 4.3, 4.5 and the audit trail (FR-4.7) on in-memory repositories. */
 final class ModerationServiceTest extends TestCase
@@ -55,7 +55,7 @@ final class ModerationServiceTest extends TestCase
         );
 
         $this->service = new ModerationService(
-            $this->users, $this->requests, $this->offers, $this->reviews, $this->notifications, new AuditService($this->audit)
+            $this->users, $this->requests, $this->offers, $this->reviews, TestEvents::dispatcher($this->notifications, $this->audit)
         );
     }
 

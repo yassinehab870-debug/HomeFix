@@ -1,3 +1,13 @@
+<?php
+/**
+ * Public landing page. Service cards, quick tags, footer links and hero figures come from
+ * the database (Checkpoint 7); the search box filters the cards (js/home.js, no inline JS).
+ *
+ * @var App\Models\Category[] $categories active categories with technician counts
+ * @var App\Models\Category[] $popular the five most requested, for quick tags and the footer
+ * @var array{verified_technicians: int, completed: int, reviews: int, average_rating: ?float} $stats
+ */
+?>
 
     <!-- Professional Navigation Bar -->
     <header class="site-header">
@@ -58,17 +68,15 @@
                         <circle cx="11" cy="11" r="8"></circle>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                     </svg>
-                    <input type="text" id="serviceSearchInput" class="hero-search-input" placeholder="What do you need help with? (e.g. Plumbing, AC, Electrical...)" autocomplete="off">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="filterServicesFromHero()">Search</button>
+                    <input type="search" id="serviceSearchInput" class="hero-search-input" placeholder="What do you need help with? (e.g. Plumbing, AC, Electrical...)" autocomplete="off" aria-label="Search services" data-service-search>
+                    <button type="button" class="btn btn-secondary btn-sm" data-service-search-button>Search</button>
                 </div>
 
                 <div class="hero-quick-tags">
                     <span>Popular:</span>
-                    <a href="#services" class="hero-tag-link" onclick="quickSelectCategory('Plumbing')">Plumbing</a>
-                    <a href="#services" class="hero-tag-link" onclick="quickSelectCategory('Electrical')">Electrical</a>
-                    <a href="#services" class="hero-tag-link" onclick="quickSelectCategory('HVAC')">HVAC & AC</a>
-                    <a href="#services" class="hero-tag-link" onclick="quickSelectCategory('Painting')">Painting</a>
-                    <a href="#services" class="hero-tag-link" onclick="quickSelectCategory('Carpentry')">Carpentry</a>
+                    <?php foreach ($popular as $category): ?>
+                        <a href="#services" class="hero-tag-link" data-quick-category="<?= e($category->name()) ?>"><?= e($category->name()) ?></a>
+                    <?php endforeach; ?>
                 </div>
             </div>
 
@@ -83,8 +91,13 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="floating-text-num">4.9 / 5.0</div>
-                        <div class="floating-text-lbl">Customer Satisfaction</div>
+                        <?php if ($stats['average_rating'] !== null): ?>
+                            <div class="floating-text-num"><?= e(number_format($stats['average_rating'], 1)) ?> / 5.0</div>
+                            <div class="floating-text-lbl">Average rating · <?= (int) $stats['reviews'] ?> review<?= $stats['reviews'] === 1 ? '' : 's' ?></div>
+                        <?php else: ?>
+                            <div class="floating-text-num">Rated by customers</div>
+                            <div class="floating-text-lbl">Every finished job can be reviewed</div>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -95,7 +108,7 @@
                         </svg>
                     </div>
                     <div>
-                        <div class="floating-text-num">100% Verified</div>
+                        <div class="floating-text-num"><?= (int) $stats['verified_technicians'] ?> Verified</div>
                         <div class="floating-text-lbl">Skilled Specialists</div>
                     </div>
                 </div>
@@ -113,81 +126,24 @@
             </div>
 
             <div class="services-grid" id="servicesGrid">
-                <!-- Plumbing -->
-                <div class="service-card" data-category="Plumbing">
-                    <div class="service-icon-box">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2 12h5a2 2 0 0 0 2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h5"></path>
-                            <path d="M12 5V2"></path>
-                            <path d="M12 17v5"></path>
-                            <circle cx="12" cy="14" r="3"></circle>
-                        </svg>
+                <?php foreach ($categories as $category): ?>
+                    <?php $verified = $category->verifiedCount(); ?>
+                    <div class="service-card" data-category="<?= e($category->name()) ?>">
+                        <div class="service-icon-box">
+                            <?= category_icon($category->icon()) ?>
+                        </div>
+                        <h3 class="service-card-title"><?= e($category->name()) ?></h3>
+                        <p class="service-card-desc"><?= e($category->description() ?? 'Qualified technicians for every ' . strtolower($category->name()) . ' job.') ?></p>
+                        <p class="service-card-desc" style="font-size:12px;margin-top:-4px;">
+                            <?= $verified > 0 ? $verified . ' verified technician' . ($verified === 1 ? '' : 's') : 'Technicians joining soon' ?>
+                        </p>
+                        <a href="<?= e(url('/customer/requests/new', ['category' => (int) $category->id()])) ?>" class="service-card-link">Request Service &rarr;</a>
                     </div>
-                    <h3 class="service-card-title">Plumbing</h3>
-                    <p class="service-card-desc">Leak repairs, pipe installations, drain cleaning, water heaters, faucets, and bathroom fittings.</p>
-                    <a href="<?= e(url('/customer/login')) ?>" class="service-card-link">Request Service &rarr;</a>
-                </div>
-
-                <!-- Electrical -->
-                <div class="service-card" data-category="Electrical">
-                    <div class="service-icon-box">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                        </svg>
-                    </div>
-                    <h3 class="service-card-title">Electrical Repairs</h3>
-                    <p class="service-card-desc">Wiring, circuit breaker panels, lighting, ceiling fans, switches, and electrical troubleshooting.</p>
-                    <a href="<?= e(url('/customer/login')) ?>" class="service-card-link">Request Service &rarr;</a>
-                </div>
-
-                <!-- HVAC (Heating & Cooling) -->
-                <div class="service-card" data-category="HVAC">
-                    <div class="service-icon-box">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
-                        </svg>
-                    </div>
-                    <h3 class="service-card-title">Air Conditioning & HVAC</h3>
-                    <p class="service-card-desc">AC servicing, refrigerant recharge, compressor repair, thermostat setup, and duct inspection.</p>
-                    <a href="<?= e(url('/customer/login')) ?>" class="service-card-link">Request Service &rarr;</a>
-                </div>
-
-                <!-- Carpentry -->
-                <div class="service-card" data-category="Carpentry">
-                    <div class="service-icon-box">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="service-card-title">Carpentry</h3>
-                    <p class="service-card-desc">Custom cabinetry, furniture repair, door locks, door/window frame adjustments, and woodwork.</p>
-                    <a href="<?= e(url('/customer/login')) ?>" class="service-card-link">Request Service &rarr;</a>
-                </div>
-
-                <!-- Painting -->
-                <div class="service-card" data-category="Painting">
-                    <div class="service-icon-box">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3z"></path>
-                            <path d="M9 8c-2 3-4 3.5-7 4l8 8c1.5-3 2-5 4-7"></path>
-                            <path d="M14.5 17.5L4.5 7.5"></path>
-                        </svg>
-                    </div>
-                    <h3 class="service-card-title">Painting</h3>
-                    <p class="service-card-desc">Interior & exterior wall painting, drywall plastering, wallpaper installation, and surface finishes.</p>
-                    <a href="<?= e(url('/customer/login')) ?>" class="service-card-link">Request Service &rarr;</a>
-                </div>
-
-                <!-- General Maintenance -->
-                <div class="service-card" data-category="General Maintenance">
-                    <div class="service-icon-box">
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
-                        </svg>
-                    </div>
-                    <h3 class="service-card-title">General Maintenance</h3>
-                    <p class="service-card-desc">Home appliance repair, fixture replacements, general handyman tasks, and routine upkeep.</p>
-                    <a href="<?= e(url('/customer/login')) ?>" class="service-card-link">Request Service &rarr;</a>
+                <?php endforeach; ?>
+                <div class="service-card" data-services-empty<?= $categories === [] ? '' : ' hidden' ?>>
+                    <h3 class="service-card-title">No matching service</h3>
+                    <p class="service-card-desc">Try another word, or describe the problem in a new request and the right technicians will see it.</p>
+                    <a href="<?= e(url('/customer/requests/new')) ?>" class="service-card-link">Request Service &rarr;</a>
                 </div>
             </div>
         </div>
@@ -325,11 +281,9 @@
                 <div>
                     <h4 class="footer-col-title">Services</h4>
                     <ul class="footer-links">
-                        <li><a href="#services" onclick="quickSelectCategory('Plumbing')">Plumbing</a></li>
-                        <li><a href="#services" onclick="quickSelectCategory('Electrical')">Electrical Repairs</a></li>
-                        <li><a href="#services" onclick="quickSelectCategory('HVAC')">Air Conditioning</a></li>
-                        <li><a href="#services" onclick="quickSelectCategory('Carpentry')">Carpentry & Woodwork</a></li>
-                        <li><a href="#services" onclick="quickSelectCategory('Painting')">Painting & Decor</a></li>
+                        <?php foreach ($popular as $category): ?>
+                            <li><a href="#services" data-quick-category="<?= e($category->name()) ?>"><?= e($category->name()) ?></a></li>
+                        <?php endforeach; ?>
                     </ul>
                 </div>
 
@@ -365,54 +319,4 @@
         </div>
     </footer>
 
-    <!-- Interactive Client-side Script -->
-    <script>
-        function filterServicesFromHero() {
-            const input = document.getElementById('serviceSearchInput').value.toLowerCase().trim();
-            const cards = document.querySelectorAll('#servicesGrid .service-card');
-            let found = false;
-
-            cards.forEach(card => {
-                const category = card.getAttribute('data-category').toLowerCase();
-                const text = card.textContent.toLowerCase();
-                if (!input || category.includes(input) || text.includes(input)) {
-                    card.style.display = 'flex';
-                    found = true;
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-
-            const servicesSection = document.getElementById('services');
-            if (servicesSection) {
-                servicesSection.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
-
-        function quickSelectCategory(cat) {
-            document.getElementById('serviceSearchInput').value = cat;
-            filterServicesFromHero();
-        }
-
-        // Mobile navigation toggle (below 768px the nav menu is hidden by default)
-        (function () {
-            const toggle = document.getElementById('mobileNavToggle');
-            const menu = document.getElementById('siteNavMenu');
-            toggle.addEventListener('click', function () {
-                const open = menu.classList.toggle('open');
-                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            });
-            menu.addEventListener('click', function (e) {
-                if (e.target.closest('a')) {
-                    menu.classList.remove('open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                }
-            });
-        })();
-
-        document.getElementById('serviceSearchInput').addEventListener('keyup', function(e) {
-            if (e.key === 'Enter') {
-                filterServicesFromHero();
-            }
-        });
-    </script>
+    <script src="<?= e(asset('js/home.js')) ?>" defer></script>

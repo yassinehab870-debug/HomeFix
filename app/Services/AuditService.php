@@ -11,6 +11,7 @@ use App\Repositories\AuditLogRepositoryInterface;
 /**
  * FR-4.7 audit trail: every administrator action is written here with who, what, which
  * record and (when given) why. Reasons are trimmed to the 500-character column size.
+ * Services do not call it directly: they dispatch events and WriteAuditLogListener stores them.
  */
 final class AuditService
 {
@@ -22,7 +23,13 @@ final class AuditService
 
     public function record(User $admin, string $action, string $targetType, ?int $targetId, ?string $reason = null): void
     {
-        $reason = $reason === null ? null : trim($reason);
+        $this->store(new AuditLog(null, $admin->id(), $action, $targetType, $targetId, $reason));
+    }
+
+    /** Saves an entry built elsewhere (WriteAuditLogListener), normalising the reason. */
+    public function store(AuditLog $entry): void
+    {
+        $reason = $entry->reason() === null ? null : trim($entry->reason());
         if ($reason === '') {
             $reason = null;
         }
@@ -30,7 +37,7 @@ final class AuditService
             $reason = mb_substr($reason, 0, 500);
         }
 
-        $this->logs->record(new AuditLog(null, $admin->id(), $action, $targetType, $targetId, $reason));
+        $this->logs->record(new AuditLog(null, $entry->adminId(), $entry->action(), $entry->targetType(), $entry->targetId(), $reason));
     }
 
     /**

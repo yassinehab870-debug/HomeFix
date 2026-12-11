@@ -7,6 +7,8 @@ namespace App\Services;
 use App\Core\BusinessRuleException;
 use App\Core\HttpException;
 use App\Core\Validator;
+use App\Events\AdminActionPerformed;
+use App\Events\EventDispatcher;
 use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\User;
@@ -14,14 +16,14 @@ use App\Repositories\CategoryRepositoryInterface;
 
 /**
  * FR-4.4 service categories: create, list with technician supply, rename / edit,
- * enable / disable, and delete while unused. Every change is audited.
+ * enable / disable, and delete while unused. Every change dispatches an AdminActionPerformed event (audited).
  */
 final class CategoryService
 {
     public const NAME_TAKEN = 'A category with this name already exists.';
     public const NAME_FORMAT = 'Category name may contain letters, numbers, spaces and & / , . \' - only.';
 
-    public function __construct(private CategoryRepositoryInterface $categories, private AuditService $audit)
+    public function __construct(private CategoryRepositoryInterface $categories, private EventDispatcher $events)
     {
     }
 
@@ -41,7 +43,7 @@ final class CategoryService
             self::nullable($input['description'] ?? null),
             (string) ($input['icon'] ?? 'maintenance') ?: 'maintenance'
         ));
-        $this->audit->record($admin, AuditLog::CATEGORY_CREATE, AuditLog::TARGET_CATEGORY, $category->id());
+        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::CATEGORY_CREATE, AuditLog::TARGET_CATEGORY, $category->id()));
 
         return $category;
     }
@@ -54,13 +56,13 @@ final class CategoryService
         $name = self::cleanName((string) $input['name']);
 
         $this->categories->update($id, $name, self::nullable($input['description'] ?? null), (string) ($input['icon'] ?? $old->icon()) ?: $old->icon());
-        $this->audit->record(
+        $this->events->dispatch(new AdminActionPerformed(
             $admin,
             AuditLog::CATEGORY_UPDATE,
             AuditLog::TARGET_CATEGORY,
             $id,
             $old->name() !== $name ? sprintf('Renamed from "%s".', $old->name()) : null
-        );
+        ));
 
         return $this->find($id);
     }
@@ -71,7 +73,7 @@ final class CategoryService
         $category = $this->find($id);
         $active = !$category->isActive();
         $this->categories->setActive($id, $active);
-        $this->audit->record($admin, $active ? AuditLog::CATEGORY_ENABLE : AuditLog::CATEGORY_DISABLE, AuditLog::TARGET_CATEGORY, $id);
+        $this->events->dispatch(new AdminActionPerformed($admin, $active ? AuditLog::CATEGORY_ENABLE : AuditLog::CATEGORY_DISABLE, AuditLog::TARGET_CATEGORY, $id));
 
         return $this->find($id);
     }
@@ -88,7 +90,7 @@ final class CategoryService
                 $category->requestCount()
             ));
         }
-        $this->audit->record($admin, AuditLog::CATEGORY_DELETE, AuditLog::TARGET_CATEGORY, $id, sprintf('Deleted "%s".', $category->name()));
+        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::CATEGORY_DELETE, AuditLog::TARGET_CATEGORY, $id, sprintf('Deleted "%s".', $category->name())));
 
         return $category;
     }

@@ -21,6 +21,7 @@ use Tests\Fakes\InMemoryNotificationRepository;
 use Tests\Fakes\InMemoryOfferRepository;
 use Tests\Fakes\InMemoryReviewRepository;
 use Tests\Fakes\InMemoryServiceRequestRepository;
+use Tests\Fakes\TestEvents;
 
 /** FR-2.1–2.5: RequestService, OfferService and ReviewService on in-memory repositories. */
 final class CustomerModuleTest extends TestCase
@@ -48,9 +49,10 @@ final class CustomerModuleTest extends TestCase
         mkdir($this->uploadDir);
         $uploads = new UploadService($this->uploadDir, static fn (string $from, string $to): bool => copy($from, $to));
 
-        $this->requests = new RequestService($this->requestRepo, $this->offerRepo, new FakeCategoryRepository(), $this->notifications, $uploads);
-        $this->offers = new OfferService($this->offerRepo, $this->requests, $this->notifications, new OfferSorter());
-        $this->reviews = new ReviewService($this->reviewRepo, $this->requests, $this->notifications);
+        $events = TestEvents::dispatcher($this->notifications);
+        $this->requests = new RequestService($this->requestRepo, $this->offerRepo, new FakeCategoryRepository(), $events, $uploads);
+        $this->offers = new OfferService($this->offerRepo, $this->requests, $events, new OfferSorter());
+        $this->reviews = new ReviewService($this->reviewRepo, $this->requests, $events);
 
         $this->sara = new User(1, User::ROLE_CUSTOMER, 'Sara Ahmed', 'sara@example.com', null, 'x');
         $this->omar = new User(2, User::ROLE_CUSTOMER, 'Omar Youssef', 'omar@example.com', null, 'x');

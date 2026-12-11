@@ -61,4 +61,28 @@ final class StatsRepository extends Repository
 
         return array_map('intval', $row);
     }
+
+    /**
+     * Figures shown on the public landing page (replaces the Phase 1 hard-coded claims).
+     *
+     * @return array{verified_technicians: int, completed: int, reviews: int, average_rating: ?float}
+     */
+    public function forPublic(): array
+    {
+        $row = $this->fetchOne(
+            "SELECT
+                (SELECT COUNT(*) FROM technician_profiles tp JOIN users u ON u.id = tp.user_id
+                  WHERE tp.is_verified = 1 AND u.status = 'active') AS verified_technicians,
+                (SELECT COUNT(*) FROM service_requests WHERE status = 'completed') AS completed,
+                (SELECT COUNT(*) FROM reviews) AS reviews,
+                (SELECT AVG(rating) FROM reviews) AS average_rating"
+        ) ?? [];
+
+        return [
+            'verified_technicians' => (int) ($row['verified_technicians'] ?? 0),
+            'completed'            => (int) ($row['completed'] ?? 0),
+            'reviews'              => (int) ($row['reviews'] ?? 0),
+            'average_rating'       => isset($row['average_rating']) ? round((float) $row['average_rating'], 1) : null,
+        ];
+    }
 }

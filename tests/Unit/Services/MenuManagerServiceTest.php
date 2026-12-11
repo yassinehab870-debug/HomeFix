@@ -9,12 +9,12 @@ use App\Core\ValidationException;
 use App\Models\AuditLog;
 use App\Models\MenuItem;
 use App\Models\User;
-use App\Services\AuditService;
 use App\Services\MenuManagerService;
 use App\Services\MenuService;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\InMemoryAuditLogRepository;
 use Tests\Fakes\InMemoryMenuRepository;
+use Tests\Fakes\TestEvents;
 
 /** FR-4.6 Menu Manager: CRUD with cycle prevention on the self-referencing tree. */
 final class MenuManagerServiceTest extends TestCase
@@ -38,7 +38,7 @@ final class MenuManagerServiceTest extends TestCase
             new MenuItem(7, null, 2, 'Find Work', null, 'search', 20),
         ]);
         $this->audit = new InMemoryAuditLogRepository();
-        $this->service = new MenuManagerService($this->menus, new AuditService($this->audit));
+        $this->service = new MenuManagerService($this->menus, TestEvents::dispatcher(null, $this->audit));
         $this->admin = new User(1, User::ROLE_ADMIN, 'HomeFix Admin', 'admin@homefix.com', null, 'x');
     }
 

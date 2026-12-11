@@ -1120,3 +1120,62 @@ button[disabled] {
     padding-top: 14px;
     padding-bottom: 16px;
 }
+
+/* Checkpoint 7 (FR-5.1): open-a-notification button, "view all" link, history page */
+.notif-message form {
+    margin: 0;
+}
+
+.notif-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.notif-open:hover,
+.notif-open:focus-visible {
+    color: var(--secondary);
+    text-decoration: underline;
+}
+
+.notif-footer {
+    display: block;
+    padding: 10px 16px 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--secondary);
+    text-align: center;
+    text-decoration: none;
+}
+
+.notif-list {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.notif-list .notif-item {
+    padding: 14px 20px;
+    font-size: 14px;
+}
+
+.notif-list .notif-item:last-child {
+    border-bottom: none;
+}
+
+.notif-pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}

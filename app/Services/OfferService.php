@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\BusinessRuleException;
+use App\Events\EventDispatcher;
+use App\Events\OfferAccepted;
 use App\Models\Offer;
 use App\Models\ServiceRequest;
 use App\Models\User;
-use App\Repositories\NotificationRepositoryInterface;
 use App\Repositories\OfferRepositoryInterface;
 use App\Sorting\OfferSorter;
 
@@ -22,7 +23,7 @@ final class OfferService
     public function __construct(
         private OfferRepositoryInterface $offers,
         private RequestService $requests,
-        private NotificationRepositoryInterface $notifications,
+        private EventDispatcher $events,
         private OfferSorter $sorter
     ) {
     }
@@ -58,15 +59,12 @@ final class OfferService
             throw new BusinessRuleException(self::REQUEST_CLOSED);
         }
 
-        $title = $request->title();
-        $this->notifications->create(
-            $result['technician_id'],
-            sprintf('Your offer on "%s" was accepted for %s EGP. The customer\'s contact details are now on the job page.', $title, number_format($result['price'])),
-            '/technician/jobs'
-        );
-        foreach ($result['rejected_technicians'] as $technicianId) {
-            $this->notifications->create($technicianId, sprintf('The customer chose another offer for "%s".', $title), '/technician/offers');
-        }
+        $this->events->dispatch(new OfferAccepted(
+            $request,
+            (int) $result['technician_id'],
+            (float) $result['price'],
+            array_map('intval', $result['rejected_technicians'])
+        ));
         return $offer;
     }
 }

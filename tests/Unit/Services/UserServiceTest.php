@@ -8,12 +8,13 @@ use App\Core\ValidationException;
 use App\Factories\UserFactory;
 use App\Models\AuditLog;
 use App\Models\User;
-use App\Services\AuditService;
 use App\Services\UserService;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\FakeCategoryRepository;
 use Tests\Fakes\InMemoryAuditLogRepository;
+use Tests\Fakes\InMemoryNotificationRepository;
 use Tests\Fakes\InMemoryUserRepository;
+use Tests\Fakes\TestEvents;
 
 final class UserServiceTest extends TestCase
 {
@@ -21,11 +22,14 @@ final class UserServiceTest extends TestCase
     private UserService $service;
     private InMemoryAuditLogRepository $audit;
 
+    private InMemoryNotificationRepository $notifications;
+
     protected function setUp(): void
     {
         $this->users = new InMemoryUserRepository();
         $this->audit = new InMemoryAuditLogRepository();
-        $this->service = new UserService($this->users, new FakeCategoryRepository(), new UserFactory(), new AuditService($this->audit));
+        $this->notifications = new InMemoryNotificationRepository();
+        $this->service = new UserService($this->users, new FakeCategoryRepository(), new UserFactory(), TestEvents::dispatcher($this->notifications, $this->audit));
     }
 
     /** @return array<string, string> */
@@ -124,6 +128,22 @@ final class UserServiceTest extends TestCase
         self::assertSame(0, $profile?->experienceYears());
         self::assertNull($profile?->bio(), 'Blank optional fields stored as NULL');
         self::assertFalse($profile?->isVerified(), 'New technicians wait for admin verification');
+    }
+
+    public function testNewTechnicianIsAnnouncedToActiveAdmins(): void
+    {
+        $admin = $this->users->add(new User(null, User::ROLE_ADMIN, 'HomeFix Admin', 'admin@homefix.com', null, 'x'));
+        $this->users->add(new User(null, User::ROLE_ADMIN, 'Old Admin', 'old@homefix.com', null, 'x', User::STATUS_SUSPENDED));
+
+        $this->service->registerTechnician([
+            'full_name' => 'Karim Adel', 'email' => 'karim@example.com', 'phone' => '01011223355',
+            'password' => 'Demo@1234', 'confirm_password' => 'Demo@1234', 'category_id' => '1', 'experience_years' => '4',
+        ]);
+
+        self::assertSame([$admin->id()], $this->notifications->recipients(), 'suspended admins are not told');
+        self::assertStringStartsWith('New technician Karim Adel (', $this->notifications->sent[0]['message']);
+        self::assertSame('/admin/technicians', $this->notifications->sent[0]['link']);
+        self::assertSame([], $this->audit->actions(), 'a self-signup is not an admin action');
     }
 
     public function testCreateAdminHasNoPhoneAndIsAudited(): void

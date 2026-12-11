@@ -17,6 +17,7 @@ use Tests\Fakes\InMemoryNotificationRepository;
 use Tests\Fakes\InMemoryOfferRepository;
 use Tests\Fakes\InMemoryServiceRequestRepository;
 use Tests\Fakes\InMemoryUserRepository;
+use Tests\Fakes\TestEvents;
 
 /** FR-3.1–3.4 on in-memory repositories. */
 final class TechnicianServiceTest extends TestCase
@@ -42,7 +43,7 @@ final class TechnicianServiceTest extends TestCase
         $this->karim = $this->technician('Karim Adel', 'karim@example.com', 1, false);
         $this->mahmoud = $this->technician('Mahmoud ElSayed', 'mahmoud@example.com', 2, true);
 
-        $this->service = new TechnicianService($this->users, $this->requests, $this->offers, $this->notifications);
+        $this->service = new TechnicianService($this->users, $this->requests, $this->offers, TestEvents::dispatcher($this->notifications));
     }
 
     private function technician(string $name, string $email, int $categoryId, bool $verified): User

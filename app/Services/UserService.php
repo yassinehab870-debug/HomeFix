@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\Validator;
+use App\Events\AdminActionPerformed;
+use App\Events\EventDispatcher;
+use App\Events\TechnicianRegistered;
 use App\Factories\UserFactory;
 use App\Models\AuditLog;
 use App\Models\User;
@@ -24,7 +27,7 @@ final class UserService
         private UserRepositoryInterface $users,
         private CategoryRepositoryInterface $categories,
         private UserFactory $factory,
-        private AuditService $audit
+        private EventDispatcher $events
     ) {
     }
 
@@ -46,7 +49,14 @@ final class UserService
                 ? 'Please select a valid specialty from the list.' : null],
         ]);
 
-        return $this->create('technician', $input);
+        $technician = $this->create('technician', $input);
+        $this->events->dispatch(new TechnicianRegistered(
+            $technician,
+            $this->categories->findActive((int) $input['category_id'])?->name() ?? 'no specialty',
+            $this->users->admins()
+        ));
+
+        return $technician;
     }
 
     /**
@@ -59,7 +69,7 @@ final class UserService
         $this->validate($input, $this->accountRules(User::ROLE_ADMIN));
 
         $admin = $this->create('admin', $input);
-        $this->audit->record($createdBy, AuditLog::ADMIN_CREATE, AuditLog::TARGET_USER, $admin->id());
+        $this->events->dispatch(new AdminActionPerformed($createdBy, AuditLog::ADMIN_CREATE, AuditLog::TARGET_USER, $admin->id()));
 
         return $admin;
     }

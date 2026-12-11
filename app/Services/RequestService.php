@@ -9,11 +9,12 @@ use App\Core\HttpException;
 use App\Core\Validator;
 use App\Domain\OfferStatus;
 use App\Domain\Urgency;
+use App\Events\EventDispatcher;
+use App\Events\RequestCancelled;
 use App\Models\RequestAttachment;
 use App\Models\ServiceRequest;
 use App\Models\User;
 use App\Repositories\CategoryRepositoryInterface;
-use App\Repositories\NotificationRepositoryInterface;
 use App\Repositories\OfferRepositoryInterface;
 use App\Repositories\ServiceRequestRepositoryInterface;
 
@@ -28,7 +29,7 @@ final class RequestService
         private ServiceRequestRepositoryInterface $requests,
         private OfferRepositoryInterface $offers,
         private CategoryRepositoryInterface $categories,
-        private NotificationRepositoryInterface $notifications,
+        private EventDispatcher $events,
         private UploadService $uploads
     ) {
     }
@@ -150,13 +151,7 @@ final class RequestService
             throw new BusinessRuleException(self::NOT_CANCELLABLE);
         }
 
-        $title = $request->title();
-        if ($request->assignedTechnicianId() !== null) {
-            $this->notifications->create($request->assignedTechnicianId(), sprintf('The customer cancelled "%s". The job has been removed from your schedule.', $title), '/technician/jobs');
-        }
-        foreach (array_unique($pendingTechnicians) as $technicianId) {
-            $this->notifications->create($technicianId, sprintf('The customer cancelled "%s", so your offer was closed.', $title), '/technician/offers');
-        }
+        $this->events->dispatch(new RequestCancelled($request, array_values($pendingTechnicians)));
     }
 
     /**

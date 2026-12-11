@@ -9,13 +9,19 @@ use App\Core\HttpException;
 use App\Core\Validator;
 use App\Domain\OfferStatus;
 use App\Domain\RequestStatus;
+use App\Events\AdminActionPerformed;
+use App\Events\EventDispatcher;
+use App\Events\RequestCancelledByAdmin;
+use App\Events\TechnicianRevoked;
+use App\Events\TechnicianVerified;
+use App\Events\UserReactivated;
+use App\Events\UserSuspended;
 use App\Models\AuditLog;
 use App\Models\CustomerProfile;
 use App\Models\Review;
 use App\Models\ServiceRequest;
 use App\Models\TechnicianProfile;
 use App\Models\User;
-use App\Repositories\NotificationRepositoryInterface;
 use App\Repositories\OfferRepositoryInterface;
 use App\Repositories\ReviewRepositoryInterface;
 use App\Repositories\ServiceRequestRepositoryInterface;
@@ -23,8 +29,8 @@ use App\Repositories\UserRepositoryInterface;
 
 /**
  * Admin moderation (FR-4.2, 4.3, 4.5): technician verification, account suspension,
- * request cancellation and review visibility. Every change is audited (FR-4.7) and the
- * people affected are notified.
+ * request cancellation and review visibility. Each change dispatches an event; listeners
+ * write the audit row (FR-4.7) and notify the people affected (FR-5.1).
  */
 final class ModerationService
 {
@@ -42,8 +48,7 @@ final class ModerationService
         private ServiceRequestRepositoryInterface $requests,
         private OfferRepositoryInterface $offers,
         private ReviewRepositoryInterface $reviews,
-        private NotificationRepositoryInterface $notifications,
-        private AuditService $audit
+        private EventDispatcher $events
     ) {
     }
 
@@ -81,12 +86,7 @@ final class ModerationService
         }
 
         $this->users->setVerified($technicianId, true, $admin->id());
-        $this->notifications->create(
-            $technicianId,
-            'Your HomeFix account has been verified. You can now send offers on requests in your specialty.',
-            '/technician/requests'
-        );
-        $this->audit->record($admin, AuditLog::TECHNICIAN_VERIFY, AuditLog::TARGET_USER, $technicianId);
+        $this->events->dispatch(new TechnicianVerified($admin, $technicianId));
 
         return $technician;
     }
@@ -101,13 +101,7 @@ final class ModerationService
         $reason = $this->optionalReason($input);
 
         $this->users->setVerified($technicianId, false, null);
-        $this->notifications->create(
-            $technicianId,
-            'An administrator revoked your verification. You cannot send new offers until your account is verified again.'
-                . ($reason !== null ? ' Reason: ' . $reason : ''),
-            '/technician/dashboard'
-        );
-        $this->audit->record($admin, AuditLog::TECHNICIAN_REVOKE, AuditLog::TARGET_USER, $technicianId, $reason);
+        $this->events->dispatch(new TechnicianRevoked($admin, $technicianId, $reason));
 
         return $technician;
     }
@@ -128,7 +122,7 @@ final class ModerationService
         $reason = $this->optionalReason($input);
 
         $this->users->setStatus($userId, User::STATUS_SUSPENDED);
-        $this->audit->record($admin, AuditLog::USER_SUSPEND, AuditLog::TARGET_USER, $userId, $reason);
+        $this->events->dispatch(new UserSuspended($admin, $user, $reason));
 
         return $user;
     }
@@ -141,8 +135,7 @@ final class ModerationService
         }
 
         $this->users->setStatus($userId, User::STATUS_ACTIVE);
-        $this->notifications->create($userId, 'Your HomeFix account has been reactivated. Welcome back!', $user->homePath());
-        $this->audit->record($admin, AuditLog::USER_REACTIVATE, AuditLog::TARGET_USER, $userId);
+        $this->events->dispatch(new UserReactivated($admin, $user));
 
         return $user;
     }
@@ -177,27 +170,7 @@ final class ModerationService
             throw new BusinessRuleException(self::NOT_CANCELLABLE);
         }
 
-        $title = $request->title();
-        $this->notifications->create(
-            $request->customerId(),
-            sprintf('An administrator cancelled your request "%s". Reason: %s', $title, $reason),
-            '/customer/requests/' . $requestId
-        );
-        if ($request->assignedTechnicianId() !== null) {
-            $this->notifications->create(
-                $request->assignedTechnicianId(),
-                sprintf('An administrator cancelled the job "%s". Reason: %s', $title, $reason),
-                '/technician/jobs'
-            );
-        }
-        foreach ($pendingTechnicians as $technicianId) {
-            $this->notifications->create(
-                $technicianId,
-                sprintf('The request "%s" was closed by an administrator, so your offer was closed.', $title),
-                '/technician/offers'
-            );
-        }
-        $this->audit->record($admin, AuditLog::REQUEST_CANCEL, AuditLog::TARGET_REQUEST, $requestId, $reason);
+        $this->events->dispatch(new RequestCancelledByAdmin($admin, $request, $reason, array_values($pendingTechnicians)));
 
         return $request;
     }
@@ -216,7 +189,7 @@ final class ModerationService
         if ($review->isHidden() || !$this->reviews->setHidden($reviewId, true, $admin->id())) {
             throw new BusinessRuleException(self::ALREADY_HIDDEN);
         }
-        $this->audit->record($admin, AuditLog::REVIEW_HIDE, AuditLog::TARGET_REVIEW, $reviewId, $reason);
+        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::REVIEW_HIDE, AuditLog::TARGET_REVIEW, $reviewId, $reason));
 
         return $review;
     }
@@ -227,7 +200,7 @@ final class ModerationService
         if (!$review->isHidden() || !$this->reviews->setHidden($reviewId, false, null)) {
             throw new BusinessRuleException(self::ALREADY_VISIBLE);
         }
-        $this->audit->record($admin, AuditLog::REVIEW_RESTORE, AuditLog::TARGET_REVIEW, $reviewId);
+        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::REVIEW_RESTORE, AuditLog::TARGET_REVIEW, $reviewId));
 
         return $review;
     }

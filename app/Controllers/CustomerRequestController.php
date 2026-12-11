@@ -43,10 +43,12 @@ final class CustomerRequestController extends Controller
         ]);
     }
 
-    public function create(): Response
+    /** GET /customer/requests/new[?category=id] — the landing page cards preselect a category. */
+    public function create(Request $request): Response
     {
         return $this->render('customer/requests/form', $this->formData(null) + [
-            'title' => 'New Service Request — HomeFix',
+            'title'       => 'New Service Request — HomeFix',
+            'preselected' => $this->categories->findActive((int) $request->query('category', 0))?->id() ?? 0,
         ]);
     }
 

@@ -81,7 +81,9 @@ final class ContainerViewHelpersTest extends TestCase
         self::assertSame('/HomeFix/', url('/'));
         self::assertSame('/HomeFix/customer/requests', url('customer/requests'));
         self::assertSame('/HomeFix/customer/requests?sort=price', url('/customer/requests', ['sort' => 'price']));
-        self::assertSame('/HomeFix/css/style.css', asset('/css/style.css'));
+        self::assertSame('/HomeFix/css/style.css?v=' . filemtime(BASE_PATH . '/css/style.css'), asset('/css/style.css'));
+        self::assertSame('/HomeFix/images/hero-technician.jpg', asset('images/hero-technician.jpg'), 'images are not versioned');
+        self::assertSame('/HomeFix/js/missing.js', asset('js/missing.js'), 'no version for a missing file');
     }
 
     public function testUrlHelperFallsBackToQueryRouteWithoutRewrite(): void

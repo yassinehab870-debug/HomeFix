@@ -1308,3 +1308,8 @@ textarea.form-control {
         gap: 0;
     }
 }
+
+/* Checkpoint 7: "no matching service" card stays hidden until the search finds nothing */
+.service-card[hidden] {
+    display: none;
+}

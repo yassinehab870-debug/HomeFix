@@ -9,11 +9,11 @@ use App\Core\HttpException;
 use App\Core\ValidationException;
 use App\Models\AuditLog;
 use App\Models\User;
-use App\Services\AuditService;
 use App\Services\CategoryService;
 use PHPUnit\Framework\TestCase;
 use Tests\Fakes\FakeCategoryRepository;
 use Tests\Fakes\InMemoryAuditLogRepository;
+use Tests\Fakes\TestEvents;
 
 /** FR-4.4 categories CRUD. */
 final class CategoryServiceTest extends TestCase
@@ -27,7 +27,7 @@ final class CategoryServiceTest extends TestCase
     {
         $this->categories = new FakeCategoryRepository();
         $this->audit = new InMemoryAuditLogRepository();
-        $this->service = new CategoryService($this->categories, new AuditService($this->audit));
+        $this->service = new CategoryService($this->categories, TestEvents::dispatcher(null, $this->audit));
         $this->admin = new User(1, User::ROLE_ADMIN, 'HomeFix Admin', 'admin@homefix.com', null, 'x');
     }
 

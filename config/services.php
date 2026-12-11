@@ -8,6 +8,11 @@ use App\Core\Database;
 use App\Core\Router;
 use App\Core\Session;
 use App\Core\View;
+use App\Core\Config;
+use App\Events\DomainEvent;
+use App\Events\EventDispatcher;
+use App\Listeners\NotifyPartiesListener;
+use App\Listeners\WriteAuditLogListener;
 use App\Repositories\AuditLogRepository;
 use App\Repositories\AuditLogRepositoryInterface;
 use App\Repositories\CategoryRepository;
@@ -65,6 +70,21 @@ return static function (Container $c): void {
     // Services with configuration
     $c->singleton(UploadService::class, static fn (): UploadService => new UploadService(BASE_PATH . '/uploads/requests'));
     $c->singleton(OfferSorter::class, static fn (): OfferSorter => new OfferSorter());
+
+    // Observer pattern (D22): services dispatch domain events, listeners notify and audit.
+    // A failing listener is logged and never undoes the action that already happened.
+    $c->singleton(EventDispatcher::class, static function (Container $c): EventDispatcher {
+        $events = new EventDispatcher(static function (Throwable $e, DomainEvent $event): void {
+            @file_put_contents(
+                (string) Config::get('app.log_file', BASE_PATH . '/storage/logs/app.log'),
+                sprintf("[%s] Listener failed on %s: %s: %s\n", date('Y-m-d H:i:s'), $event->name(), get_class($e), $e->getMessage()),
+                FILE_APPEND
+            );
+        });
+        $events->listen(DomainEvent::class, $c->get(WriteAuditLogListener::class));
+        $events->listen(DomainEvent::class, $c->get(NotifyPartiesListener::class));
+        return $events;
+    });
 
     // Services that hold per-request state
     $c->singleton(AuthService::class, static fn (Container $c): AuthService => new AuthService(

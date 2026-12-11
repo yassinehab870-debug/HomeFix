@@ -501,4 +501,41 @@ final class RepositoriesTest extends TestCase
         self::assertTrue($reviews->setHidden((int) $visible->id(), false, null));
         self::assertNull(self::$pdo->query('SELECT hidden_by FROM reviews WHERE id = ' . (int) $visible->id())->fetchColumn() ?: null);
     }
+
+    public function testNotificationHistoryPagesAndFindIsOwnerOnly(): void
+    {
+        $notifications = new NotificationRepository($this->db());
+        $users = new UserRepository($this->db());
+        $omar = (int) $users->findByEmail('omar.youssef@example.com', User::ROLE_CUSTOMER)?->id();
+        $sara = (int) $users->findByEmail('sara.ahmed@example.com', User::ROLE_CUSTOMER)?->id();
+
+        $before = $notifications->countForUser($omar);
+        for ($i = 1; $i <= 3; $i++) {
+            $notifications->create($omar, 'History item ' . $i, '/customer/requests');
+        }
+        self::assertSame($before + 3, $notifications->countForUser($omar));
+
+        $page = $notifications->pageForUser($omar, 2, 0);
+        self::assertCount(2, $page);
+        self::assertSame('History item 3', $page[0]->message());
+        self::assertSame('History item 1', $notifications->pageForUser($omar, 2, 2)[0]->message());
+
+        $id = (int) $page[0]->id();
+        self::assertNotNull($notifications->findForUser($id, $omar));
+        self::assertNull($notifications->findForUser($id, $sara), 'another user cannot load it');
+    }
+
+    public function testPublicLandingFiguresMatchTheData(): void
+    {
+        $public = (new StatsRepository($this->db()))->forPublic();
+        $expected = self::$pdo->query(
+            "SELECT (SELECT COUNT(*) FROM technician_profiles tp JOIN users u ON u.id = tp.user_id WHERE tp.is_verified = 1 AND u.status = 'active') AS v,
+                    (SELECT COUNT(*) FROM reviews) AS r, (SELECT ROUND(AVG(rating), 1) FROM reviews) AS a"
+        )->fetch();
+
+        self::assertSame((int) $expected['v'], $public['verified_technicians']);
+        self::assertSame((int) $expected['r'], $public['reviews']);
+        self::assertGreaterThan(0, $public['reviews'], 'the demo seed has reviews');
+        self::assertEqualsWithDelta((float) $expected['a'], (float) $public['average_rating'], 0.001);
+    }
 }

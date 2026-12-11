@@ -29,7 +29,7 @@ $role = $authUser?->role() ?? 'customer';
             <span class="portal-badge <?= e($role) ?>"><?= e($portalLabels[$role]) ?></span>
         </div>
         <div class="topbar-right">
-            <div class="notif-wrapper" data-dropdown>
+            <div class="notif-wrapper" data-dropdown data-notif-poll="<?= e(url('/notifications/unread-count')) ?>">
                 <button type="button" class="notif-btn" data-dropdown-toggle aria-haspopup="true" aria-expanded="false" aria-label="Notifications<?= $unreadCount > 0 ? ' (' . (int) $unreadCount . ' unread)' : '' ?>">
                     <?= icon('bell') ?>
                     <?php if ($unreadCount > 0): ?><span class="notif-count"><?= (int) $unreadCount ?></span><?php endif; ?>
@@ -51,7 +51,10 @@ $role = $authUser?->role() ?? 'customer';
                         <div class="notif-item<?= $notification->isRead() ? '' : ' unread' ?>">
                             <div class="notif-message">
                                 <?php if ($notification->link() !== null): ?>
-                                    <a href="<?= e(url($notification->link())) ?>"><?= e($notification->message()) ?></a>
+                                    <form method="POST" action="<?= e(url('/notifications/' . $notification->id() . '/open')) ?>">
+                                        <?= csrf_field() ?>
+                                        <button type="submit" class="notif-open"><?= e($notification->message()) ?></button>
+                                    </form>
                                 <?php else: ?>
                                     <?= e($notification->message()) ?>
                                 <?php endif; ?>
@@ -67,6 +70,7 @@ $role = $authUser?->role() ?? 'customer';
                             </div>
                         </div>
                     <?php endforeach; ?>
+                    <a class="notif-footer" href="<?= e(url('/notifications')) ?>">View all notifications</a>
                 </div>
             </div>
             <?php if ($authUser !== null): ?>

@@ -6,11 +6,12 @@
  * @var App\Models\Category[] $categories
  * @var string[] $urgencies
  * @var int $maxPhotos
+ * @var int $preselected category id from ?category= (landing page card), 0 for none
  */
 $editing = $request !== null;
 $value = static fn (string $field, mixed $current = ''): string => old($field, $current === null ? '' : (string) $current);
 $budget = $editing && $request->budget() !== null ? (string) (0 + $request->budget()) : '';
-$selectedCategory = $value('category_id', $editing ? $request->categoryId() : '');
+$selectedCategory = $value('category_id', $editing ? $request->categoryId() : (($preselected ?? 0) > 0 ? $preselected : ''));
 $selectedUrgency = $value('urgency', $editing ? $request->urgency() : 'Flexible');
 $existingPhotos = $editing ? $request->attachments() : [];
 $action = $editing ? '/customer/requests/' . $request->id() . '/edit' : '/customer/requests';

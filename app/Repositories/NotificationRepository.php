@@ -20,6 +20,30 @@ final class NotificationRepository extends Repository implements NotificationRep
         );
     }
 
+    public function pageForUser(int $userId, int $limit, int $offset): array
+    {
+        $limit = max(1, min($limit, 100));
+        $offset = max(0, $offset);
+        return array_map(
+            static fn (array $row): Notification => Notification::fromRow($row),
+            $this->fetchAll(
+                "SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT {$limit} OFFSET {$offset}",
+                [$userId]
+            )
+        );
+    }
+
+    public function countForUser(int $userId): int
+    {
+        return (int) $this->scalar('SELECT COUNT(*) FROM notifications WHERE user_id = ?', [$userId]);
+    }
+
+    public function findForUser(int $id, int $userId): ?Notification
+    {
+        $row = $this->fetchOne('SELECT * FROM notifications WHERE id = ? AND user_id = ?', [$id, $userId]);
+        return $row === null ? null : Notification::fromRow($row);
+    }
+
     public function unreadCount(int $userId): int
     {
         return (int) $this->scalar('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0', [$userId]);

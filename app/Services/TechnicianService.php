@@ -8,11 +8,16 @@ use App\Core\BusinessRuleException;
 use App\Core\HttpException;
 use App\Core\Validator;
 use App\Domain\RequestStatus;
+use App\Events\EventDispatcher;
+use App\Events\JobCompleted;
+use App\Events\JobStarted;
+use App\Events\OfferSubmitted;
+use App\Events\OfferUpdated;
+use App\Events\OfferWithdrawn;
 use App\Models\Offer;
 use App\Models\ServiceRequest;
 use App\Models\TechnicianProfile;
 use App\Models\User;
-use App\Repositories\NotificationRepositoryInterface;
 use App\Repositories\OfferRepositoryInterface;
 use App\Repositories\ServiceRequestRepositoryInterface;
 use App\Repositories\UserRepositoryInterface;
@@ -36,7 +41,7 @@ final class TechnicianService
         private UserRepositoryInterface $users,
         private ServiceRequestRepositoryInterface $requests,
         private OfferRepositoryInterface $offers,
-        private NotificationRepositoryInterface $notifications
+        private EventDispatcher $events
     ) {
     }
 
@@ -114,11 +119,7 @@ final class TechnicianService
             self::nullable($input['note'] ?? null)
         ));
 
-        $this->notifications->create(
-            $request->customerId(),
-            sprintf('New offer on "%s": %s from %s.', $request->title(), egp($offer->price()), $technician->fullName()),
-            '/customer/requests/' . $requestId
-        );
+        $this->events->dispatch(new OfferSubmitted($request, $offer, $technician));
         return $offer;
     }
 
@@ -147,11 +148,7 @@ final class TechnicianService
 
         $request = $this->requests->findById($offer->requestId());
         if ($request !== null) {
-            $this->notifications->create(
-                $request->customerId(),
-                sprintf('%s updated their offer on "%s": now %s.', $technician->fullName(), $request->title(), egp($price)),
-                '/customer/requests/' . $request->id()
-            );
+            $this->events->dispatch(new OfferUpdated($request, $technician, $price));
         }
         return $this->offers->findById($offerId) ?? $offer;
     }
@@ -164,11 +161,7 @@ final class TechnicianService
         }
         $request = $this->requests->findById($offer->requestId());
         if ($request !== null) {
-            $this->notifications->create(
-                $request->customerId(),
-                sprintf('%s withdrew their offer on "%s".', $technician->fullName(), $request->title()),
-                '/customer/requests/' . $request->id()
-            );
+            $this->events->dispatch(new OfferWithdrawn($request, $technician));
         }
     }
 
@@ -179,11 +172,7 @@ final class TechnicianService
         if ($request->status() !== RequestStatus::ACCEPTED || !$this->requests->startJob($requestId, (int) $technician->id())) {
             throw new BusinessRuleException(self::CANNOT_START);
         }
-        $this->notifications->create(
-            $request->customerId(),
-            sprintf('%s has started working on "%s".', $technician->fullName(), $request->title()),
-            '/customer/requests/' . $requestId
-        );
+        $this->events->dispatch(new JobStarted($request, $technician));
     }
 
     /** FR-3.3 in_progress → completed; the customer is invited to review. */
@@ -193,11 +182,7 @@ final class TechnicianService
         if ($request->status() !== RequestStatus::IN_PROGRESS || !$this->requests->completeJob($requestId, (int) $technician->id())) {
             throw new BusinessRuleException(self::CANNOT_COMPLETE);
         }
-        $this->notifications->create(
-            $request->customerId(),
-            sprintf('%s marked "%s" as completed. Please rate the service.', $technician->fullName(), $request->title()),
-            '/customer/requests/' . $requestId
-        );
+        $this->events->dispatch(new JobCompleted($request, $technician));
     }
 
     private function requireVerified(User $technician): TechnicianProfile

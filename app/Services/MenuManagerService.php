@@ -8,6 +8,8 @@ use App\Core\BusinessRuleException;
 use App\Core\HttpException;
 use App\Core\ValidationException;
 use App\Core\Validator;
+use App\Events\AdminActionPerformed;
+use App\Events\EventDispatcher;
 use App\Models\AuditLog;
 use App\Models\MenuItem;
 use App\Models\User;
@@ -28,7 +30,7 @@ final class MenuManagerService
     public const HAS_CHILDREN = 'This item still has sub-items. Move or delete them first.';
     public const ROUTE_FORMAT = 'Route must be an app path such as /admin/requests (letters, numbers, / - _ only).';
 
-    public function __construct(private MenuRepositoryInterface $menus, private AuditService $audit)
+    public function __construct(private MenuRepositoryInterface $menus, private EventDispatcher $events)
     {
     }
 
@@ -73,7 +75,7 @@ final class MenuManagerService
         $item = $this->menus->create(new MenuItem(
             null, $data['parent_id'], $data['role_id'], $data['label'], $data['route'], $data['icon'], $data['sort_order'], $data['is_active']
         ));
-        $this->audit->record($admin, AuditLog::MENU_CREATE, AuditLog::TARGET_MENU, $item->id());
+        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::MENU_CREATE, AuditLog::TARGET_MENU, $item->id()));
 
         return $item;
     }
@@ -89,7 +91,7 @@ final class MenuManagerService
             $id, $data['parent_id'], $data['role_id'], $data['label'], $data['route'], $data['icon'],
             $data['sort_order'] ?? $current->sortOrder(), $data['is_active']
         ));
-        $this->audit->record($admin, AuditLog::MENU_UPDATE, AuditLog::TARGET_MENU, $id);
+        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::MENU_UPDATE, AuditLog::TARGET_MENU, $id));
 
         return $this->find($id);
     }
@@ -99,7 +101,7 @@ final class MenuManagerService
     {
         $item = $this->find($id);
         $this->menus->setActive($id, !$item->isEnabled());
-        $this->audit->record($admin, $item->isEnabled() ? AuditLog::MENU_DISABLE : AuditLog::MENU_ENABLE, AuditLog::TARGET_MENU, $id);
+        $this->events->dispatch(new AdminActionPerformed($admin, $item->isEnabled() ? AuditLog::MENU_DISABLE : AuditLog::MENU_ENABLE, AuditLog::TARGET_MENU, $id));
 
         return $this->find($id);
     }
@@ -132,7 +134,7 @@ final class MenuManagerService
         foreach ($ids as $position => $siblingId) {
             $this->menus->setSortOrder($siblingId, ($position + 1) * 10);
         }
-        $this->audit->record($admin, AuditLog::MENU_MOVE, AuditLog::TARGET_MENU, $id, 'Moved ' . $direction . '.');
+        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::MENU_MOVE, AuditLog::TARGET_MENU, $id, 'Moved ' . $direction . '.'));
 
         return true;
     }
@@ -143,7 +145,7 @@ final class MenuManagerService
         if (!$this->menus->delete($id)) {
             throw new BusinessRuleException(self::HAS_CHILDREN);
         }
-        $this->audit->record($admin, AuditLog::MENU_DELETE, AuditLog::TARGET_MENU, $id, sprintf('Deleted "%s".', $item->label()));
+        $this->events->dispatch(new AdminActionPerformed($admin, AuditLog::MENU_DELETE, AuditLog::TARGET_MENU, $id, sprintf('Deleted "%s".', $item->label())));
 
         return $item;
     }

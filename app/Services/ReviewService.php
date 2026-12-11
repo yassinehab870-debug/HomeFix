@@ -7,9 +7,10 @@ namespace App\Services;
 use App\Core\BusinessRuleException;
 use App\Core\Validator;
 use App\Domain\RequestStatus;
+use App\Events\EventDispatcher;
+use App\Events\ReviewSubmitted;
 use App\Models\Review;
 use App\Models\User;
-use App\Repositories\NotificationRepositoryInterface;
 use App\Repositories\ReviewRepositoryInterface;
 
 /** FR-2.4: one review per completed request, editable by its author; ratings recalculated. */
@@ -20,7 +21,7 @@ final class ReviewService
     public function __construct(
         private ReviewRepositoryInterface $reviews,
         private RequestService $requests,
-        private NotificationRepositoryInterface $notifications
+        private EventDispatcher $events
     ) {
     }
 
@@ -57,11 +58,7 @@ final class ReviewService
         }
 
         $this->reviews->create(new Review(null, $requestId, (int) $customer->id(), $request->assignedTechnicianId(), $rating, $comment));
-        $this->notifications->create(
-            $request->assignedTechnicianId(),
-            sprintf('You received a %d-star review for "%s".', $rating, $request->title()),
-            '/technician/reviews'
-        );
+        $this->events->dispatch(new ReviewSubmitted($request, $request->assignedTechnicianId(), $rating));
         return true;
     }
 }
