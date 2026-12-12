@@ -173,8 +173,7 @@ Evidence for each row of the course rubric. The grade column is left for the exa
 
 | Item | Status |
 |---|---|
-| Project deployment | *Planned as the next step (Checkpoint 11)* |
-| HTTPS support, machine learning, product owner feedback | Not attempted (team decision) |
+| Project deployment, HTTPS support, machine learning, product owner feedback | Not attempted (team decision). Bonus items are optional and carry no weight in the 70 marks. |
 
 ### 7.4 SRS v2.0 (Phase 1 rubric, re-presented)
 

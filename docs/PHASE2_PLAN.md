@@ -448,7 +448,7 @@ Each checkpoint follows the same routine:
 | 8 | Quality pass | PSR-12, XSS/CSRF/IDOR review, upload hardening, `E_ALL` clean, responsive check against `phase1-final` screenshots |
 | 9 | **SDD** | `docs/SDD.md`, diagrams (`.mmd` + `.png`), screenshots of every page, `TRACEABILITY.md`, README |
 | 10 | **SRS v2.0 + Testing Document** | `docs/SRS_v2.md` with all Phase 1 rubric sections (§1.1); `docs/TESTING.md` with the test plan, unit inventory, manual/validation/security test cases executed with actual results, defect log (§1.2) |
-| 11 | Bonus | Selected items only |
+| 11 | Bonus | Selected items only. **Skipped:** the team chose no bonus items (deployment, HTTPS, ML and product-owner feedback are optional). |
 | 12 | **Final Report + final verification** | `docs/FINAL_REPORT.md` (§1.3), `DEMO_SCRIPT.md`; fresh install on an empty DB; full test run; 3-role demo; all docs exported to `.docx` + `.pdf`; tag `phase2-final` |
 
 ---

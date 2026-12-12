@@ -856,8 +856,8 @@ In Checkpoint 8, every page was measured at 375 px and 768 px with no horizontal
 | M2 Three portals working (CP3–6) | — | `6500692`, `9eca9cb`, `9168b8f`, `03ef380` | Done |
 | M3 Integration + quality (CP7–8) | — | `32491fb`, `9815f2b` | Done |
 | M4 SDD (CP9) | — | this document | Done |
-| M5 SRS v2.0 + Testing Document (CP10) | — | `docs/SRS_v2.md`, `docs/TESTING.md` | Planned |
-| M6 Final report, deployment, tag `phase2-final` (CP11–12) | — | `docs/FINAL_REPORT.md` | Planned |
+| M5 SRS v2.0 + Testing Document (CP10) | — | `a0adb18`: `docs/SRS_v2.md`, `docs/TESTING.md` | Done |
+| M6 Final report, fresh-install check, exports, tag `phase2-final` (CP12; deployment bonus skipped) | — | `a437e9e`: `docs/FINAL_REPORT.md`, `docs/*.docx`, `docs/*.pdf` | Done |
 | Phase 2 discussion | Week 15 *(date to be confirmed)* | Complete system + documents | Planned |
 
 ---
