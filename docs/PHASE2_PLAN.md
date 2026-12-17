@@ -2,7 +2,7 @@
 
 **Version:** 2.0 (revised after review against all source files)
 **Status:** Draft for team approval (Checkpoint 0)
-**Baseline:** git tag `phase1-final` (commit `f8ad496`), the untouched Phase 1 prototype
+**Baseline:** git tag `phase1-final` (commit `dc22344`), the untouched Phase 1 prototype
 
 **Source documents this plan follows:**
 

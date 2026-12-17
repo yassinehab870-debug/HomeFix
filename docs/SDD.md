@@ -8,7 +8,7 @@
 | **Structure** | Follows IEEE Std 1016-2009 (design viewpoints) |
 | **Team** | Yassin Ehab Mohamed, Ammar Tarek Abdelwaly, Kareem Wael Hassan, David Safwat Nagy, Abdullah Salah Ahmed (roles in §7.2) |
 | **Phase 2 discussion** | 19 December 2026 |
-| **Code baseline** | Git `main`, after Checkpoint 8 (`9815f2b`); Phase 1 baseline is tag `phase1-final` |
+| **Code baseline** | Git `main`, after Checkpoint 8 (`9809785`); Phase 1 baseline is tag `phase1-final` |
 
 ---
 
@@ -860,12 +860,12 @@ Each student wrote the unit tests for their own module (WP8). The documents (WP9
 |---|---|---|---|
 | Teams and ideas confirmed | Week 2 (Sep 2026) | Project proposal | Done |
 | Phase 1 discussion: SRS + prototype | Week 6 (Oct 2026) | Tag `phase1-final` | Done |
-| M1 Foundation + schema (CP1–2) | — | `5c64d1c`, `a0fd3cc` | Done |
-| M2 Three portals working (CP3–6) | — | `6500692`, `9eca9cb`, `9168b8f`, `03ef380` | Done |
-| M3 Integration + quality (CP7–8) | — | `32491fb`, `9815f2b` | Done |
+| M1 Foundation + schema (CP1–2) | — | `87dc3e2`, `c620540` | Done |
+| M2 Three portals working (CP3–6) | — | `1f662cd`, `a02c6be`, `10e8068`, `c528a46` | Done |
+| M3 Integration + quality (CP7–8) | — | `ca2fb4f`, `9809785` | Done |
 | M4 SDD (CP9) | — | this document | Done |
-| M5 SRS v2.0 + Testing Document (CP10) | — | `a0adb18`: `docs/SRS_v2.md`, `docs/TESTING.md` | Done |
-| M6 Final report, fresh-install check, exports, tag `phase2-final` (CP12; deployment bonus skipped) | — | `a437e9e`: `docs/FINAL_REPORT.md`, `docs/*.docx`, `docs/*.pdf` | Done |
+| M5 SRS v2.0 + Testing Document (CP10) | — | `9312d64`: `docs/SRS_v2.md`, `docs/TESTING.md` | Done |
+| M6 Final report, fresh-install check, exports, tag `phase2-final` (CP12; deployment bonus skipped) | — | `18c8ae2`: `docs/FINAL_REPORT.md`, `docs/*.docx`, `docs/*.pdf` | Done |
 | Phase 2 discussion | 19 Dec 2026 | Complete system + documents | Planned |
 
 ---

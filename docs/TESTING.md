@@ -5,7 +5,7 @@
 | **Project** | HomeFix: home-repair services marketplace |
 | **Course** | Web Application Development (PHP), MIU, Fall 2026 |
 | **Document** | Testing Document, version 1.0 (Phase 2) |
-| **Build tested** | Git `main` after Checkpoint 9 (`05198c3`) plus the Checkpoint 10 test tools |
+| **Build tested** | Git `main` after Checkpoint 9 (`3a783b0`) plus the Checkpoint 10 test tools |
 | **Related** | `docs/SRS_v2.md` (requirements), `docs/SDD.md` (design), `docs/TRACEABILITY.md` (requirement → test) |
 
 ## Summary of results
@@ -419,15 +419,15 @@ Defects found by testing during Phase 2. "Retest" names the test that now covers
 
 | ID | Found in | Severity | Defect | Fix | Commit | Retest |
 |---|---|---|---|---|---|---|
-| D-01 | CP7 click-through | Medium | The browser used a cached `style.css`, so landing cards hidden by the search stayed visible | `asset()` adds `?v=<file time>` to CSS and JS URLs | `32491fb` | `ContainerViewHelpersTest`, browser check "Landing search" — Pass |
-| D-02 | CP7 click-through | Low | `/customer/requests/new?category=99` (unknown id) preselected Plumbing | Preselect only an active category | `32491fb` | Manual — Pass |
-| D-03 | CP8 security review | High | `tools/style-check.php` could be run over HTTP (returned 200) | `.htaccess` blocks `tools/` | `9815f2b` | `security-smoke.php` #19 — Pass |
-| D-04 | CP8 security review | Low | Error page "Go back" link used `javascript:`, blocked by the new CSP | `data-history-back` handled in `js/app.js` | `9815f2b` | Crawl, browser check (no CSP errors) — Pass |
-| D-05 | CP8 upload testing | Medium | An upload larger than `post_max_size` showed "403 page expired" (PHP drops the body and the CSRF token with it) | `CsrfMiddleware` detects the dropped body and shows "upload too large" | `9815f2b` | `CsrfMiddlewareTest`, `RequestTest` — Pass |
-| D-06 | CP8 responsive check | Medium | On phones the notification dropdown opened partly off the left edge of the screen | Additive CSS in `dashboard.css` | `9815f2b` | Manual 375 px, browser check "bell" — Pass |
-| D-07 | CP8 crawl | Medium | A signed-in technician or admin clicking "Request Service" on the landing page got 403 | Staff see "Go to your dashboard" instead | `9815f2b` | `crawl.php` — Pass |
-| D-08 | CP8 upload testing | Medium | Image size in pixels was not limited (a small file can decode to a huge image) | Max 8000 × 8000 px; `getimagesize` type must match finfo | `9815f2b` | `ValidatorTest::testImageHeaderDimensionsAndUploadErrors` — Pass |
-| D-09 | CP9 screenshots | Low | "1 jobs" on offer cards and the technician dashboard | Singular/plural | `05198c3` | Screenshot 30 — Pass |
+| D-01 | CP7 click-through | Medium | The browser used a cached `style.css`, so landing cards hidden by the search stayed visible | `asset()` adds `?v=<file time>` to CSS and JS URLs | `ca2fb4f` | `ContainerViewHelpersTest`, browser check "Landing search" — Pass |
+| D-02 | CP7 click-through | Low | `/customer/requests/new?category=99` (unknown id) preselected Plumbing | Preselect only an active category | `ca2fb4f` | Manual — Pass |
+| D-03 | CP8 security review | High | `tools/style-check.php` could be run over HTTP (returned 200) | `.htaccess` blocks `tools/` | `9809785` | `security-smoke.php` #19 — Pass |
+| D-04 | CP8 security review | Low | Error page "Go back" link used `javascript:`, blocked by the new CSP | `data-history-back` handled in `js/app.js` | `9809785` | Crawl, browser check (no CSP errors) — Pass |
+| D-05 | CP8 upload testing | Medium | An upload larger than `post_max_size` showed "403 page expired" (PHP drops the body and the CSRF token with it) | `CsrfMiddleware` detects the dropped body and shows "upload too large" | `9809785` | `CsrfMiddlewareTest`, `RequestTest` — Pass |
+| D-06 | CP8 responsive check | Medium | On phones the notification dropdown opened partly off the left edge of the screen | Additive CSS in `dashboard.css` | `9809785` | Manual 375 px, browser check "bell" — Pass |
+| D-07 | CP8 crawl | Medium | A signed-in technician or admin clicking "Request Service" on the landing page got 403 | Staff see "Go to your dashboard" instead | `9809785` | `crawl.php` — Pass |
+| D-08 | CP8 upload testing | Medium | Image size in pixels was not limited (a small file can decode to a huge image) | Max 8000 × 8000 px; `getimagesize` type must match finfo | `9809785` | `ValidatorTest::testImageHeaderDimensionsAndUploadErrors` — Pass |
+| D-09 | CP9 screenshots | Low | "1 jobs" on offer cards and the technician dashboard | Singular/plural | `3a783b0` | Screenshot 30 — Pass |
 
 The Phase 1 findings fixed while the system was rebuilt (P1–P20 and C1–C8 in `docs/PHASE2_PLAN.md` §2) are not repeated here. They include:
 - user enumeration at login (P9);
