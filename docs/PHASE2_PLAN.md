@@ -461,7 +461,7 @@ Each checkpoint follows the same routine:
 | Existing `homefix_db` data | mysqldump backup before Checkpoint 2; additive, idempotent migration; old tables never auto-dropped |
 | PHP 8.0 lacks enums/readonly | Constant classes + private properties (D7) |
 | Composer download blocked | The runtime does not need Composer (D10) |
-| Mermaid CLI needs headless Chromium | Fallback: render in the in-app browser and screenshot to PNG |
+| Mermaid CLI needs headless Chromium | Fallback: open the diagram in Google Chrome and save a screenshot as PNG |
 | Clean-URL rewrite unavailable on a grader's machine | `url()` falls back to `index.php?route=…` automatically |
 | Visual regressions from splitting dashboards | Same markup blocks and classes; screenshot comparison against `phase1-final` in Checkpoint 8 |
 | Documents drift from the code | Docs are written after the code (Checkpoints 9–12) from real class and table names; TRACEABILITY links each FR to code and tests |

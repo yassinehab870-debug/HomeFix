@@ -58,7 +58,7 @@
 | System | Complete user flows through the real web server | `tools/system-tests.php` acts as a browser: it opens the form, reads the CSRF token and hidden fields, posts, follows the redirect, then checks the page and the database |
 | Security | Attacks from the OWASP Top 10 that apply to this application | System test cases TC-SEC-*, plus `tools/security-smoke.php` against the live site |
 | Robustness | Every reachable page for every role, with all PHP warnings turned into errors | `tools/crawl.php` |
-| UI | Layout, console errors, JavaScript behaviour | `tools/browser-check.mjs` in headless Chrome; manual checks in the in-app browser |
+| UI | Layout, console errors, JavaScript behaviour | `tools/browser-check.mjs` in headless Chrome; manual checks in desktop Google Chrome (DevTools device mode) |
 
 The system test cases are written like manual test cases: pre-condition, steps, test data, expected result. They are executed by a script so that they can be repeated exactly before every release. The same flows were also clicked through by hand in the browser at the end of each checkpoint.
 
@@ -71,7 +71,7 @@ The system test cases are written like manual test cases: pre-condition, steps, 
 | PHP | 8.0.30, `error_reporting = E_ALL` |
 | Database | MariaDB 10.4.32 |
 | Test framework | PHPUnit 9.6.39 |
-| Browser | Google Chrome 158 (headless, through Puppeteer); Chrome-based in-app browser |
+| Browser | Google Chrome 158 (headless through Puppeteer, and desktop Chrome for manual checks) |
 | Node.js (for browser tools) | 24 |
 
 **System test site.** The system tests change data: they create accounts, requests, offers, reviews, categories and menu items, and they suspend users. They therefore never run against the real database `homefix_db`; the script refuses that name. A separate copy of the code is served at `http://localhost/HomeFix_systest/` (a git worktree with its own `.env`). It uses a database created fresh for the run:
@@ -386,7 +386,7 @@ Boundary and invalid input for each form. In every case the form is shown again 
 
 | Check | Result |
 |---|---|
-| Public, customer and technician pages measured at 375 px and 768 px in the in-app browser (admin pages: §7.1) | No horizontal overflow |
+| Public, customer and technician pages measured at 375 px and 768 px in Chrome DevTools device mode (admin pages: §7.1) | No horizontal overflow |
 | Notification dropdown on a phone | Fixed in Checkpoint 8 (D-06); fits inside the screen |
 | Landing and login pages next to Phase 1 (tag `phase1-final`) at 1366 px | Same layout, colours and type; only the figures now come from the database |
 | `prefers-reduced-motion` | Animations off (CSS rule present from Phase 1) |
