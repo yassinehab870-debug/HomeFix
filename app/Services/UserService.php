@@ -8,11 +8,15 @@ use App\Core\Validator;
 use App\Events\AdminActionPerformed;
 use App\Events\EventDispatcher;
 use App\Events\TechnicianRegistered;
+use App\Factories\AdminFactory;
+use App\Factories\CustomerFactory;
+use App\Factories\TechnicianFactory;
 use App\Factories\UserFactory;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Repositories\CategoryRepositoryInterface;
 use App\Repositories\UserRepositoryInterface;
+use App\Support\Text;
 
 /**
  * Account registration and self-service profile management (FR-1.1–1.4, 1.7, 1.12).
@@ -26,7 +30,9 @@ final class UserService
     public function __construct(
         private UserRepositoryInterface $users,
         private CategoryRepositoryInterface $categories,
-        private UserFactory $factory,
+        private CustomerFactory $customerFactory,
+        private TechnicianFactory $technicianFactory,
+        private AdminFactory $adminFactory,
         private EventDispatcher $events
     ) {
     }
@@ -38,7 +44,7 @@ final class UserService
             'address' => 'required|max_length:255',
         ]);
 
-        return $this->create('customer', $input);
+        return $this->create($this->customerFactory, $input);
     }
 
     /** @param array<string, mixed> $input */
@@ -49,7 +55,7 @@ final class UserService
                 ? 'Please select a valid specialty from the list.' : null],
         ]);
 
-        $technician = $this->create('technician', $input);
+        $technician = $this->create($this->technicianFactory, $input);
         $this->events->dispatch(new TechnicianRegistered(
             $technician,
             $this->categories->findActive((int) $input['category_id'])?->name() ?? 'no specialty',
@@ -68,7 +74,7 @@ final class UserService
     {
         $this->validate($input, $this->accountRules(User::ROLE_ADMIN));
 
-        $admin = $this->create('admin', $input);
+        $admin = $this->create($this->adminFactory, $input);
         $this->events->dispatch(new AdminActionPerformed(
             $createdBy,
             AuditLog::ADMIN_CREATE,
@@ -88,6 +94,25 @@ final class UserService
     /** @param array<string, mixed> $input */
     public function updateProfile(User $user, array $input): void
     {
+        $this->validate($input, $this->profileRules($user));
+
+        $id = (int) $user->id();
+        $this->users->updateAccount(
+            $id,
+            trim((string) $input['full_name']),
+            $user->roleId() === User::ROLE_ADMIN ? null : trim((string) $input['phone'])
+        );
+        $this->updateRoleProfile($user, $input);
+    }
+
+    /**
+     * Profile rules: every role has a name, customers and technicians a phone, and each of
+     * those two roles its own profile fields.
+     *
+     * @return array<string, mixed>
+     */
+    private function profileRules(User $user): array
+    {
         $rules = ['full_name' => 'required|person_name'];
         if ($user->roleId() !== User::ROLE_ADMIN) {
             $rules['phone'] = $this->phoneRules($user->roleId(), $user->id());
@@ -99,23 +124,22 @@ final class UserService
         if ($user->roleId() === User::ROLE_TECHNICIAN) {
             $rules += $this->technicianDetailRules();
         }
-        $this->validate($input, $rules);
+        return $rules;
+    }
 
+    /** @param array<string, mixed> $input validated */
+    private function updateRoleProfile(User $user, array $input): void
+    {
         $id = (int) $user->id();
-        $this->users->updateAccount(
-            $id,
-            trim((string) $input['full_name']),
-            $user->roleId() === User::ROLE_ADMIN ? null : trim((string) $input['phone'])
-        );
         if ($user->roleId() === User::ROLE_CUSTOMER) {
-            $this->users->updateCustomerProfile($id, trim((string) $input['address']), self::nullable($input['district'] ?? null));
+            $this->users->updateCustomerProfile($id, trim((string) $input['address']), Text::nullable($input['district'] ?? null));
         }
         if ($user->roleId() === User::ROLE_TECHNICIAN) {
             $this->users->updateTechnicianProfile(
                 $id,
-                self::nullable($input['service_area'] ?? null),
+                Text::nullable($input['service_area'] ?? null),
                 (int) ($input['experience_years'] ?? 0),
-                self::nullable($input['bio'] ?? null)
+                Text::nullable($input['bio'] ?? null)
             );
         }
     }
@@ -135,9 +159,9 @@ final class UserService
     }
 
     /** @param array<string, mixed> $input */
-    private function create(string $role, array $input): User
+    private function create(UserFactory $factory, array $input): User
     {
-        [$user, $profile] = $this->factory->make($role, $input);
+        [$user, $profile] = $factory->make($input);
         return $this->users->create($user, $profile);
     }
 
@@ -192,9 +216,4 @@ final class UserService
         ])->throwIfFailed();
     }
 
-    private static function nullable(mixed $value): ?string
-    {
-        $value = trim((string) $value);
-        return $value === '' ? null : $value;
-    }
 }

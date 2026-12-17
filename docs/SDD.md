@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Project** | HomeFix: home-repair services marketplace |
-| **Course** | Web Application Development (PHP), MIU, Fall 2026 |
+| **Course** | Software Engineering, MIU, Fall 2026 |
 | **Document** | Software Design Document, version 2.0 (Phase 2) |
 | **Structure** | Follows IEEE Std 1016-2009 (design viewpoints) |
-| **Team** | Yassin Ehab Mohamed, Ammar Tarek Abdelwaly, Kareem Wael Hassan, David Safwat Nagy, Abdullah Salah Ahmed (roles in §7.2) |
+| **Team** | Yassin Ehab Mohamed, Ammar Tarek Abdelwaly, Kareem Wael Hassan, David Safwat Nagy, Abdullah Salah Ahmed |
 | **Phase 2 discussion** | 19 December 2026 |
 | **Code baseline** | Git `main`, after Checkpoint 8 (`9809785`); Phase 1 baseline is tag `phase1-final` |
 
@@ -16,11 +16,11 @@
 
 1. [Introduction](#1-introduction)
 2. [System overview](#2-system-overview)
-3. [Design viewpoints: structure](#3-design-viewpoints-structure)
+3. [Design viewpoints: structure](#3-design-viewpoints-structure) (§3.4 design patterns, §3.7 refactoring)
 4. [Design viewpoints: behaviour](#4-design-viewpoints-behaviour)
 5. [Data design](#5-data-design)
 6. [User interface design](#6-user-interface-design)
-7. [Project plan and task distribution](#7-project-plan-and-task-distribution)
+7. [Project plan and task distribution](#7-project-plan-and-task-distribution) (§7.4 development process: agile and plan-driven)
 8. [Design decisions and rationale](#8-design-decisions-and-rationale)
 9. [Traceability](#9-traceability)
 
@@ -73,7 +73,7 @@ Phase 1 was a static prototype with mock data. Phase 2 replaces it with a workin
 | R1 | `Project_Regulation.pdf`: grading rubric (SDD 25 marks, implementation 50 marks) |
 | R2 | `Project Plan.docx`: deliverables and course dates |
 | R3 | `docs/SRS_v2.md`: requirements (FR-x.y, NFR-x.y) |
-| R4 | `docs/PHASE2_PLAN.md`: implementation plan and design decisions D1–D25 |
+| R4 | `docs/PHASE2_PLAN.md`: implementation plan and design decisions D1–D27 |
 | R5 | `docs/TRACEABILITY.md`: requirement → route → code → test |
 | R6 | `docs/TESTING.md`: test plan and results |
 | R7 | IEEE Std 1016-2009, *Software Design Descriptions* |
@@ -87,7 +87,7 @@ Phase 1 was a static prototype with mock data. Phase 2 replaces it with a workin
 
 ![System context](diagrams/01-context.png)
 
-*Figure 1. System context (`diagrams/01-context.mmd`).*
+*Figure 1. System context, drawn as a level 0 data flow diagram like the ATM example of the system-modeling lecture: the system is one circle, the external entities are boxes around it, and each arrow is a labelled data flow (`diagrams/01-context.svg`).*
 
 HomeFix is one PHP application on one Apache server. It talks to two things:
 - a MariaDB database, `homefix_db`;
@@ -108,7 +108,15 @@ The browser also loads the Google Fonts stylesheet. No other outside service is 
 
 ### 2.3 Use cases
 
-One use case diagram per role. The FR numbers point to the SRS.
+One use case diagram per role. The FR numbers point to the SRS. The diagrams use the UML relationships from the system-modeling lecture:
+
+| Relationship | Meaning | Example in HomeFix |
+|---|---|---|
+| Association | The actor takes part in the use case | Customer — Create service request |
+| «include» | The base use case always runs the included one; it is incomplete without it. The arrow points from the base to the included use case. | *Accept one offer* includes *View and compare offers*; every admin change includes *Record audit entry* |
+| «extend» | Optional behaviour that runs only under a condition. The arrow points from the extending use case to its base. | *Attach photos* extends *Create service request*; *Sort offers* extends *View and compare offers*; *Accept the customer's posted budget* extends *Send offer* |
+| Use-case generalization | A child use case inherits the behaviour of its parent and adds its own | *Cancel any request* and *Hide / restore review* are kinds of *Moderate content* (admin diagram) |
+| Actor generalization | One actor inherits the role of another | A *Verified technician* is a *Technician*: it inherits every technician use case and adds sending offers and doing jobs (FR-3.2) |
 
 ![Customer use cases](diagrams/02-usecase-customer.png)
 
@@ -178,16 +186,16 @@ HomeFix/
 │   ├── Middleware/        Csrf, Guest, Auth, Role (MiddlewareInterface)
 │   ├── Services/          14 services
 │   ├── Repositories/      9 interfaces + PDO classes, StatsRepository, abstract Repository
-│   ├── Models/            11 models extending abstract Model
+│   ├── Models/            11 models extending abstract Model, UserProfile, ServiceRequestBuilder
 │   ├── Domain/            RequestStatus, OfferStatus, Urgency (constant classes, D7)
 │   ├── Events/            15 domain events, base classes, EventDispatcher
 │   ├── Listeners/         NotifyPartiesListener, WriteAuditLogListener
 │   ├── Sorting/           OfferSorter + 3 strategies
-│   ├── Factories/         UserFactory
+│   ├── Factories/         UserFactory (abstract) + CustomerFactory, TechnicianFactory, AdminFactory
 │   ├── Database/          Migrator, SqlScript
-│   ├── Support/           ClockInterface, SystemClock
+│   ├── Support/           ClockInterface, SystemClock, Text
 │   └── Views/             layouts/, partials/, one folder per area
-├── config/                app.php, database.php, routes.php, services.php
+├── config/                app.php, middleware.php, routes.php, services.php
 ├── database/              schema.sql, migrations/, seed.sql, install.php
 ├── css/ js/ images/       Phase 1 assets (CSS changes additive only)
 ├── uploads/requests/      photos; .htaccess serves images only, never PHP
@@ -202,33 +210,54 @@ The class diagrams show the real classes and their main public methods. Private 
 
 ![Core classes](diagrams/06-class-core.png)
 
-*Figure 6. Core framework, MVC base classes, Singleton and Factory (`diagrams/06-class-core.mmd`).*
+*Figure 6. Core framework, MVC base classes, Singleton and Factory Method (`diagrams/06-class-core.mmd`).*
 
 ![Domain classes](diagrams/07-class-domain.png)
 
-*Figure 7. Services with the Repository, Strategy and Observer patterns (`diagrams/07-class-domain.mmd`).*
+*Figure 7. Services with the Repository, Builder, Strategy and Observer patterns (`diagrams/07-class-domain.mmd`).*
+
+![Domain model](diagrams/21-class-model.png)
+
+*Figure 7b. Domain model: entity classes, associations and multiplicities (`diagrams/21-class-model.mmd`). A filled diamond is composition: photos, offers and the review are deleted with their request (`ON DELETE CASCADE`). The hollow diamond is aggregation: a category groups technicians, who stay when the category is disabled (`ON DELETE RESTRICT`). The self-association on `MenuItem` is the parent/child menu tree.*
 
 **Object-oriented design:**
 
 | OOP idea | Where |
 |---|---|
-| Abstract classes | `Controller`, `AdminController`, `Model`, `Repository`, `DomainEvent`, `AdminEvent` |
-| Interfaces | `MiddlewareInterface`, 9 `*RepositoryInterface`, `OfferSortStrategy`, `ListenerInterface`, `NotifiesUsers`, `AuditableEvent`, `ClockInterface` |
+| Abstract classes | `Controller`, `AdminController`, `Model`, `Repository`, `DomainEvent`, `AdminEvent`, `UserFactory` |
+| Interfaces | `MiddlewareInterface`, 9 `*RepositoryInterface`, `OfferSortStrategy`, `ListenerInterface`, `NotifiesUsers`, `AuditableEvent`, `ClockInterface`, `UserProfile` |
 | Encapsulation | Models keep private properties with getters. PHP 8.0 has no `readonly` (D7). |
 | Polymorphism | Services depend on repository interfaces. Tests swap in `tests/Fakes/InMemory*Repository`. `OfferSorter` calls any `OfferSortStrategy`. |
-| Inheritance | 11 models extend `Model`. 6 admin controllers extend `AdminController`. Admin events extend `AdminEvent`, which adds the audit entry. |
+| Inheritance | 11 models extend `Model`. 6 admin controllers extend `AdminController`. Admin events extend `AdminEvent`, which adds the audit entry. `CustomerFactory`, `TechnicianFactory` and `AdminFactory` extend `UserFactory`. |
 
 ### 3.4 Design patterns
+
+The patterns are named and classified as in the design-patterns lecture: creational, structural and behavioural.
 
 | Pattern | Kind | Classes | Why it is used |
 |---|---|---|---|
 | **Singleton** | Creational | `App\Core\Database::getInstance()` | One PDO connection per request; `transaction()` wraps work in BEGIN/COMMIT/ROLLBACK |
-| **Factory** | Creational | `App\Factories\UserFactory::make($role, $data)` | Builds a `User` plus the right profile (customer or technician) at sign-up |
-| **Repository** | Structural | `*RepositoryInterface` + PDO classes; in-memory fakes in tests | All SQL in one place; services can be unit-tested without a database |
+| **Factory Method** | Creational | Abstract `UserFactory` with `CustomerFactory`, `TechnicianFactory`, `AdminFactory` | Each subclass decides which profile to create at sign-up; `UserService` never calls `new` on a profile |
+| **Builder** | Creational | `ServiceRequestBuilder` | Builds a new request step by step instead of calling a constructor with 18 parameters |
 | **Strategy** | Behavioural | `OfferSorter` with `PriceSortStrategy`, `RatingSortStrategy`, `EtaSortStrategy` | Customer sorts offers with `?sort=price\|rating\|eta`; a new order is one new class |
 | **Observer** | Behavioural | `EventDispatcher`, 15 events, `NotifyPartiesListener`, `WriteAuditLogListener` | Services only say what happened; notifications and audit rows are written by listeners (D22) |
+| Repository | Architectural (data access) | `*RepositoryInterface` + PDO classes; in-memory fakes in tests | All SQL in one place; services can be unit-tested without a database. Not one of the lecture's catalogue patterns. |
 | Dependency injection | Architectural | `App\Core\Container` | Constructors list what a class needs; the container builds it |
-| MVC, Front Controller | Architectural | `index.php`, `Router`, controllers, views | Listed for completeness; not counted as the two required design patterns |
+| MVC, Front Controller | Architectural | `index.php`, `Router`, controllers, views | Listed for completeness; not counted as design patterns |
+
+**The roles of each pattern, with the lecture's names:**
+
+| Pattern | Lecture role | HomeFix class |
+|---|---|---|
+| Singleton | Private constructor; static field holding the instance; static creation method | `private __construct(PDO)`; `private static ?Database $instance`; `getInstance()`. `__clone()` is private and `__wakeup()` throws, so no second copy can be made. |
+| Factory Method | Creator, with the business logic and an abstract factory method | `UserFactory::make()` trims the name, lower-cases the e-mail, hashes the password, then calls `createProfile()` |
+| | Concrete creators override the factory method | `CustomerFactory`, `TechnicianFactory`, `AdminFactory` (admin: no profile and no phone) |
+| | Product interface and concrete products | `UserProfile`; `CustomerProfile`, `TechnicianProfile` |
+| Builder | Builder with construction steps; client calls only the steps it needs; `build()` returns the product | `forCustomer()`, `inCategory()`, `describedAs()`, `withUrgency()`, `preferredAt()`, `withBudget()`, `at()`, `build()`. `RequestService::create()` is the client (it plays the director's part). |
+| Strategy | Context keeps a reference to a strategy and talks to it only through the strategy interface | Context `OfferSorter`; interface `OfferSortStrategy` (`compare()`); concrete strategies Price, Rating, Eta |
+| Observer | Publisher with subscribe and notify; subscriber interface with an update method | Publisher `EventDispatcher`: `listen()` subscribes, `dispatch()` notifies. Subscriber interface `ListenerInterface::handle()`. Concrete subscribers: the two listeners. |
+
+**Catalogue patterns from the lecture that are not used:** Adapter (HomeFix talks to no third-party service with a different interface; an SMS or e-mail gateway for notifications would be wrapped in an Adapter) and Decorator (no behaviour has to be added to objects at run time; caching around a repository would be a Decorator).
 
 ### 3.5 Interface viewpoint: routes
 
@@ -271,11 +300,48 @@ The full list with controller methods is in §6.1 and in `config/routes.php`.
 
 ---
 
+### 3.7 Refactoring
+
+Refactoring improves the design of code that already works, without changing what it does. The PHPUnit suite was run before and after each step (regression testing), and all tests still pass. The steps follow the refactoring lecture:
+
+**Refactorings done on the finished code (D27):**
+
+| Code smell (lecture 8) | Where it was | Refactoring | Result |
+|---|---|---|---|
+| Conditional on a type code | `UserFactory::make($role, …)` chose the profile with a `match` on the role | Replace the conditional with polymorphism (Factory Method) | One creator subclass per role; a new role is a new subclass |
+| Duplicate code | The same `nullable()` helper was copied into 6 classes | Extract function | `App\Support\Text::nullable()`, used by every service and the factories |
+| Long method | `MenuManagerService::validate()` was 67 lines | Extract function | `checkFields()`, `normalise()` and `placementErrors()`; `validate()` calls them in order |
+| Long method | `SqlScript::split()` was 62 lines | Extract function | `startsLineComment()` and `endOfQuoted()`; `split()` is now 47 lines |
+| Long method | `RequestService::update()` was 39 lines | Extract function | `photosToRemove()`, `details()` and `removePhotos()`; `update()` is now 21 lines |
+| Long method | `TechnicianService::submitOffer()` was 34 lines | Extract function | `requestOpenForOffer()` (the offer rules) and `postedBudget()`; `submitOffer()` is now 19 lines |
+| Long method, duplicate code | `ReviewService::submit()` was 35 lines and repeated the trim-to-null code of `Text::nullable()` | Extract function; reuse `Text::nullable()` | `validate()`; `submit()` is now 26 lines |
+| Long method | `ModerationService::cancelRequest()` (32 lines) and `UserService::updateProfile()` (31 lines) | Extract function | `pendingTechnicians()` (`cancelRequest()` now 25 lines); `profileRules()` and `updateRoleProfile()` (`updateProfile()` now 10 lines) |
+| Long parameter list | `new ServiceRequest(...)` takes up to 18 arguments | Introduce a Builder | `ServiceRequestBuilder` (§3.4) |
+| Magic strings | `'pending'` written as text in `OfferService` and `Offer` | Replace with named constants | `RequestStatus::PENDING` |
+
+**Smells avoided in the design from the start:**
+
+| Code smell (lecture 8) | How HomeFix avoids it |
+|---|---|
+| Magic numbers | Limits are named constants: `AuthService::MAX_ATTEMPTS`, `WINDOW_SECONDS`, `LOCKOUT_SECONDS`; `UploadService::MAX_FILES`, `MAX_KB`; `MenuManagerService::MAX_LEVELS`; `User::ROLE_*` |
+| Conditional expression that grows with each new case | Offer sorting uses one class per order behind `OfferSortStrategy` (Strategy), so there is no `switch` on the sort key |
+| Duplicate code across controllers | Shared admin behaviour lives in `AdminController`; shared query helpers in the abstract `Repository` |
+
 ## 4. Design viewpoints: behaviour
 
 ### 4.1 Interaction viewpoint: sequence diagrams
 
-Seven sequence diagrams cover the main flows. The participant names are real class names.
+Seven sequence diagrams cover the main flows. The participant names are real class names. They use the symbols of the system-modeling lecture:
+
+| Symbol | Meaning | Example |
+|---|---|---|
+| Lifeline (actor or object) | A participant and its dashed line down the page | `Customer`, `RequestService` |
+| Activation bar | The participant is busy handling a call | `RequestService` while `create()` runs (Figure 9) |
+| Synchronous message (solid arrow) | The caller waits for the answer | `RC->>RS: create(customer, input, files)` |
+| Return message (dashed arrow), signature `attribute = name(arguments): type` | Control and a value go back to the caller | `request = build(): ServiceRequest` |
+| Participant creation and destruction | An object exists only for part of the interaction | `ServiceRequestBuilder` is created by `new`, used, and destroyed by a «destroy» message that ends its lifeline with ✕ (Figure 9) |
+| Reflexive message | A participant calls itself | `RequestService` calls `validate()`; `Database` runs its own SQL statements |
+| `alt` fragment | if / else between message sequences | input invalid / input valid (Figure 9); password wrong / password right (Figure 8) |
 
 #### 4.1.1 Sign in with role check and throttling (FR-1.1–1.4, FR-1.6)
 
@@ -333,6 +399,29 @@ The `UPDATE` statements include `assigned_technician_id = ?` and the expected st
 
 *Figure 15. Request lifecycle. The allowed moves are `RequestStatus::TRANSITIONS`; `canTransition()` checks them.*
 
+The lecture describes a state machine with two tables: the states, and the stimuli (events) that move the system between them.
+
+**States of a service request:**
+
+| State | Description |
+|---|---|
+| pending | The request is open (shown as "Open"). Technicians of the category see it in their feed and can send offers. The customer can edit or cancel it. |
+| accepted | The customer accepted one offer. The technician is assigned and the price is fixed. The technician now sees the customer's contact details. |
+| in_progress | The assigned technician has started the job |
+| completed | The technician has finished the job. The customer can review it once and edit the review later. |
+| cancelled | The customer (while pending or accepted) or an admin (also while in progress) cancelled it. The admin gives a reason; for the customer the reason is optional. |
+| expired | Reserved for a future automatic expiry; no code sets it yet |
+
+**Stimuli:**
+
+| Stimulus | Description | Move |
+|---|---|---|
+| Create | The customer submits the New Request form | start → pending |
+| Accept offer | The customer presses Accept on one offer | pending → accepted |
+| Start job | The assigned technician presses Start Job | accepted → in_progress |
+| Complete job | The assigned technician presses Mark Completed | in_progress → completed |
+| Cancel | The customer or an admin presses Cancel and confirms | pending or accepted → cancelled (customer); also in_progress → cancelled (admin) |
+
 | Rule | Method |
 |---|---|
 | Only `pending` requests can be edited | `RequestStatus::isEditable()` |
@@ -345,13 +434,36 @@ The `UPDATE` statements include `assigned_technician_id = ?` and the expected st
 
 *Figure 16. Offer lifecycle (`OfferStatus`).*
 
+**States of an offer:**
+
+| State | Description |
+|---|---|
+| pending | The technician has sent the offer. The customer sees it and can accept it; the technician can still edit or withdraw it. |
+| accepted | The customer accepted this offer. Its technician is assigned to the request at the offer's price. |
+| rejected | The customer accepted another offer, or the request was cancelled. The technician is notified. |
+| withdrawn | The technician took the offer back before the customer decided. The customer no longer sees it. |
+
+**Stimuli:**
+
+| Stimulus | Description | Move |
+|---|---|---|
+| Submit offer | A verified technician sends a price and ETA on an open request | start → pending |
+| Edit price / ETA | The technician changes the pending offer | pending → pending |
+| Withdraw | The technician withdraws the pending offer | pending → withdrawn |
+| Customer accepts this offer | The customer presses Accept on this offer | pending → accepted |
+| Customer accepts another offer / request cancelled | Another offer on the same request is accepted, or the request is cancelled | pending → rejected |
+
+Both state diagrams use the notation of the lecture's microwave-oven example: rounded states with the state name on top and its `do:` action below, events on the arrows, a filled circle for the start and a ringed circle for the end.
+
 ### 4.3 Activity viewpoint
 
 ![Activity diagram](diagrams/20-activity-request.png)
 
-*Figure 16b. One repair job from request to review, with a swimlane for the customer, the system and the technician (`diagrams/20-activity-request.mmd`).*
+*Figure 16b. One repair job from request to review (`diagrams/20-activity-request.svg`).*
 
 The decisions in the diagram are the server-side checks: form validation in `RequestService`, the offer rules in `TechnicianService::submitOffer` and the accept-or-cancel choice of the customer. A refused offer stores nothing and the technician goes back to the feed.
+
+The diagram uses the activity symbols of the system-modeling lecture: a filled circle for the start, a circle with a ring for each end, rounded boxes for activities, empty diamonds for decisions with the guard in brackets on each outgoing arrow (`[valid]`, `[accept]`), black fork and join bars for activities that happen in parallel (the assigned and the rejected technicians are notified at the same time), and a «system» box for the system an activity uses, as in the lecture's Mentcare example. Each activity names who does it (customer, technician or the system).
 
 ### 4.4 Error handling and logging
 
@@ -460,10 +572,10 @@ A customer's repair job (FR-2.x). Lifecycle in RequestStatus.
 | `title` | varchar(150) | no |  |  | Short summary (≤ 150) |
 | `description` | text | no |  |  | Problem details |
 | `urgency` | enum('Emergency','Today','Within 3 days','Flexible') | no | 'Flexible' |  | Emergency, Today, Within 3 days, Flexible |
-| `preferred_time` | varchar(100) | yes |  |  | Free text, e.g. Morning |
+| `preferred_time` | varchar(100) | yes |  |  | Required on submission; free text, e.g. Morning |
 | `budget_egp` | decimal(10,2) | yes |  |  | Optional budget, CHECK 0–100000; used by "Accept customer budget" |
-| `district` | varchar(100) | yes |  |  | Area used by the technician ?area= filter |
-| `location_details` | varchar(255) | yes |  |  | Building / floor, shown to the technician only after assignment |
+| `district` | varchar(100) | yes |  |  | Required on submission; area used by the technician ?area= filter |
+| `location_details` | varchar(255) | yes |  |  | Required on submission; building / floor, shown to the technician only after assignment |
 | `status` | enum('pending','accepted','in_progress','completed','cancelled','expired') | no | 'pending' | index | pending, accepted, in_progress, completed, cancelled, expired |
 | `final_price` | decimal(10,2) | yes |  |  | Price of the accepted offer |
 | `cancel_reason` | varchar(500) | yes |  |  | Reason given by customer or admin |
@@ -789,7 +901,7 @@ Rules are checked on the server by `App\Core\Validator`. HTML5 attributes (`requ
 
 | Rule | Used for |
 |---|---|
-| `required`, `string`, `min_length`, `max_length` | All text fields (title ≤ 150, offer note ≤ 300, review ≤ 1000) |
+| `required`, `string`, `min_length`, `max_length` | All text fields (title ≤ 150, district ≤ 100, address details ≤ 255, preferred time ≤ 100, offer note ≤ 300, review ≤ 1000) |
 | `email` | Sign-in, sign-up, profile; stored lowercased |
 | `egyptian_phone` | Mobile numbers: `01` + 9 digits |
 | `person_name` | Letters, spaces, hyphens, periods and apostrophes only |
@@ -832,13 +944,11 @@ In Checkpoint 8, every page was measured at 375 px and 768 px with no horizontal
 
 | # | Member | Role | Main work packages |
 |---|---|---|---|
-| 1 | Yassin Ehab Mohamed (2024/05457) | Team lead; MVC core and database | WP1, WP2; WP8 (tests for own module), WP9 (documents) |
-| 2 | Ammar Tarek Abdelwaly (2024/02166) | Authentication and navigation | WP3; WP8 (tests for own module), WP9 (documents) |
-| 3 | Kareem Wael Hassan (2024/06959) | Customer module | WP4; WP8 (tests for own module), WP9 (documents) |
-| 4 | David Safwat Nagy (2024/03552) | Technician module and notifications | WP5, WP7; WP8 (tests for own module), WP9 (documents) |
-| 5 | Abdullah Salah Ahmed (2024/03940) | Admin module | WP6; WP8 (tests for own module), WP9 (documents) |
-
-Each student wrote the unit tests for their own module (WP8). The documents (WP9) were written by the whole team.
+| 1 | Yassin Ehab Mohamed (2024/05457) | | |
+| 2 | Ammar Tarek Abdelwaly (2024/02166) | | |
+| 3 | Kareem Wael Hassan (2024/06959) | | |
+| 4 | David Safwat Nagy (2024/03552) | | |
+| 5 | Abdullah Salah Ahmed (2024/03940) | | |
 
 **Work packages:**
 
@@ -860,19 +970,73 @@ Each student wrote the unit tests for their own module (WP8). The documents (WP9
 |---|---|---|---|
 | Teams and ideas confirmed | Week 2 (Sep 2026) | Project proposal | Done |
 | Phase 1 discussion: SRS + prototype | Week 6 (Oct 2026) | Tag `phase1-final` | Done |
-| M1 Foundation + schema (CP1–2) | — | `87dc3e2`, `c620540` | Done |
-| M2 Three portals working (CP3–6) | — | `1f662cd`, `a02c6be`, `10e8068`, `c528a46` | Done |
-| M3 Integration + quality (CP7–8) | — | `ca2fb4f`, `9809785` | Done |
-| M4 SDD (CP9) | — | this document | Done |
-| M5 SRS v2.0 + Testing Document (CP10) | — | `9312d64`: `docs/SRS_v2.md`, `docs/TESTING.md` | Done |
-| M6 Final report, fresh-install check, exports, tag `phase2-final` (CP12; deployment bonus skipped) | — | `18c8ae2`: `docs/FINAL_REPORT.md`, `docs/*.docx`, `docs/*.pdf` | Done |
+| M1 Foundation + schema (CP1–2) | 11 Nov 2026 | `87dc3e2`, `c620540` | Done |
+| M2 Three portals working (CP3–6) | 2 Dec 2026 | `1f662cd`, `a02c6be`, `10e8068`, `c528a46` | Done |
+| M3 Integration + quality (CP7–8) | 12 Dec 2026 | `ca2fb4f`, `9809785` | Done |
+| M4 SDD (CP9) | 15 Dec 2026 | `3a783b0`: this document | Done |
+| M5 SRS v2.0 + Testing Document (CP10) | 18 Dec 2026 | `9312d64`: `docs/SRS_v2.md`, `docs/TESTING.md` | Done |
+| M6 Final report, fresh-install check, exports, tag `phase2-final` (CP12; deployment bonus skipped) | 18 Dec 2026 | `18c8ae2`, `e1a70d6`: `docs/FINAL_REPORT.md`, `docs/*.docx`, `docs/*.pdf` | Done |
 | Phase 2 discussion | 19 Dec 2026 | Complete system + documents | Planned |
+
+
+### 7.4 Development process: plan-driven and agile
+
+The agile lecture says that most projects mix plan-driven and agile elements, and that the balance depends on a set of questions. HomeFix answers them as follows:
+
+| Question from the lecture | HomeFix | Leads to |
+|---|---|---|
+| Is a detailed specification and design needed before implementation? | Yes: the course asks for an SRS in Phase 1 and an SDD in Phase 2 | Plan-driven documents |
+| Is incremental delivery with fast feedback realistic? | Yes: every checkpoint ends with a running system | Agile increments |
+| How large is the system and the team? | Small: 5 students in one team | Agile |
+| Is the system subject to external regulation? | The course regulation and rubric decide what must be delivered | Plan-driven documents |
+| What is the expected lifetime? | A course project; the documents explain the design to the examiners | Documentation kept, but short |
+
+So HomeFix uses a **hybrid process**: the requirements (SRS) and the design (`PHASE2_PLAN.md`, this SDD) were written as plan-driven documents, and the code was built and tested in short increments (the checkpoints).
+
+**Agile principles in HomeFix:**
+
+| Principle | How HomeFix follows it |
+|---|---|
+| Incremental delivery | Phase 2 was built in 12 checkpoints. Each one added working features and ended with all tests passing and a Git commit (§7.3). |
+| Embrace change | Requirements changed between v1.0 and v2.0 and are listed with their reasons (SRS §14). Design changes are recorded as decisions D1–D27. Repository interfaces and the Strategy and Observer patterns keep changes local. |
+| Maintain simplicity | No framework; only the design needed for the current requirements; continuous refactoring (§3.7) |
+| People not process | The team chose its own way of working inside each checkpoint |
+| Customer involvement | Limited: the course staff, who act as the customer, see the system at the Phase 1 and Phase 2 discussions. This is a known weakness of agile methods for course projects. |
+
+**Extreme Programming (XP) practices:**
+
+| XP practice | In HomeFix |
+|---|---|
+| Incremental planning | Requirements are user stories (SRS §16). Each story is broken into tasks, and stories are placed in checkpoints by priority. |
+| Small releases | Each checkpoint is a small, working increment; the first ones built the minimum useful system (foundation, database, sign-in) |
+| Simple design | Only what the current requirements need. For example, no caching layer and no API |
+| Test-first development | Partly. PHPUnit tests were written in the same checkpoint as the code, not always before it. |
+| Refactoring | Continuous; the main refactorings are listed in §3.7 |
+| Continuous integration | When a task was done, the whole PHPUnit suite was run and the work was committed only if every test passed. There is no CI server. |
+| Collective ownership | All code is in one Git repository and follows the same rules (PSR-12, layers) |
+| Pair programming, on-site customer | Not used as fixed practices |
+
+**Scrum terms mapped to the HomeFix plan:**
+
+| Scrum element | In HomeFix |
+|---|---|
+| Product owner | The course staff decide what must be built (the Phase 2 regulation and rubric) |
+| Scrum master | |
+| Development team | The five students (§7.2). The lecture says a team has five to nine people. |
+| Product backlog | The user stories in SRS §16, the Phase 1 findings P1–P20 and the technical items in `PHASE2_PLAN.md` |
+| Backlog item size | Ideal days (SRS §16, column *Size*) |
+| Sprint | One checkpoint (CP1–CP12), with fixed start and end dates in the Gantt chart (§7.1) |
+| Sprint goal and sprint backlog | The checkpoint's goal and its task list in `PHASE2_PLAN.md` §10 |
+| Potentially shippable increment | The system at the end of each checkpoint: all tests pass and the site runs |
+| Sprint review | The team checks the increment by clicking through the site and running the tests; the Phase 2 discussion is the final review with the stakeholders |
+| Sprint retrospective | What was learned is written down as design decisions (D1–D27) and in the defect log (TESTING.md §8) |
+| Daily scrum | Not a formal 15-minute meeting |
 
 ---
 
 ## 8. Design decisions and rationale
 
-The 25 decisions D1–D25 are recorded with their reasons in §3 of `docs/PHASE2_PLAN.md`. These are the ones that shape the design most:
+The 27 decisions D1–D27 are recorded with their reasons in §3 of `docs/PHASE2_PLAN.md`. These are the ones that shape the design most:
 
 | # | Decision | Effect on the design |
 |---|---|---|
@@ -895,22 +1059,28 @@ The 25 decisions D1–D25 are recorded with their reasons in §3 of `docs/PHASE2
 
 ## Appendix A. Diagram sources
 
-All diagrams are Mermaid text files in `docs/diagrams/`. They were rendered to PNG with mermaid-cli 12.2 (`@mermaid-js/mermaid-cli`), using the local Chrome (`docs/diagrams/puppeteer.json`).
+The context, use-case, activity and state diagrams are drawn in the notation of the system-modeling lecture (stick-figure actors, hollow generalization triangles, open «include» and «extend» arrows, rounded activities and states). Mermaid cannot draw these symbols, so these seven diagrams are SVG files written by `tools/draw-uml-diagrams.py` and rendered to PNG with the local Chrome. The other diagrams are Mermaid text files, rendered to PNG with mermaid-cli 12.2 (`@mermaid-js/mermaid-cli`), using the local Chrome (`docs/diagrams/puppeteer.json`).
 
 | File | Figure |
 |---|---|
-| `01-context.mmd` | 1. System context |
-| `02-usecase-customer.mmd`, `03-usecase-technician.mmd`, `04-usecase-admin.mmd` | 2–4. Use cases |
+| `01-context.svg` | 1. System context (level 0 DFD) |
+| `02-usecase-customer.svg`, `03-usecase-technician.svg`, `04-usecase-admin.svg` | 2–4. Use cases |
 | `05-architecture.mmd` | 5. Layered architecture |
-| `06-class-core.mmd`, `07-class-domain.mmd` | 6–7. Class diagrams |
+| `06-class-core.mmd`, `07-class-domain.mmd`, `21-class-model.mmd` | 6, 7, 7b. Class diagrams |
 | `08-seq-login.mmd` … `14-seq-dynamic-menu.mmd` | 8–14. Sequence diagrams |
-| `15-state-request.mmd`, `16-state-offer.mmd` | 15–16. State diagrams |
+| `15-state-request.svg`, `16-state-offer.svg` | 15–16. State diagrams |
 | `17-erd.mmd` | 17. ERD |
 | `19-navigation.mmd` | 18. Navigation map |
 | `18-gantt.mmd` | 23. Gantt chart |
-| `20-activity-request.mmd` | 16b. Activity diagram |
+| `20-activity-request.svg` | 16b. Activity diagram |
 
-To render them again (after `npm install` of mermaid-cli):
+To draw the SVG diagrams again:
+
+```powershell
+python tools/draw-uml-diagrams.py
+```
+
+To render the Mermaid diagrams again (after `npm install` of mermaid-cli):
 
 ```powershell
 Get-ChildItem docs/diagrams/*.mmd | ForEach-Object { node_modules/.bin/mmdc -p docs/diagrams/puppeteer.json -c docs/diagrams/mermaid-config.json -i $_.FullName -o ($_.FullName -replace '\.mmd$', '.png') -s 2 -b white }

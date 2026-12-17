@@ -1,4 +1,5 @@
 %% Sequence: technician starts and completes the job, customer reviews (FR-3.3, FR-2.4)
+%% Lecture 5 symbols: lifelines, activation bars, synchronous and return messages, alt fragment, reflexive message.
 sequenceDiagram
     autonumber
     actor T as Technician
@@ -9,21 +10,24 @@ sequenceDiagram
     participant RV as ReviewRepository
     participant ED as EventDispatcher
 
-    T->>TS: POST /technician/jobs/{id}/start → startJob()
+    T->>+TS: POST /technician/jobs/{id}/start → startJob()
     TS->>RR: startJob(id, technicianId)<br/>UPDATE … WHERE status='accepted' AND assigned_technician_id=?
     TS->>ED: dispatch(JobStarted) → customer notified
-    T->>TS: POST /technician/jobs/{id}/complete → completeJob()
+    TS-->>-T: 302 + flash "Job started"
+    T->>+TS: POST /technician/jobs/{id}/complete → completeJob()
     TS->>RR: completeJob(id, technicianId) in a transaction<br/>status='completed', completed_at=NOW(), completed_jobs+1
     alt not in_progress or not assigned
         TS-->>T: BusinessRuleException(CANNOT_COMPLETE)
     end
     TS->>ED: dispatch(JobCompleted) → customer asked to review
-    Cu->>RS: POST /customer/requests/{id}/review → submit(customer, id, rating, comment)
+    TS-->>-T: 302 + flash "Job completed"
+    Cu->>+RS: POST /customer/requests/{id}/review → submit(customer, id, rating, comment)
     RS->>RS: Validator: rating required|integer|between:1,5
     alt request not completed
         RS-->>Cu: BusinessRuleException(NOT_COMPLETED)
     end
     RS->>RV: findByRequest(id)
+    RV-->>RS: review: ?Review
     alt first review
         RS->>RV: create(Review)
         RV->>RV: refresh technician_profiles.rating_avg, rating_count
@@ -32,3 +36,4 @@ sequenceDiagram
         RS->>RV: update(reviewId, rating, comment) (edit own review)
         RV->>RV: refresh rating_avg, rating_count
     end
+    RS-->>-Cu: 302 + flash "Thank you for your review"

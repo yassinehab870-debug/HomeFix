@@ -57,7 +57,7 @@ A run-through for the discussion: about **20 minutes**, all 3 roles, every rubri
 3. **Create:** fill in the form:
    - Plumbing, title "Bathroom tap dripping"
    - a description of at least 20 characters
-   - urgency *Today*, budget 300, district "Nasr City"
+   - urgency *Today*, district "Nasr City, Cairo", exact address "Building 10, Floor 3", preferred time "Morning", budget 300
    - attach the photo
 
    Submit. The request page shows **Open** and the photo. (FR-2.1, Create)
@@ -117,10 +117,10 @@ A run-through for the discussion: about **20 minutes**, all 3 roles, every rubri
 
 ## 9. Code, tests and documents (2 min)
 
-1. Run `C:\xampp\php\php.exe composer.phar test`: **239 tests, OK**.
+1. Run `C:\xampp\php\php.exe composer.phar test`: **242 tests, OK**.
 2. Show the folders: `app/Controllers`, `app/Services`, `app/Repositories`, `app/Views` (MVC plus layers).
 3. Open `docs/TRACEABILITY.md`: each FR → route → controller method → service → tests → system test case.
-4. Name the documents: SRS v2.0, SDD with 19 diagrams, Testing Document (59 of 59 system cases), Final Report.
+4. Name the documents: SRS v2.0, SDD with 21 diagrams, Testing Document (60 of 60 system cases), Final Report.
 
 ---
 
@@ -129,7 +129,9 @@ A run-through for the discussion: about **20 minutes**, all 3 roles, every rubri
 | Question | Answer and file |
 |---|---|
 | Where is the Singleton? | `app/Core/Database.php`: `Database::getInstance()`, private constructor |
-| Where is the Factory? | `app/Factories/UserFactory.php`: `UserFactory::make($role, $data)` builds Customer, Technician or Admin |
+| Where is the Factory Method? | `app/Factories/UserFactory.php` is the abstract creator: `make()` does the shared steps and calls the factory method `createProfile()`. `CustomerFactory`, `TechnicianFactory` and `AdminFactory` override it. |
+| Where is the Builder? | `app/Models/ServiceRequestBuilder.php`, used by `RequestService::create()` instead of the 18-argument constructor |
+| What did you refactor? | SDD §3.7: Factory Method instead of a `match` on the role, `Text::nullable()` instead of 6 copies, `MenuManagerService::validate()` split, Builder for the long parameter list |
 | Where is the Strategy? | `app/Sorting/OfferSorter.php` with `PriceSortStrategy`, `RatingSortStrategy`, `EtaSortStrategy` |
 | Where is the Observer? | `app/Events/EventDispatcher.php`; listeners in `app/Listeners/` (`NotifyPartiesListener`, `WriteAuditLogListener`) |
 | Where is the Repository pattern? | `app/Repositories/*Interface.php` (9), PDO classes next to them, in-memory fakes in `tests/Fakes/` |

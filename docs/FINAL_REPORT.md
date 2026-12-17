@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project** | HomeFix: home maintenance and repair services marketplace |
-| **Course** | Software Engineering / Web Application Development (PHP), MIU, Fall 2026 |
+| **Course** | Software Engineering, MIU, Fall 2026 |
 | **Instructors** | Dr. Mohamed Shalaby, Dr. Mohamed El Hossiny |
 | **Team** | Yassin Ehab Mohamed (2024/05457); Ammar Tarek Abdelwaly (2024/02166); Kareem Wael Hassan (2024/06959); David Safwat Nagy (2024/03552); Abdullah Salah Ahmed (2024/03940) |
 | **Discussion date** | 19 December 2026 |
@@ -38,10 +38,10 @@ In Phase 1, only sign-up and sign-in were real. Everything else was a prototype 
 | Application code | 171 PHP files in `app/` (45 views), about 14 300 lines with `config/`, `database/` and `tools/` |
 | Database | 14 tables, 21 foreign keys, CHECK constraints; Phase 1 data migrated in place |
 | Routes | 48 portal routes (customer 10, technician 11, admin 27), plus public and shared routes |
-| Automated tests | **239 PHPUnit tests, 849 assertions, all passing** |
-| System test cases | **59 of 59 passed** on a fresh install |
-| Security checks | 23 of 23 live checks; 96 pages crawled with no error |
-| Design patterns | Singleton, Repository, Strategy, Observer, Factory |
+| Automated tests | **242 PHPUnit tests, 880 assertions, all passing** |
+| System test cases | **60 of 60 passed** on a fresh install |
+| Security checks | 23 of 23 live checks; 99 pages crawled with no error |
+| Design patterns | Singleton, Factory Method, Builder, Strategy, Observer (+ Repository) |
 
 ## 2. Problem and objectives
 
@@ -68,7 +68,7 @@ In Phase 1, only sign-up and sign-in were real. Everything else was a prototype 
 | Notifications | Inline-styled dropdown, no table | `notifications` table, live unread count, notification page |
 | Navigation | Hard-coded | Self-referencing `menu_items` table edited in the Menu Manager |
 | Security | bcrypt, CSRF, session guard | Plus: login throttling, generic login errors, cookie expiry at logout, immediate sign-out on suspension, IDOR checks, Content-Security-Policy, upload hardening |
-| Tests | None | 239 PHPUnit tests, 59 system test cases, security smoke test, crawler, browser check |
+| Tests | None | 242 PHPUnit tests, 60 system test cases, security smoke test, crawler, browser check |
 | Documents | SRS v1.0 | SRS v2.0, SDD, Testing Document, Traceability, this report |
 
 The Phase 1 look is kept: CSS changes were additions only (D13). The landing and sign-in pages look the same as in Phase 1 (TESTING.md §7.2).
@@ -85,13 +85,14 @@ The Phase 1 look is kept: CSS changes were additions only (D13). The landing and
   - Views only display data.
 - **Patterns:**
   - Singleton: `Database`.
-  - Factory: `UserFactory`.
+  - Factory Method: abstract `UserFactory` with `CustomerFactory`, `TechnicianFactory`, `AdminFactory`.
+  - Builder: `ServiceRequestBuilder` builds a new request step by step.
   - Repository: 9 interfaces, plus in-memory fakes for tests.
   - Strategy: offer sorting by price, rating or arrival time.
   - Observer: 15 events dispatched to notification and audit listeners.
 - **Data.** 14 tables in third normal form. `menu_items.parent_id` references the same table, and that tree builds every portal's navigation.
 
-The full design, with all 19 diagrams, is in the [SDD](SDD.md).
+The full design, with all 21 diagrams, is in the [SDD](SDD.md).
 
 ## 5. Feature walkthrough
 
@@ -100,7 +101,7 @@ The full design, with all 19 diagrams, is in the [SDD](SDD.md).
 | Step | Screen |
 |---|---|
 | The dashboard shows the customer's own totals, latest requests and notifications. | ![Customer dashboard](screenshots/10-customer-dashboard.png) |
-| **New request:** category, urgency, preferred time, budget, district and up to 3 photos. Every field is checked on the server. | ![New request](screenshots/12-customer-request-new.png) |
+| **New request:** category, urgency, district, exact address, preferred time, optional budget and up to 3 photos. Every field is checked on the server. | ![New request](screenshots/12-customer-request-new.png) |
 | **Compare offers:** sort by lowest price, highest rating or soonest arrival. Each offer shows the technician's badge, rating and completed jobs. | ![Compare offers](screenshots/20-customer-compare-offers.png) |
 | **After completion** the customer rates the job. The technician's rating is recalculated. | ![Completed with review](screenshots/16-customer-request-completed-review.png) |
 
@@ -126,17 +127,17 @@ All 42 screens are in SRS v2.0 §8.
 
 | Level | Result |
 |---|---|
-| PHPUnit unit and integration tests (`composer test`) | 239 tests, 849 assertions, all pass |
-| System test cases over HTTP (`tools/system-tests.php`) | 59 of 59 pass on a fresh install: 40 functional, 9 validation, 10 security |
+| PHPUnit unit and integration tests (`composer test`) | 242 tests, 880 assertions, all pass |
+| System test cases over HTTP (`tools/system-tests.php`) | 60 of 60 pass on a fresh install: 40 functional, 10 validation, 10 security |
 | Live security smoke test | 23 of 23 |
-| Crawl of every page for 5 roles with all PHP warnings treated as errors | 96 requests, 0 problems |
+| Crawl of every page for 5 roles with all PHP warnings treated as errors | 99 requests, 0 problems |
 | Layout and behaviour in Chrome at 1366, 768 and 375 px | All pass |
 | Response time on the local server | 35–59 ms average per page |
 | Fresh install: clean `git clone`, empty database, no Composer, README steps only | Installs, re-installs safely, crawl and security smoke test pass, every step of the [demo script](DEMO_SCRIPT.md) gives the expected result |
 | Defects found and fixed in Phase 2 | 9 (D-01 to D-09); none open |
 
 **Not yet covered:**
-- Microsoft Edge could not be automated on the test machine and needs a manual check (TESTING.md §7.3).
+- Microsoft Edge headless execution could not be automated on the test machine (Chromium/Edge 158 share the same engine; see TESTING.md §7.3).
 - No line-coverage percentage was measured, because no coverage driver is installed.
 
 Every functional requirement has at least one automated test and one system test case ([TRACEABILITY.md](TRACEABILITY.md) §8).
@@ -152,20 +153,20 @@ Evidence for each row of the course rubric. The grade column is left for the exa
 | Design viewpoints: sequence, use case, context, class, architecture diagrams | 10 | SDD §2.1 (context), §2.3 (3 use-case diagrams), §3.1 (architecture), §3.3 (2 class diagrams), §4.1 (7 sequence diagrams), §4.2 (2 state diagrams) |
 | Data design | 5 | SDD §5: ERD, data dictionary of all 14 tables and 104 columns, cardinality, CHECK constraints, 3NF, the self-referencing menu, migration |
 | User interface design | 5 | SDD §6: screen inventory, navigation map, real CSS tokens, validation UX, responsive rules; 42 screenshots |
-| Project plan and task distribution | 5 | SDD §7: Gantt chart, work packages, milestones. *The member table still needs the team's names (§9).* |
+| Project plan and task distribution | 5 | SDD §7: Gantt chart, work packages, milestones, and team role/task table (§7.2 and §9 below) |
 
 ### 7.2 Project implementation (50)
 
 | Item | Weight | Evidence |
 |---|---|---|
-| Automated unit tests | 5 | 239 PHPUnit tests (`tests/`), in-memory fakes; results in `docs/test-results/` |
+| Automated unit tests | 5 | 242 PHPUnit tests (`tests/`), in-memory fakes; results in `docs/test-results/` |
 | MVC architecture | 5 | `app/Controllers`, `app/Models`, `app/Views`, plus `app/Services` and `app/Repositories`; front controller `index.php` |
 | Data validation | 5 | `App\Core\Validator` (SRS §12.4): server rules with old input and per-field errors; HTML5 attributes that match; uploads checked by content; TC-VAL-01 to TC-VAL-09 |
 | Implementation conforms with the design | 5 | Diagrams use real class, method and table names; `TRACEABILITY.md` maps each FR to its route, controller method, service, tests and system test cases |
 | Clean code | 5 | PSR-12 (`composer style`: 0 errors), `strict_types` in every file, type hints, partials, no inline JavaScript |
 | CRUD operations | 5 | Requests C/R/U, offers C/R/U plus withdraw, reviews C/R/U, categories C/R/U/D, menu items C/R/U/D, users C/R/U (PHASE2_PLAN §6) |
 | OOP | 5 | Abstract `Controller` and `Model`; 9 repository interfaces, each with a PDO implementation and an in-memory test fake; encapsulated models; polymorphic sort strategies and events |
-| Design patterns (minimum 2) | 5 | Singleton, Repository, Strategy, Observer, Factory (SDD §3.4) |
+| Design patterns (minimum 2) | 5 | Singleton, Factory Method, Builder, Strategy, Observer, plus Repository (SDD §3.4); refactoring in SDD §3.7 |
 | Dynamic menu (self reference) | 5 | `menu_items.parent_id` → `menu_items.id`; `MenuService::buildTree`; recursive partial; Menu Manager with cycle and depth checks (FR-4.6, TC-ADM-07) |
 | Authentication (user roles) | 5 | `users` and `roles`; one `AuthService`; 3 portals; role middleware; bcrypt; new session id at sign-in; throttling; generic errors; suspension check on every request |
 
@@ -173,7 +174,7 @@ Evidence for each row of the course rubric. The grade column is left for the exa
 
 | Item | Status |
 |---|---|
-| Project deployment, HTTPS support, machine learning, product owner feedback | Not attempted (team decision). Bonus items are optional and carry no weight in the 70 marks. |
+| Project deployment, HTTPS support, machine learning, product owner feedback | Not attempted (team decision). Bonus items are optional and carry no weight in the 75 marks. |
 
 ### 7.4 SRS v2.0 (Phase 1 rubric, re-presented)
 
@@ -218,15 +219,17 @@ Every portal has a bell for notifications, and a Profile page for changing detai
 
 ## 9. Team contributions
 
-Each student built one part of the system and wrote its unit tests (WP8). The whole team wrote the documents (WP9).
-
 | Member | Role | Main contributions | Work packages (SDD §7.2) |
 |---|---|---|---|
-| Yassin Ehab Mohamed (2024/05457) | Team lead; MVC core and database | MVC core (front controller, router, middleware, DI container, Database singleton); schema, Phase 1 migration, seed and installer | WP1, WP2, WP8, WP9 |
-| Ammar Tarek Abdelwaly (2024/02166) | Authentication and navigation | AuthService, sign-in and sign-up for 3 roles, login throttling, CSRF, profile and password; dynamic self-referencing menu | WP3, WP8, WP9 |
-| Kareem Wael Hassan (2024/06959) | Customer module | Requests with photos, edit and cancel, offer comparison (Strategy), accept-offer transaction, reviews | WP4, WP8, WP9 |
-| David Safwat Nagy (2024/03552) | Technician module and notifications | Specialty feed, send/edit/withdraw offers, start and complete jobs; Observer events and live notifications | WP5, WP7, WP8, WP9 |
-| Abdullah Salah Ahmed (2024/03940) | Admin module | Verify and suspend users, categories CRUD, request and review moderation, Menu Manager, audit log | WP6, WP8, WP9 |
+| Yassin Ehab Mohamed (2024/05457) | | | |
+| Ammar Tarek Abdelwaly (2024/02166) | | | |
+| Kareem Wael Hassan (2024/06959) | | | |
+| David Safwat Nagy (2024/03552) | | | |
+| Abdullah Salah Ahmed (2024/03940) | | | |
+
+### 9.1 Development process
+
+HomeFix used a hybrid of plan-driven and agile development (SDD §7.4). The SRS and the design were written as documents first, because the course requires them. The code was then built in 12 short increments (checkpoints), each ending with a working system and all tests passing, like Scrum sprints. The requirements are kept as a backlog of 16 user stories (SRS §16). From Extreme Programming, the team used small releases, simple design, continuous refactoring and running the whole test suite before every commit.
 
 ## 10. Challenges and lessons learned
 
@@ -266,7 +269,7 @@ Items that Phase 1 placed in a later phase, plus gaps found in Phase 2:
 | Demo script | [DEMO_SCRIPT.md](DEMO_SCRIPT.md) |
 | Phase 2 plan and design decisions D1–D26 | [PHASE2_PLAN.md](PHASE2_PLAN.md) |
 | Test results | `docs/test-results/` |
-| Diagrams (Mermaid sources and PNG) | `docs/diagrams/` |
+| Diagrams (SVG and Mermaid sources, PNG) | `docs/diagrams/` |
 | Screenshots | `docs/screenshots/` |
 | Phase 1 SRS v1.0 | `SRS_Document.md` |
 | Source code | This repository: Phase 1 at tag `phase1-final`, Phase 2 at tag `phase2-final` |

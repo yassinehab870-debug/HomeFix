@@ -12,6 +12,7 @@ use App\Events\ReviewSubmitted;
 use App\Models\Review;
 use App\Models\User;
 use App\Repositories\ReviewRepositoryInterface;
+use App\Support\Text;
 
 /** FR-2.4: one review per completed request, editable by its author; ratings recalculated. */
 final class ReviewService
@@ -38,18 +39,9 @@ final class ReviewService
             throw new BusinessRuleException(self::NOT_COMPLETED);
         }
 
-        Validator::make($input, [
-            'rating'  => 'required|integer|between:1,5',
-            'comment' => 'nullable|max_length:1000',
-        ], ['comment' => 'Comment'], [
-            'rating.required' => 'Please select a rating.',
-            'rating.integer'  => 'Please select a rating.',
-            'rating.between'  => 'Please select a rating.',
-        ])->throwIfFailed();
-
+        self::validate($input);
         $rating = (int) $input['rating'];
-        $comment = trim((string) ($input['comment'] ?? ''));
-        $comment = $comment === '' ? null : $comment;
+        $comment = Text::nullable($input['comment'] ?? null);
 
         $existing = $this->reviews->findByRequest($requestId);
         if ($existing !== null) {
@@ -67,5 +59,18 @@ final class ReviewService
         ));
         $this->events->dispatch(new ReviewSubmitted($request, $request->assignedTechnicianId(), $rating));
         return true;
+    }
+
+    /** @param array<string, mixed> $input */
+    private static function validate(array $input): void
+    {
+        Validator::make($input, [
+            'rating'  => 'required|integer|between:1,5',
+            'comment' => 'nullable|max_length:1000',
+        ], ['comment' => 'Comment'], [
+            'rating.required' => 'Please select a rating.',
+            'rating.integer'  => 'Please select a rating.',
+            'rating.between'  => 'Please select a rating.',
+        ])->throwIfFailed();
     }
 }

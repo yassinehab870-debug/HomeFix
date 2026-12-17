@@ -1,4 +1,5 @@
 %% Sequence: sign in with role check and throttling (FR-1.1–1.4, FR-1.6)
+%% Lecture 5 symbols: lifelines, activation bars, synchronous and return messages, alt fragment, reflexive message.
 sequenceDiagram
     autonumber
     actor U as User
@@ -19,13 +20,17 @@ sequenceDiagram
     end
     C->>G: next()
     G->>AC: login(request, role="customer")
+    activate AC
     AC->>AS: attempt("customer", email, password, ip)
+    activate AS
     AS->>LA: failuresSince(email, ip, now - 15 min)
+    LA-->>AS: failures: int
     alt 5 or more failures
         AS-->>AC: AuthenticationException("Too many attempts… try again in N min")
         AC-->>U: 302 back + flash error
     end
     AS->>UR: findByEmail(email, roleId=1)
+    UR-->>AS: user: ?User
     alt no user or verifyPassword fails
         AS->>LA: record(email, ip, now)
         AS-->>AC: AuthenticationException(GENERIC_ERROR)
@@ -37,8 +42,10 @@ sequenceDiagram
             AC-->>U: 302 back + flash error
         else active
             AS->>S: login(User): session_regenerate_id(), store user id
-            AS-->>AC: User
+            AS-->>AC: user: User
             AC-->>U: 302 /customer/dashboard
         end
     end
+    deactivate AS
+    deactivate AC
     Note over U,K: Every later request: AuthMiddleware reloads the user,<br/>a suspended user is signed out, RoleMiddleware gives 403 for the wrong portal.

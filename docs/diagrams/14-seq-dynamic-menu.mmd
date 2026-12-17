@@ -1,4 +1,5 @@
 %% Sequence: dynamic menu render from the self-referencing menu_items table (FR-4.6)
+%% Lecture 5 symbols: lifelines, activation bars, synchronous and return messages, reflexive messages, loop fragment.
 sequenceDiagram
     autonumber
     participant Ctl as Any dashboard controller
@@ -9,14 +10,14 @@ sequenceDiagram
     participant P as partials/menu.php
 
     Ctl->>V: render(view, data, layout="dashboard")
-    V->>DC: compose() (registered in config/services.php)
-    DC->>MS: forRole(roleId, currentPath)
+    V->>+DC: compose() (registered in config/services.php)
+    DC->>+MS: forRole(roleId, currentPath)
     MS->>MR: activeForRole(roleId)
     MR-->>MS: flat MenuItem[] (id, parent_id, label, route, sort_order)
     MS->>MS: buildTree(items, parentId=null, depth=0)<br/>recursive, children sorted by sort_order, id,<br/>orphans and empty headings dropped, MAX_DEPTH guard
     MS->>MS: markActive(tree, currentPath)<br/>item + all ancestors flagged active
-    MS-->>DC: MenuItem[] roots with children
-    DC-->>V: authUser, menu, notifications, unreadCount
+    MS-->>-DC: menu = MenuItem[] roots with children
+    DC-->>-V: authUser, menu, notifications, unreadCount
     V->>P: partial("menu", items)
     loop for each item
         P->>P: render link or dropdown

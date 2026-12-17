@@ -160,14 +160,7 @@ final class ModerationService
             throw new BusinessRuleException(self::NOT_CANCELLABLE);
         }
 
-        $pendingTechnicians = array_unique(array_map(
-            static fn ($offer): int => $offer->technicianId(),
-            array_filter(
-                $this->offers->forRequest($requestId),
-                static fn ($offer): bool => $offer->status() === OfferStatus::PENDING
-            )
-        ));
-
+        $pendingTechnicians = $this->pendingTechnicians($requestId);
         $allowed = [RequestStatus::PENDING, RequestStatus::ACCEPTED, RequestStatus::IN_PROGRESS];
         if (!$this->requests->cancel($requestId, (int) $admin->id(), $reason, $allowed)) {
             throw new BusinessRuleException(self::NOT_CANCELLABLE);
@@ -177,7 +170,7 @@ final class ModerationService
             $admin,
             $request,
             $reason,
-            array_values($pendingTechnicians)
+            $pendingTechnicians
         ));
 
         return $request;
@@ -253,5 +246,19 @@ final class ModerationService
         $reason = trim((string) ($input['reason'] ?? ''));
 
         return $reason === '' ? null : $reason;
+    }
+
+    /**
+     * Technicians whose offer on the request is still pending (they are told it was cancelled).
+     *
+     * @return int[]
+     */
+    private function pendingTechnicians(int $requestId): array
+    {
+        $pending = array_filter(
+            $this->offers->forRequest($requestId),
+            static fn ($offer): bool => $offer->status() === OfferStatus::PENDING
+        );
+        return array_values(array_unique(array_map(static fn ($offer): int => $offer->technicianId(), $pending)));
     }
 }

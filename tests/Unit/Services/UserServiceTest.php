@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Core\ValidationException;
-use App\Factories\UserFactory;
+use App\Factories\AdminFactory;
+use App\Factories\CustomerFactory;
+use App\Factories\TechnicianFactory;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\UserService;
@@ -29,7 +31,7 @@ final class UserServiceTest extends TestCase
         $this->users = new InMemoryUserRepository();
         $this->audit = new InMemoryAuditLogRepository();
         $this->notifications = new InMemoryNotificationRepository();
-        $this->service = new UserService($this->users, new FakeCategoryRepository(), new UserFactory(), TestEvents::dispatcher($this->notifications, $this->audit));
+        $this->service = new UserService($this->users, new FakeCategoryRepository(), new CustomerFactory(), new TechnicianFactory(), new AdminFactory(), TestEvents::dispatcher($this->notifications, $this->audit));
     }
 
     /** @return array<string, string> */

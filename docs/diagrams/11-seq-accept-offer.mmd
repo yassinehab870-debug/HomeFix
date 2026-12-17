@@ -1,4 +1,5 @@
 %% Sequence: customer accepts an offer, one DB transaction + Observer (FR-2.3)
+%% Lecture 5 symbols: lifelines, activation bars, synchronous and return messages, alt fragment, reflexive message.
 sequenceDiagram
     autonumber
     actor Cu as Customer
@@ -11,13 +12,16 @@ sequenceDiagram
     participant NL as NotifyPartiesListener
     participant NR as NotificationRepository
 
-    Cu->>RC: POST /customer/requests/{id}/offers/{offer}/accept
-    RC->>OS: accept(customer, id, offerId)
+    Cu->>+RC: POST /customer/requests/{id}/offers/{offer}/accept
+    RC->>+OS: accept(customer, id, offerId)
     OS->>RS: findOwned(customer, id)
     alt not the owner
         RS-->>Cu: 404 (no IDOR)
+    else owner
+        RS-->>OS: request: ServiceRequest
     end
     OS->>OR: findById(offerId)
+    OR-->>OS: offer: ?Offer
     Note over OS: request pending? offer pending and on this request?<br/>technician active and verified?
     OS->>OR: accept(id, offerId)
     OR->>DB: transaction(callable)
@@ -30,11 +34,14 @@ sequenceDiagram
     DB-->>OR: COMMIT → technician_id, price, rejected_technicians
     deactivate DB
     alt result null (race lost)
+        OR-->>OS: null
         OS-->>Cu: flash REQUEST_CLOSED
+    else accepted
+        OR-->>OS: result: array
     end
     OS->>ED: dispatch(OfferAccepted)
     ED->>NL: handle(event)
     NL->>NR: create() for winner: "Your offer was accepted"
     NL->>NR: create() for each rejected technician
-    OS-->>RC: Offer
-    RC-->>Cu: 302 /customer/requests/{id} + flash
+    OS-->>-RC: offer: Offer
+    RC-->>-Cu: 302 /customer/requests/{id} + flash

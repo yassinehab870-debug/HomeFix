@@ -1,4 +1,5 @@
 %% Sequence: technician submits an offer (FR-3.2)
+%% Lecture 5 symbols: lifelines, activation bars, synchronous and return messages, alt fragment, reflexive message.
 sequenceDiagram
     autonumber
     actor T as Technician
@@ -12,13 +13,15 @@ sequenceDiagram
     participant NL as NotifyPartiesListener
 
     T->>K: POST /technician/requests/{id}/offers (price_egp, eta, mode)
-    K->>TC: submitOffer(request, id)
-    TC->>TS: submitOffer(technician, id, input)
+    K->>+TC: submitOffer(request, id)
+    TC->>+TS: submitOffer(technician, id, input)
     TS->>UR: technicianProfile(technicianId)
+    UR-->>TS: profile: TechnicianProfile
     alt not verified or suspended
         TS-->>K: BusinessRuleException(NOT_VERIFIED) → flash + back
     end
     TS->>RR: findById(id)
+    RR-->>TS: request: ?ServiceRequest
     alt missing
         TS-->>K: HttpException(404)
     else status ≠ pending
@@ -35,5 +38,5 @@ sequenceDiagram
     TS->>ED: dispatch(OfferSubmitted)
     ED->>NL: handle(event)
     NL->>NL: notices() → customer "New offer on #id"
-    TS-->>TC: Offer
-    TC-->>T: 302 /technician/offers + flash "Your offer of … has been sent"
+    TS-->>-TC: offer: Offer
+    TC-->>-T: 302 /technician/offers + flash "Your offer of … has been sent"

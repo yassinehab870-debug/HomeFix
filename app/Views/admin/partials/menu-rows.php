@@ -7,8 +7,8 @@
  * @var array<int, array{item: App\Models\MenuItem, level: int}> $options
  * @var array<int, int[]> $blocked  @var string $panel
  */
-$roleNames = [null => 'All roles', 1 => 'Customer', 2 => 'Technician', 3 => 'Admin'];
-$roleBadges = [null => 'badge-completed', 1 => 'badge-accepted', 2 => 'badge-in_progress', 3 => 'badge-pending'];
+$roleNames = ['' => 'All roles', 1 => 'Customer', 2 => 'Technician', 3 => 'Admin'];
+$roleBadges = ['' => 'badge-completed', 1 => 'badge-accepted', 2 => 'badge-in_progress', 3 => 'badge-pending'];
 ?>
 <?php foreach ($nodes as $index => $node): ?>
     <?php $id = (int) $node->id(); $editing = $panel === 'edit-' . $id; ?>
@@ -23,7 +23,7 @@ $roleBadges = [null => 'badge-completed', 1 => 'badge-accepted', 2 => 'badge-in_
             </div>
         </td>
         <td><?= $node->route() !== null ? '<code style="font-size:12px;">' . e($node->route()) . '</code>' : '<span style="color:var(--text-muted);">—</span>' ?></td>
-        <td><span class="badge <?= e($roleBadges[$node->roleId()] ?? 'badge-pending') ?>"><?= e($roleNames[$node->roleId()] ?? '?') ?></span></td>
+        <td><span class="badge <?= e($roleBadges[$node->roleId() ?? ''] ?? 'badge-pending') ?>"><?= e($roleNames[$node->roleId() ?? ''] ?? '?') ?></span></td>
         <td><?= $node->sortOrder() ?></td>
         <td>
             <?php if ($node->isEnabled()): ?>

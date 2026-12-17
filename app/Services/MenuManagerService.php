@@ -14,6 +14,7 @@ use App\Models\AuditLog;
 use App\Models\MenuItem;
 use App\Models\User;
 use App\Repositories\MenuRepositoryInterface;
+use App\Support\Text;
 
 /**
  * FR-4.6 Menu Manager: admin CRUD on the self-referencing menu_items table. Choosing a
@@ -182,6 +183,25 @@ final class MenuManagerService
             $byId[(int) $item->id()] = $item;
         }
 
+        $this->checkFields($input, $byId);
+        $data = self::normalise($input);
+
+        $errors = $this->placementErrors($items, $byId, $current?->id(), $data);
+        if ($errors !== []) {
+            throw new ValidationException($errors, $input);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Field rules (format, allowed values, parent exists).
+     *
+     * @param array<string, mixed> $input
+     * @param array<int, MenuItem> $byId
+     */
+    private function checkFields(array $input, array $byId): void
+    {
         Validator::make($input, [
             'label'      => 'required|max_length:60',
             'route'      => ['nullable', 'max_length:150', static fn ($value): ?string => preg_match('#^/[A-Za-z0-9_\-/]*$#', (string) $value) === 1
@@ -196,19 +216,36 @@ final class MenuManagerService
             'parent_id'  => 'Parent',
             'sort_order' => 'Order',
         ])->throwIfFailed();
+    }
 
-        $data = [
+    /**
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    private static function normalise(array $input): array
+    {
+        return [
             'label'      => trim((string) $input['label']),
-            'route'      => self::nullable($input['route'] ?? null),
-            'icon'       => self::nullable($input['icon'] ?? null),
+            'route'      => Text::nullable($input['route'] ?? null),
+            'icon'       => Text::nullable($input['icon'] ?? null),
             'role_id'    => self::intOrNull($input['role_id'] ?? null),
             'parent_id'  => self::intOrNull($input['parent_id'] ?? null),
             'sort_order' => self::intOrNull($input['sort_order'] ?? null),
             'is_active'  => in_array($input['is_active'] ?? null, ['1', 'on', 'yes', 'true', true, 1], true),
         ];
+    }
 
+    /**
+     * Tree rules: no cycle, same menu as the parent, at most MAX_LEVELS deep, children keep their menu.
+     *
+     * @param MenuItem[] $items
+     * @param array<int, MenuItem> $byId
+     * @param array<string, mixed> $data
+     * @return array<string, string>
+     */
+    private function placementErrors(array $items, array $byId, ?int $id, array $data): array
+    {
         $errors = [];
-        $id = $current?->id();
         $parent = $data['parent_id'] === null ? null : $byId[$data['parent_id']];
 
         if ($id !== null && MenuService::wouldCreateCycle($items, $id, $data['parent_id'])) {
@@ -236,11 +273,7 @@ final class MenuManagerService
             }
         }
 
-        if ($errors !== []) {
-            throw new ValidationException($errors, $input);
-        }
-
-        return $data;
+        return $errors;
     }
 
     /** @param MenuItem[] $items */
@@ -255,11 +288,6 @@ final class MenuManagerService
         return min($max + 10, 999);
     }
 
-    private static function nullable(mixed $value): ?string
-    {
-        $value = trim((string) $value);
-        return $value === '' ? null : $value;
-    }
 
     private static function intOrNull(mixed $value): ?int
     {

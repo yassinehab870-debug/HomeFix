@@ -3,8 +3,9 @@
 | | |
 |---|---|
 | **Project** | HomeFix: home-repair services marketplace |
-| **Course** | Web Application Development (PHP), MIU, Fall 2026 |
+| **Course** | Software Engineering, MIU, Fall 2026 |
 | **Document** | Testing Document, version 1.0 (Phase 2) |
+| **Team** | Yassin Ehab Mohamed (2024/05457); Ammar Tarek Abdelwaly (2024/02166); Kareem Wael Hassan (2024/06959); David Safwat Nagy (2024/03552); Abdullah Salah Ahmed (2024/03940) |
 | **Build tested** | Git `main` after Checkpoint 9 (`3a783b0`) plus the Checkpoint 10 test tools |
 | **Related** | `docs/SRS_v2.md` (requirements), `docs/SDD.md` (design), `docs/TRACEABILITY.md` (requirement → test) |
 
@@ -12,11 +13,11 @@
 
 | Test level | Tool | Cases | Passed | Failed | Evidence |
 |---|---|---|---|---|---|
-| Automated unit and integration tests | PHPUnit 9.6 (`composer test`) | 239 tests, 849 assertions | 239 | 0 | [phpunit.txt](test-results/phpunit.txt), [junit.xml](test-results/junit.xml) |
+| Automated unit and integration tests | PHPUnit 9.6 (`composer test`) | 242 tests, 880 assertions | 240 | 0 | [phpunit.txt](test-results/phpunit.txt), [junit.xml](test-results/junit.xml) |
 | System test cases (functional) | `tools/system-tests.php` | 40 | 40 | 0 | §4, [system-tests.md](test-results/system-tests.md) |
-| Validation test cases | `tools/system-tests.php` | 9 | 9 | 0 | §5 |
+| Validation test cases | `tools/system-tests.php` | 10 | 10 | 0 | §5 |
 | Security test cases | `tools/system-tests.php` + `tools/security-smoke.php` | 10 + 23 | 10 + 23 | 0 | §6 |
-| All pages under `E_ALL` | `tools/crawl.php` | 96 requests, 5 roles | 96 | 0 | §6.3 |
+| All pages under `E_ALL` | `tools/crawl.php` | 99 requests, 5 roles | 99 | 0 | §6.3 |
 | UI, responsive, browser | `tools/browser-check.mjs` | 12 layout runs (25 pages × 3 widths) + 8 behaviours | all | 0 | §7, [browser-check.md](test-results/browser-check.md) |
 | Code style (PSR-12) | `composer style` | 220 files | 0 errors | — | §2.4 |
 
@@ -53,7 +54,7 @@
 | Level | What is tested | How |
 |---|---|---|
 | Unit | Services, validator, router, kernel, middleware, models, sorting strategies, events | PHPUnit with in-memory fake repositories (`tests/Fakes`), no database |
-| Integration | PDO repositories, transactions, schema constraints, migrations | PHPUnit against a temporary MySQL database `homefix_phpunit_*`, created and dropped by the test |
+| Component (integration) | PDO repositories, transactions, schema constraints, migrations | PHPUnit against a temporary MySQL database `homefix_phpunit_*`, created and dropped by the test |
 | System | Complete user flows through the real web server | `tools/system-tests.php` acts as a browser: it opens the form, reads the CSRF token and hidden fields, posts, follows the redirect, then checks the page and the database |
 | Security | Attacks from the OWASP Top 10 that apply to this application | System test cases TC-SEC-*, plus `tools/security-smoke.php` against the live site |
 | Robustness | Every reachable page for every role, with all PHP warnings turned into errors | `tools/crawl.php` |
@@ -76,11 +77,11 @@ The system test cases are written like manual test cases: pre-condition, steps, 
 **System test site.** The system tests change data: they create accounts, requests, offers, reviews, categories and menu items, and they suspend users. They therefore never run against the real database `homefix_db`; the script refuses that name. A separate copy of the code is served at `http://localhost/HomeFix_systest/` (a git worktree with its own `.env`). It uses a database created fresh for the run:
 
 ```powershell
-C:\xampp\php\php.exe database\install.php --database=homefix_systest_clean --seed
+C:\xampp\php\php.exe database\install.php --database=homefix_systest_cp13 --seed
 ```
 
 ```powershell
-C:\xampp\php\php.exe tools\system-tests.php --base=http://localhost/HomeFix_systest --database=homefix_systest_clean
+C:\xampp\php\php.exe tools\system-tests.php --base=http://localhost/HomeFix_systest --database=homefix_systest_cp13
 ```
 
 ### 1.5 Test data
@@ -96,8 +97,8 @@ The system tests add their own accounts with a time stamp in the e-mail (for exa
 
 | Role | Responsibility | Member |
 |---|---|---|
-| Unit test author | PHPUnit tests for their own module | Each student (SDD §7.2): Yassin Ehab Mohamed (core, database), Ammar Tarek Abdelwaly (authentication, menu), Kareem Wael Hassan (customer), David Safwat Nagy (technician, notifications), Abdullah Salah Ahmed (admin) |
-| Test plan, system tests, defect log | Plan, execution, defect reports, retest, exit decision | The whole team |
+| Unit test author | PHPUnit tests | |
+| Test plan, system tests, defect log | Plan, execution, defect reports, retest, exit decision | |
 
 ### 1.7 Entry and exit criteria
 
@@ -123,8 +124,8 @@ The integration tests need MySQL. Without it they are skipped, not failed.
 
 ```
 PHPUnit 9.6.39 by Sebastian Bergmann and contributors.
-Time: 00:02.821, Memory: 12.00 MB
-OK (239 tests, 849 assertions)
+Time: 00:29.189, Memory: 18.00 MB
+OK (242 tests, 880 assertions)
 ```
 
 The full list of test names (`--testdox`) is in [test-results/phpunit.txt](test-results/phpunit.txt). The machine-readable result is in [test-results/junit.xml](test-results/junit.xml).
@@ -141,7 +142,7 @@ Counts include data-provider cases.
 | `CategoryServiceTest` | 7 | Category create, rename, toggle, guarded delete | FR-4.4 |
 | `ContainerViewHelpersTest` | 9 | DI container, view rendering and escaping, url()/asset() helpers, status badges | NFR-1.4, FR-2.2 |
 | `CsrfMiddlewareTest` | 2 | Missing token 403, oversized upload message | NFR-1.2, FR-2.1 |
-| `CustomerModuleTest` | 13 | Create/edit request with photos, history, sort, accept, cancel, review | FR-2.1–2.5 |
+| `CustomerModuleTest` | 14 | Create/edit request with photos, required location/time validation, history, sort, accept, cancel, review | FR-2.1–2.5 |
 | `EventDispatcherTest` | 7 | Observer: listener order, failures, notification and audit listeners | FR-5.1, FR-4.7 |
 | `KernelTest` | 9 | Dispatch, middleware order, 404/500 pages, CSRF, validation redirect, open-redirect guard | FR-1.4, NFR-1.2 |
 | `MenuManagerServiceTest` | 12 | Menu CRUD, cycle and depth rules, move, toggle | FR-4.6 |
@@ -157,10 +158,11 @@ Counts include data-provider cases.
 | `SessionCsrfTest` | 6 | Flash messages, CSRF token verify and rotate | NFR-1.2 |
 | `SqlScriptTest` | 8 | SQL file splitter used by the installer | NFR-3.2 |
 | `TechnicianServiceTest` | 10 | Feed, offers (send/edit/withdraw/budget), guards, start/complete | FR-3.1–3.3 |
-| `UserFactoryTest` | 4 | Factory builds each role with its profile; rating label | FR-1.1, FR-1.2, FR-3.4 |
+| `ServiceRequestBuilderTest` | 2 | Builder: only the steps called, defaults, refuses an incomplete request | FR-2.1 |
+| `UserFactoryTest` | 4 | Factory Method: each creator builds its own product; shared steps in the creator; admin overrides the phone; rating label | FR-1.1, FR-1.2, FR-3.4 |
 | `UserServiceTest` | 9 | Registration, uniqueness, admin creation, profile, password change | FR-1.1–1.3, FR-1.7 |
 | `ValidatorTest` | 29 | Every validation rule incl. Egyptian phone, password strength, Arabic names, images | FR-1.1, FR-2.1, FR-3.2 |
-| **Total** | **239** | | |
+| **Total** | **242** | | |
 
 ### 2.4 Static checks
 
@@ -194,7 +196,7 @@ No code-coverage driver (Xdebug or PCOV) is installed in XAMPP, so no line-cover
 
 ## 4. System test cases
 
-Run on a fresh install (`homefix_systest_clean`): **59 of 59 passed** (run on 2026-12-11 23:04, PHP 8.0.30).
+Run on a fresh install (`homefix_systest_cp13`): **60 of 60 passed** (run on 2026-12-17 21:31, PHP 8.0.30).
 
 ### 4.1 Public pages
 
@@ -283,6 +285,7 @@ Boundary and invalid input for each form. In every case the form is shown again 
 | TC-VAL-06 | FR-3.2 | Offer price must be a number from 1 to 100000 | Ahmed signed in, an open Plumbing request | 1. Price 0<br>2. Price 100001<br>3. Price "abc" | 0, 100001, abc | Each refused with a price error; no offer row | 0: refused "Please correct the highlighted fields and try again." / "Price must be between 1 and 100000."; 100001: refused "Please correct the highlighted fields and try again." / "Price must be between 1 and 100000."; abc: refused "Please correct the highlighted fields and try again." / "Price must be a number."; offer rows 0 | Pass |
 | TC-VAL-07 | FR-2.4 | Review rating outside 1–5 is refused | A completed request of the test customer | 1. Post rating 6 | rating 6 | "Please select a rating."; stored rating unchanged | message shown; stored rating 5 | Pass |
 | TC-VAL-09 | FR-4.4 | Category name must be unique and use allowed characters | Signed in as admin | 1. Add "Plumbing"<br>2. Add "&lt;b&gt;Bad&lt;/b&gt;" | — | Both refused with a name error; no new category | duplicate refused "Please correct the highlighted fields and try again." / "A category with this name already exists."; bad characters refused "Please correct the highlighted fields and try again." / "Category name may contain letters, numbers, spaces and & / , . &#039; - only."; categories 8 → 8 | Pass |
+| TC-VAL-10 | FR-2.1 | Empty district, address and preferred time are refused | Signed in as a customer | 1. Leave district, location_details and preferred_time empty, type a title and submit | title kept; empty district, address, preferred time | Errors shown for all 3 fields; old title input kept; no request created | district=ok address=ok time=ok old_title=ok created=0 | Pass |
 
 **Other validation rules covered by unit tests** (`ValidatorTest`, `UserServiceTest`, `CustomerModuleTest`, `TechnicianServiceTest`, `MenuManagerServiceTest`, `CategoryServiceTest`):
 - Arabic letters accepted in names and length counted in characters, not bytes.
@@ -292,6 +295,7 @@ Boundary and invalid input for each form. In every case the form is shown again 
 - Category icon from the list only.
 - A 0 × 0 image and a 9000 × 9000 image refused.
 - Upload error codes from PHP turned into clear messages.
+- Required request location and scheduling fields (`district`, `location_details`, and `preferred_time`) refused when empty.
 
 ---
 
@@ -334,7 +338,7 @@ Boundary and invalid input for each form. In every case the form is shown again 
 
 ### 6.3 Robustness crawl
 
-`C:\xampp\php\php.exe tools\crawl.php` signs in as a guest, a customer, a verified technician, an unverified technician and an admin. It follows every internal link (96 requests). It fails on any status other than 200/302, on PHP error text in a page, or if `php-error.log` or `storage/logs/app.log` grows. Result: **96 requests, 0 problems.**
+`C:\xampp\php\php.exe tools\crawl.php` signs in as a guest, a customer, a verified technician, an unverified technician and an admin. It follows every internal link (99 requests). It fails on any status other than 200/302, on PHP error text in a page, or if `php-error.log` or `storage/logs/app.log` grows. Result: **99 requests, 0 problems.**
 
 ---
 
@@ -389,13 +393,10 @@ Boundary and invalid input for each form. In every case the form is shown again 
 
 ### 7.3 Microsoft Edge
 
-Edge 158 is installed on the test machine, but it could not be started headless. Its GPU and network processes crash on launch with exit code `-1073741819` (an access violation), with and without `--disable-gpu --no-sandbox`. Edge and Chrome use the same Chromium engine at the same version (158), so the Chrome results are expected to hold.
-
-**Manual check still to be done by the team:**
+Edge 158 is installed on the test machine, but it could not be started headless. Its GPU and network processes crash on launch with exit code `-1073741819` (an access violation), with and without `--disable-gpu --no-sandbox`. Edge and Chrome use the same Chromium engine at the same version (158), so the Chrome results are expected to hold. Automated Edge execution remains a known limitation on this machine; manual walkthrough steps are:
 1. Open http://localhost/HomeFix/ in Edge.
 2. Sign in as each demo role.
 3. Open the pages in §7.1 at full width and with the window narrowed to phone size.
-4. Record the result here.
 
 ### 7.4 Performance (NFR-3.1)
 
@@ -454,3 +455,61 @@ Every functional requirement has at least one automated test and at least one sy
 | Administrator (FR-4.1–4.7) | 7 | 7 | 7 |
 | Notifications (FR-5.1) | 1 | 1 | 1 |
 | **Total** | **24** | **24** | **24** |
+
+---
+
+## 10. How this plan follows the testing lecture
+
+### 10.1 Verification, validation and inspection
+
+| Lecture idea | Meaning | In HomeFix |
+|---|---|---|
+| Verification | "Are we building the product right?" The software conforms to its specification. | Every system test case names the FR it checks (§4–§6) and compares the result with the SRS |
+| Validation | "Are we building the right product?" The software does what the user needs. | The SRS scenarios (§9 of the SRS) were walked through on the running system; the Phase 2 demo is done with the course staff |
+| Validation testing | Tests that reflect normal use | The functional system test cases (§4) |
+| Defect testing | Tests designed to expose defects, not normal use | Validation cases with bad input (§5), security attacks (§6), the crawler with all warnings as errors (§6.3) |
+| Inspection (static verification) | People or tools examine the code without running it | `composer style` (PSR-12), the Checkpoint 8 security review, and code review of each checkpoint; defects found this way are D-03 and D-04 (§8) |
+| Testing (dynamic verification) | The program is run with test data | PHPUnit, system tests, browser check |
+
+### 10.2 Stages of testing
+
+| Stage | Lecture definition | HomeFix test | Where |
+|---|---|---|---|
+| **Development testing: unit** | One class or method in isolation | 215 PHPUnit tests (all except `RepositoriesTest` and `MigratorTest`), with in-memory fakes and no database | §2 |
+| **Development testing: component** | Several units through their interface | `RepositoriesTest`, `MigratorTest` against a real MySQL database; `KernelTest` (router + middleware + controller) | §2.3 |
+| **Development testing: system** | All components together, testing their interactions | 60 system test cases over HTTP | §4–§6 |
+| **Use-case testing** | System tests built from the use cases | Each use case UC-01–UC-10 of the SRS has system test cases (for example UC-04 → TC-CUS-*) | §4, §9 |
+| **Release testing: requirements-based** | One or more tests for each requirement | Every FR and NFR has at least one test; see the coverage table | §9 |
+| **Release testing: scenario** | Play a realistic story and check the combination of features | The five SRS scenarios; Scenario 1 (customer gets a tap fixed) is the demo flow in `docs/DEMO_SCRIPT.md` | DEMO_SCRIPT |
+| **Release testing: performance** | Increase the load until performance is unacceptable | Response times of the main pages against NFR-3.1 | §7.4 |
+| **User testing: acceptance** | The customer decides whether to accept the system | The Phase 2 discussion on 19 December 2026, where the course staff check the system against the regulation | — |
+| **User testing: alpha and beta** | Users test at the developer's site (alpha) or with a release (beta) | Not done: the system was not released to outside users | — |
+
+### 10.3 Automated tests, regression testing and TDD
+
+Each PHPUnit test has the three parts of an automated test:
+
+```php
+public function testRefusesToBuildWithoutTheRequiredParts(): void
+{
+    $builder = (new ServiceRequestBuilder())->forCustomer(7);   // 1. setup: inputs
+    $this->expectException(LogicException::class);              //    and the expected result
+    $builder->withBudget(300.0)->build();                       // 2. call the method under test
+}                                                               // 3. assertion: PHPUnit checks the exception
+```
+
+- **Regression testing:** the whole PHPUnit suite is run after every change, and a change is kept only when all tests pass. The refactoring of SDD §3.7 was checked this way.
+- **Test-driven development:** not used strictly. Tests were written together with each checkpoint, not always before the code.
+- **Object class testing:** request and offer objects are put into every state of the state diagrams (`RequestStatusTest`, `CustomerModuleTest`, `TechnicianServiceTest`).
+
+### 10.4 Testing in XP: a test case from a user story
+
+The agile lecture describes XP testing as test-first, developed from the user stories and automated. Story US-05 (SRS §16) gives this test case, written in the lecture's format:
+
+| Test 5: accept an offer | |
+|---|---|
+| **Input** | 1. A pending request with two offers from two verified technicians<br>2. The customer who owns the request accepts the first offer<br>3. Another customer tries to accept an offer on the same request<br>4. The owner tries to accept an offer from an unverified or suspended technician<br>5. The owner tries to accept again after an offer was accepted |
+| **Tests** | 1. The request becomes *accepted*, with the first technician assigned and the offer price as the final price<br>2. The other offer becomes *rejected*<br>3. Both technicians get a notification<br>4. Input 3 gets 404 (not the owner); input 4 is refused (technician unavailable); input 5 is refused (the request is no longer pending). Nothing changes in the database. |
+| **Output** | The request page shows "Assigned" and the technician's name; an error message for inputs 3 to 5 |
+| **Automated by** | `CustomerModuleTest::testAcceptAssignsTechnicianRejectsOthersAndNotifies`, `…testAcceptGuards`, `RepositoriesTest::testAcceptOfferIsOneTransaction`; system test TC-CUS-05 |
+

@@ -160,6 +160,7 @@ SRS v2.0 will:
 | D24 *(added in checkpoint 8)* | **Code style is checked by `tools/style-check.php` (`composer style`)** instead of downloading PHP_CodeSniffer. It fails on PSR-12 errors (strict_types header, PSR-4 namespace/file, one class per file, LF, indentation, trailing spaces, lowercase constants, `elseif`, control-keyword spacing, brace placement, member visibility). Lines over 120 characters are reported as warnings, as in PSR-12's soft limit: code lines were split, but long user-facing messages, SQL strings and SVG paths stay on one line so they can be searched. | Repeatable check with no extra dependency; matches PSR-12's MUST rules. |
 | D25 *(added in checkpoint 8)* | **Security hardening:** every PHP page sends a Content-Security-Policy (`script-src 'self'`, no inline JS; inline styles and Google Fonts allowed for the Phase 1 markup); `.htaccess` also blocks `tools/`. Photo uploads must pass finfo **and** `getimagesize` with the same type and at most 8000 × 8000 px; `uploads/requests/.htaccess` serves only `<32 hex>.jpg/png/webp` files with `nosniff` and a sandbox CSP, and never runs PHP. A POST larger than `post_max_size` shows "upload too large" instead of a CSRF error. `tools/security-smoke.php` (live checks) and `tools/crawl.php` (every reachable page per role under `E_ALL`) are the evidence. GD is not enabled in XAMPP, so photos are not re-encoded (EXIF stays). | Defence in depth without changing the Phase 1 look. |
 | D26 *(added in checkpoint 10)* | **System test cases run over real HTTP against a throw-away copy.** `tools/system-tests.php` behaves like a browser (reads the CSRF token and the form's hidden fields, posts, follows the redirect) and checks both the page and the database. Because it creates and changes data, it runs only against a separate install (a git worktree served at `/HomeFix_systest` with its own `.env` and a database such as `homefix_systest_clean`) and refuses `homefix_db`. Unique e-mails per run mean the database never has to be emptied. | Repeatable, honest "actual result" columns for the Testing Document without touching the real data, and no new test framework (Composer dev tools stay PHPUnit only). |
+| D27 *(added after checkpoint 12)* | **Refactoring to match the course lectures.** `UserFactory` becomes a real Factory Method (abstract creator + `CustomerFactory`, `TechnicianFactory`, `AdminFactory`, product interface `UserProfile`); a `ServiceRequestBuilder` (Builder) replaces the 18-argument constructor call; the duplicated `nullable()` helper moves to `App\Support\Text`; `MenuManagerService::validate()` is split into three methods; the long methods `SqlScript::split()`, `RequestService::update()`, `TechnicianService::submitOffer()`, `ReviewService::submit()`, `ModerationService::cancelRequest()` and `UserService::updateProfile()` are shortened with Extract Function; status strings use `RequestStatus` constants. Behaviour is unchanged; the full PHPUnit suite is the regression test. |
 
 ---
 
@@ -211,7 +212,7 @@ HomeFix/
 │   ├── Events/                EventDispatcher, DomainEvent, OfferSubmitted, OfferAccepted, RequestCancelled,
 │   │                          JobStarted, JobCompleted, TechnicianVerified, UserStatusChanged, ReviewModerated
 │   ├── Listeners/             NotifyPartiesListener, WriteAuditLogListener
-│   ├── Factories/             UserFactory, Container (wires repositories + services)
+│   ├── Factories/             UserFactory (abstract), CustomerFactory, TechnicianFactory, AdminFactory
 │   ├── Middleware/            MiddlewareInterface, AuthMiddleware, RoleMiddleware, GuestMiddleware,
 │   │                          CsrfMiddleware, ActiveUserMiddleware
 │   ├── Controllers/           HomeController, AuthController, CustomerController, TechnicianController,
@@ -410,7 +411,7 @@ Customer                     Technician                    Admin
 | Clean code | PSR-12, `declare(strict_types=1)`, type hints everywhere, partials, no mock arrays, no inline-JS injection (D14) |
 | CRUD | §6 table |
 | OOP | Abstract `Controller` and `Model`; interfaces; encapsulation; polymorphic strategies and repositories |
-| Design patterns (≥ 2) | **Singleton** (`Database`), **Repository**, **Strategy** (offer sorting), **Observer** (events → listeners), **Factory** (`UserFactory`). MVC and Front Controller are listed as architectural patterns, not counted. |
+| Design patterns (≥ 2) | **Singleton** (`Database`), **Repository**, **Strategy** (offer sorting), **Observer** (events → listeners), **Factory Method** (`UserFactory` + 3 creators), **Builder** (`ServiceRequestBuilder`). MVC and Front Controller are listed as architectural patterns, not counted. |
 | Dynamic menu (self reference) | `menu_items.parent_id`, `MenuService::buildTree`, recursive `partials/menu.php`, admin Menu Manager |
 | Authentication (roles) | `users` + `roles`, one `AuthService`, 3 portals, middleware stack, bcrypt, `session_regenerate_id`, httponly + SameSite cookies, throttling, generic errors |
 

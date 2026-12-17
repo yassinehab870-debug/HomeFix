@@ -9,7 +9,7 @@
  * @var int[] $blocked  parent ids that would create a loop
  */
 $roles = ['' => 'All roles (shared)', '1' => 'Customer', '2' => 'Technician', '3' => 'Admin'];
-$roleNames = [null => 'All roles', 1 => 'Customer', 2 => 'Technician', 3 => 'Admin'];
+$roleNames = ['' => 'All roles', 1 => 'Customer', 2 => 'Technician', 3 => 'Admin'];
 $value = static function (string $field, mixed $current) use ($useOld): string {
     return $useOld ? old($field) : (string) ($current ?? '');
 };
@@ -51,7 +51,7 @@ $bad = static fn (string $f): string => $useOld ? invalid_class($f) : '';
                 <?php $o = $option['item']; $oid = (int) $o->id(); ?>
                 <?php if (in_array($oid, $blocked, true)) { continue; } ?>
                 <option value="<?= $oid ?>"<?= $parent === (string) $oid ? ' selected' : '' ?>>
-                    <?= str_repeat('&nbsp;&nbsp;&nbsp;', $option['level'] - 1) ?><?= e($o->label()) ?> (<?= e($roleNames[$o->roleId()] ?? '?') ?>)
+                    <?= str_repeat('&nbsp;&nbsp;&nbsp;', $option['level'] - 1) ?><?= e($o->label()) ?> (<?= e($roleNames[$o->roleId() ?? ''] ?? '?') ?>)
                 </option>
             <?php endforeach; ?>
         </select>

@@ -22,7 +22,8 @@ flowchart TB
         svc["AuthService, UserService, RequestService,<br/>OfferService, TechnicianService, ReviewService,<br/>ModerationService, CategoryService, MenuService,<br/>MenuManagerService, NotificationService,<br/>AuditService, UploadService"]
         validator["Validator →<br/>ValidationException"]
         sorter["OfferSorter +<br/>OfferSortStrategy (Strategy)"]
-        factory["UserFactory (Factory)"]
+        factory["UserFactory + Customer/Technician/AdminFactory<br/>(Factory Method)"]
+        builder["ServiceRequestBuilder (Builder)"]
     end
     subgraph events["Observer"]
         direction LR

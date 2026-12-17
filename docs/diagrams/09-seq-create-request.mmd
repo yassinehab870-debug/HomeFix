@@ -1,4 +1,6 @@
 %% Sequence: customer creates a request with photos (FR-2.1)
+%% Lecture 5 symbols: lifelines, activation bars, synchronous and return messages,
+%% participant creation and destruction (the Builder), reflexive message, alt fragment.
 sequenceDiagram
     autonumber
     actor Cu as Customer
@@ -8,25 +10,39 @@ sequenceDiagram
     participant V as Validator
     participant US as UploadService
     participant RR as ServiceRequestRepository
-    participant FS as uploads/requests/
 
     Cu->>K: POST /customer/requests (fields + photos[] ≤ 3)
-    K->>RC: store(request)
-    RC->>RS: create(customer, input, files)
-    RS->>V: run(rules) incl. file_image, file_max:5MB, 8000×8000 px
-    alt invalid
+    K->>+RC: store(request)
+    RC->>+RS: create(customer, input, files)
+    RS->>RS: validate(input, files, photoCount)
+    RS->>+V: make(input, rules)->throwIfFailed()
+    alt input invalid
         V-->>RS: ValidationException(errors)
-        RS-->>K: rethrow
+        RS-->>RC: rethrow
+        RC-->>K: rethrow
         K-->>Cu: 302 back, per-field errors + old input
+    else input valid
+        V-->>-RS: valid
+        RS->>+US: store(photos)
+        US->>US: check type and size, move_uploaded_file()
+        US-->>-RS: stored: array (file_path, mime, size)
+        create participant B as ServiceRequestBuilder
+        RS->>B: new ServiceRequestBuilder()
+        RS->>B: forCustomer(id), inCategory(id), describedAs(title, text),<br/>withUrgency(u), preferredAt(t), withBudget(b), at(district, address)
+        RS->>B: build()
+        B-->>RS: request = build(): ServiceRequest (status pending)
+        destroy B
+        RS-xB: «destroy» (builder no longer needed)
+        RS->>+RR: create(request): ServiceRequest
+        RS->>RR: addAttachment(attachment) × n
+        alt database error
+            RR-->>RS: PDOException
+            RS->>US: delete(stored paths)
+            RS-->>K: rethrow → 500 page
+        else saved
+            RR-->>-RS: request = findById(id): ServiceRequest
+            RS-->>-RC: request: ServiceRequest
+            RC-->>-K: redirect
+            K-->>Cu: 302 /customer/requests/{id} + flash "Request posted"
+        end
     end
-    RS->>US: store(photos)
-    US->>FS: move_uploaded_file → <32 hex>.jpg|png|webp
-    US-->>RS: stored [file_path, original_name, mime, size]
-    RS->>RR: create(ServiceRequest status=pending)
-    RS->>RR: addAttachment(...) × n
-    alt DB error
-        RS->>US: delete(stored paths)
-        RS-->>K: rethrow → 500 page
-    end
-    RS-->>RC: ServiceRequest
-    RC-->>Cu: 302 /customer/requests/{id} + flash "Request posted"

@@ -6,7 +6,7 @@ namespace App\Models;
 
 use App\Core\Model;
 
-final class TechnicianProfile extends Model
+final class TechnicianProfile extends Model implements UserProfile
 {
     public function __construct(
         private int $userId,

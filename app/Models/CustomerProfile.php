@@ -6,7 +6,7 @@ namespace App\Models;
 
 use App\Core\Model;
 
-final class CustomerProfile extends Model
+final class CustomerProfile extends Model implements UserProfile
 {
     public function __construct(private int $userId, private string $address, private ?string $district = null)
     {

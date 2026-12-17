@@ -1,6 +1,6 @@
 # HomeFix
 
-Home-repair marketplace (MIU Web Application Development, Fall 2026). Customers post repair
+Home-repair marketplace (MIU Software Engineering, Fall 2026). Customers post repair
 requests, verified technicians send offers, customers accept one, and admins moderate.
 Custom MVC in plain PHP 8 (no framework) on XAMPP.
 
@@ -89,7 +89,7 @@ Other checks (Apache and MySQL must be running for all but the first):
 | `C:\xampp\php\php.exe composer.phar style` | PSR-12 style on `app/`, `config/`, `tests/`, `tools/`, `database/` |
 | `C:\xampp\php\php.exe tools\security-smoke.php` | 23 live checks: CSRF, SQL injection, XSS, role access, IDOR, headers, blocked folders, uploads |
 | `C:\xampp\php\php.exe tools\crawl.php` | Opens every reachable page for 5 roles; fails on an error status or a PHP warning |
-| `C:\xampp\php\php.exe tools\system-tests.php --base=… --database=…` | 59 system test cases over HTTP. **They change data**, so they run only against a throw-away install (see [docs/TESTING.md](docs/TESTING.md) §1.4); `homefix_db` is refused |
+| `C:\xampp\php\php.exe tools\system-tests.php --base=… --database=…` | 60 system test cases over HTTP. **They change data**, so they run only against a throw-away install (see [docs/TESTING.md](docs/TESTING.md) §1.4); `homefix_db` is refused |
 | `node tools\browser-check.mjs` | Layout at 1366/768/375 px, console and CSP errors, and the JavaScript behaviours, in headless Chrome (needs `npm install` first) |
 
 ## How the code is organised
@@ -100,7 +100,7 @@ index.php → app/Core (Router, Kernel, middleware) → app/Controllers → app/
 app/Views (layouts, partials)   app/Models   config/routes.php   config/services.php
 ```
 
-- **Patterns:** Singleton (`Database`), Factory (`UserFactory`), Repository, Strategy (offer sorting), Observer (events → notifications and audit log).
+- **Patterns:** Singleton (`Database`), Factory Method (`UserFactory` + 3 creators), Builder (`ServiceRequestBuilder`), Strategy (offer sorting), Observer (events → notifications and audit log), Repository.
 - **Dynamic menu:** the portal navigation is the self-referencing `menu_items` table, edited in Admin → Settings → Menu Manager.
 - **Security:** CSRF tokens on every form, prepared statements, escaped output, Content-Security-Policy, bcrypt, login throttling, owner checks on every `{id}`.
 
@@ -120,7 +120,7 @@ The full design is in [docs/SDD.md](docs/SDD.md).
 | [docs/SDD.md](docs/SDD.md) | Software Design Document: architecture, class, sequence and state diagrams, ERD, data dictionary, UI, project plan |
 | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Requirement → route → code → test |
 | [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) | Phase 2 plan and design decisions D1–D26 |
-| `docs/diagrams/` | Mermaid sources (`.mmd`) and PNG renders |
+| `docs/diagrams/` | Diagram sources (`.svg` from `tools/draw-uml-diagrams.py`, `.mmd` for Mermaid) and PNG renders |
 | `docs/screenshots/` | A screenshot of every page |
 | `SRS_Document.md` | Phase 1 SRS (v1.0), kept for the record; replaced by `docs/SRS_v2.md` |
 
@@ -134,6 +134,10 @@ $env:PUPPETEER_SKIP_DOWNLOAD = "true"; npm install --no-save @mermaid-js/mermaid
 
 ```powershell
 Get-ChildItem docs/diagrams/*.mmd | ForEach-Object { node_modules/.bin/mmdc -p docs/diagrams/puppeteer.json -c docs/diagrams/mermaid-config.json -i $_.FullName -o ($_.FullName -replace '\.mmd$', '.png') -s 2 -b white }
+```
+
+```powershell
+python tools/draw-uml-diagrams.py
 ```
 
 ```powershell

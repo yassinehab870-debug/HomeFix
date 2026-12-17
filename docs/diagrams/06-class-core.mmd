@@ -1,4 +1,4 @@
-%% Class diagram: core framework, MVC base classes and the Singleton / Factory patterns
+%% Class diagram: core framework, MVC base classes and the Singleton / Factory Method patterns
 classDiagram
     direction TB
     class App { +run() void }
@@ -56,14 +56,37 @@ classDiagram
     class Database {
         <<Singleton>>
         -Database instance$
+        -Database(PDO pdo)
         +getInstance()$ Database
         +pdo() PDO
         +transaction(callable) mixed
     }
     class UserFactory {
-        <<Factory>>
-        +make(role, data) User
+        <<abstract>>
+        +make(data) array
+        +roleId()* int
+        #createProfile(data)* UserProfile
+        #phone(data) string
     }
+    class CustomerFactory {
+        +roleId() int
+        #createProfile(data) UserProfile
+    }
+    class TechnicianFactory {
+        +roleId() int
+        #createProfile(data) UserProfile
+    }
+    class AdminFactory {
+        +roleId() int
+        #createProfile(data) UserProfile
+        #phone(data) string
+    }
+    class UserProfile {
+        <<interface>>
+        +userId() int
+    }
+    class CustomerProfile
+    class TechnicianProfile
     class Validator {
         +run(rules) self
         +fails() bool
@@ -89,4 +112,12 @@ classDiagram
     Model <|-- User
     Model <|-- ServiceRequest
     Model <|-- Offer
+    UserFactory <|-- CustomerFactory
+    UserFactory <|-- TechnicianFactory
+    UserFactory <|-- AdminFactory
     UserFactory ..> User : creates
+    UserFactory ..> UserProfile : factory method
+    UserProfile <|.. CustomerProfile
+    UserProfile <|.. TechnicianProfile
+    CustomerFactory ..> CustomerProfile : creates
+    TechnicianFactory ..> TechnicianProfile : creates

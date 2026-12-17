@@ -1,4 +1,4 @@
-%% Class diagram: services, Repository, Strategy and Observer patterns
+%% Class diagram: services, Repository, Builder, Strategy and Observer patterns
 classDiagram
     direction LR
     class Repository {
@@ -47,6 +47,19 @@ classDiagram
         +completeJob(User, requestId) void
     }
 
+    class ServiceRequestBuilder {
+        <<Builder>>
+        +forCustomer(id) self
+        +inCategory(id) self
+        +describedAs(title, description) self
+        +withUrgency(urgency) self
+        +preferredAt(time) self
+        +withBudget(budget) self
+        +at(district, details) self
+        +build() ServiceRequest
+    }
+    class ServiceRequest
+
     class OfferSorter {
         +options() array
         +sort(offers, key) array
@@ -91,6 +104,8 @@ classDiagram
     OfferRepositoryInterface <|.. InMemoryOfferRepository
 
     RequestService --> ServiceRequestRepositoryInterface
+    RequestService ..> ServiceRequestBuilder : uses
+    ServiceRequestBuilder ..> ServiceRequest : builds
     OfferService --> OfferRepositoryInterface
     OfferService --> OfferSorter
     TechnicianService --> OfferRepositoryInterface

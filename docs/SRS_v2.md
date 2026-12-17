@@ -5,7 +5,7 @@
 |---|---|
 | **Document version** | 2.0 (Phase 2) |
 | **Replaces** | `SRS_Document.md` version 1.0 (Phase 1) |
-| **Course** | Web Application Development (PHP), MIU, Fall 2026 |
+| **Course** | Software Engineering, MIU, Fall 2026 |
 | **Status** | Describes the system as built and tested in Phase 2 |
 | **Related documents** | [SDD.md](SDD.md) (design), [TESTING.md](TESTING.md) (tests), [TRACEABILITY.md](TRACEABILITY.md) (requirement → code → test) |
 
@@ -26,6 +26,8 @@
 - [12. Tabular specifications](#12-tabular-specifications)
 - [13. Traceability (Phase 2)](#13-traceability-phase-2)
 - [14. Change log: v1.0 → v2.0](#14-change-log-v10--v20)
+- [15. Requirements engineering process](#15-requirements-engineering-process)
+- [16. Product backlog: user stories](#16-product-backlog-user-stories)
 
 ---
 
@@ -49,15 +51,15 @@
 
 ### Authors
 
-The whole team wrote this document. Each student wrote the requirements of the part they built (SDD §7.2).
+The whole team wrote this document.
 
 | Name | ID | Role | Requirements |
 |---|---|---|---|
-| Yassin Ehab Mohamed | 2024/05457 | Team lead; MVC core and database | NFR-3.x, NFR-4.x, operating environment (§4.2) |
-| Ammar Tarek Abdelwaly | 2024/02166 | Authentication and navigation | FR-1.1 – FR-1.7, FR-4.6 |
-| Kareem Wael Hassan | 2024/06959 | Customer module | FR-2.1 – FR-2.5 |
-| David Safwat Nagy | 2024/03552 | Technician module and notifications | FR-3.1 – FR-3.4, FR-5.1 |
-| Abdullah Salah Ahmed | 2024/03940 | Admin module | FR-4.1 – FR-4.5, FR-4.7 |
+| Yassin Ehab Mohamed | 2024/05457 | | |
+| Ammar Tarek Abdelwaly | 2024/02166 | | |
+| Kareem Wael Hassan | 2024/06959 | | |
+| David Safwat Nagy | 2024/03552 | | |
+| Abdullah Salah Ahmed | 2024/03940 | | |
 
 ### How to read this document
 
@@ -202,60 +204,73 @@ These services solve related problems. The descriptions summarise their public w
 2. The customer and the technician settle the payment between them, outside the system.
 3. Admins verify a technician by checking their details outside the system, for example by a phone call.
 
+### 4.5 Stakeholders
+
+A stakeholder is any person or organisation that the system affects and that has a legitimate interest in it. The table uses the four stakeholder types of the requirements-engineering lecture.
+
+| Type | Stakeholder | Interest in HomeFix |
+|---|---|---|
+| End users | Customers | Find a trusted technician quickly and compare prices before the job |
+| End users | Technicians | Find jobs in their trade and area; build a rating |
+| System managers | Administrators | Keep the marketplace safe: verify technicians, moderate requests and reviews, keep the menu and categories up to date |
+| System owners | The HomeFix team (the five students) | Deliver a system that meets the course rubric and can grow later |
+| External stakeholders | Course staff (examiners) | Check the system against the Phase 2 regulation and rubric |
+| External stakeholders | People whose data is stored (customers' phone numbers and addresses) | Their contact details are shown to a technician only after that technician is assigned (FR-3.1, §6.3) |
+
 ---
 
 ## 5. Functional user requirements
 
-Plain-language statements for each role. §6 gives the exact system behaviour for the same IDs.
+Natural-language statements for each role, written for customers and other non-technical readers. As in the requirements-engineering lecture, each sentence states one requirement, and "shall" marks a mandatory requirement. §6 gives the exact system behaviour for the same IDs, and §16 gives the same needs as user stories.
 
 ### 5.1 Accounts (all roles)
 
 | ID | User requirement |
 |---|---|
-| FR-1.1 | As a **customer** I can create an account with my name, e-mail, mobile number, address and a password, and then sign in. |
-| FR-1.2 | As a **technician** I can create an account with my specialty, service area, experience and a short bio, and then sign in. I can look around before an admin verifies me, but I cannot send offers yet. |
-| FR-1.3 | As an **admin** I can sign in to the admin portal and create other admin accounts. Nobody can sign up as an admin. |
-| FR-1.4 | As any user I only see my own portal and my own data. Other portals and other people's records are closed to me. |
-| FR-1.5 | As any user I can sign out, and the browser can no longer use my session afterwards. |
-| FR-1.6 **(new)** | As any user I am protected against password guessing: after several wrong passwords the account is locked for a few minutes, and the error never reveals whether an e-mail address is registered. |
-| FR-1.7 **(new)** | As any user I can update my profile details and change my password. |
+| FR-1.1 | A **customer** shall be able to create an account with a name, e-mail, mobile number, address and password, and then sign in. |
+| FR-1.2 | A **technician** shall be able to create an account with a specialty, service area, years of experience and a short bio, and then sign in. A technician shall be able to look around before an admin verifies the account, but shall not be able to send offers until then. |
+| FR-1.3 | An **admin** shall be able to sign in to the admin portal and create other admin accounts. Nobody shall be able to sign up as an admin. |
+| FR-1.4 | Every user shall see only their own portal and their own data. Other portals and other people's records shall be closed to them. |
+| FR-1.5 | Every user shall be able to sign out. After signing out, the browser shall no longer be able to use the old session. |
+| FR-1.6 **(new)** | The system shall protect every account against password guessing: after several wrong passwords the account shall be locked for a few minutes, and the error message shall never reveal whether an e-mail address is registered. |
+| FR-1.7 **(new)** | Every user shall be able to update their profile details and change their password. |
 
 ### 5.2 Customer
 
 | ID | User requirement |
 |---|---|
-| FR-2.1 | I can post a repair request with a category, title, description, urgency, preferred time, budget, district, address details and up to 3 photos. I can edit it, and add or remove photos, while it is still open. |
-| FR-2.2 | I can see all my requests with a coloured status, search them, and see totals on my dashboard. |
-| FR-2.3 | I can compare the offers on my request, sorted by lowest price, best rating or soonest time, and accept one. |
-| FR-2.4 | After a job is completed I can rate the technician from 1 to 5 stars with a comment, and change my review later. |
-| FR-2.5 **(new)** | I can cancel my request while it is open or assigned, with an optional reason. |
+| FR-2.1 | A customer shall be able to post a repair request with a category, title, description, urgency, preferred time, budget, district, address details and up to 3 photos. The customer shall be able to edit the request, and add or remove photos, while it is still open. |
+| FR-2.2 | A customer shall be able to see all of their requests with a coloured status, search them, and see totals on their dashboard. |
+| FR-2.3 | A customer shall be able to compare the offers on a request, sorted by lowest price, best rating or soonest time, and accept one of them. |
+| FR-2.4 | After a job is completed, the customer shall be able to rate the technician from 1 to 5 stars with a comment, and change the review later. |
+| FR-2.5 **(new)** | A customer shall be able to cancel a request while it is open or assigned, with an optional reason. |
 
 ### 5.3 Technician
 
 | ID | User requirement |
 |---|---|
-| FR-3.1 | I can see the open requests in my specialty and filter them by area. I can also look at requests in other specialties, but not quote on them. |
-| FR-3.2 | I can send an offer with my price, time, whether materials are included and a note, or accept the customer's budget in one click. I can edit or withdraw my offer while the request is open. |
-| FR-3.3 | When my offer is accepted I see the customer's contact details. I can mark the job as started and then as completed. |
-| FR-3.4 | I can see my verification badge, my average rating, my number of completed jobs and the reviews I received. |
+| FR-3.1 | A technician shall be able to see the open requests in their specialty and filter them by area. The technician shall also be able to look at requests in other specialties, but shall not be able to quote on them. |
+| FR-3.2 | A verified technician shall be able to send an offer with a price, a time, whether materials are included and a note, or accept the customer's budget in one click. The technician shall be able to edit or withdraw the offer while the request is open. |
+| FR-3.3 | When an offer is accepted, the technician shall see the customer's contact details. The technician shall be able to mark the job as started and then as completed. |
+| FR-3.4 | A technician shall be able to see their verification badge, average rating, number of completed jobs and the reviews they received. |
 
 ### 5.4 Administrator
 
 | ID | User requirement |
 |---|---|
-| FR-4.1 | I can see platform figures: customers, technicians, requests and admins. |
-| FR-4.2 | I can verify a technician, or revoke a verification. |
-| FR-4.3 | I can suspend or reactivate a customer or technician. A suspended user is signed out at once. |
-| FR-4.4 | I can add, rename, enable, disable and delete service categories. A category that is in use cannot be deleted. |
-| FR-4.5 | I can cancel any open or running request with a reason, and hide or restore a review. |
-| FR-4.6 **(new)** | I can manage the navigation menu of every portal: add, edit, nest, reorder, hide and delete items. |
-| FR-4.7 **(new)** | I can read a log of every admin action and filter it by action. |
+| FR-4.1 | An admin shall be able to see platform figures: customers, technicians, requests and admins. |
+| FR-4.2 | An admin shall be able to verify a technician, or revoke a verification. |
+| FR-4.3 | An admin shall be able to suspend or reactivate a customer or technician. A suspended user shall be signed out at once. |
+| FR-4.4 | An admin shall be able to add, rename, enable, disable and delete service categories. A category that is in use shall not be deletable. |
+| FR-4.5 | An admin shall be able to cancel any open or running request with a reason, and hide or restore a review. |
+| FR-4.6 **(new)** | An admin shall be able to manage the navigation menu of every portal: add, edit, nest, reorder, hide and delete items. |
+| FR-4.7 **(new)** | An admin shall be able to read a log of every admin action and filter it by action. |
 
 ### 5.5 Everyone signed in
 
 | ID | User requirement |
 |---|---|
-| FR-5.1 **(new)** | I am told about events that concern me (new offer, offer accepted, job completed, review received, account verified…) by a bell with an unread count and a notifications page. Clicking a notification opens the related page. |
+| FR-5.1 **(new)** | The system shall tell every user about events that concern them (new offer, offer accepted, job completed, review received, account verified…) through a bell with an unread count and a notifications page. Clicking a notification shall open the related page. |
 
 ---
 
@@ -309,8 +324,8 @@ Each requirement lists what the system shall do, its limits, and its messages. M
 
 **FR-2.1 Create and edit a request**
 1. **Fields:**
-   - Required: category (active), title (up to 150 characters), description (20–5000 characters) and urgency (one of Emergency, Today, Within 3 days, Flexible).
-   - Optional: preferred time, budget (0–100 000 EGP), district and address details.
+   - Required: category (active), title (up to 150 characters), description (20–5000 characters), governorate/district (up to 100 characters), exact address (up to 255 characters), urgency (one of Emergency, Today, Within 3 days, Flexible) and preferred time (up to 100 characters).
+   - Optional: budget (0–100 000 EGP).
 2. **Photos:**
    - At most 3 photos.
    - Each must be JPG, PNG or WebP, judged by the file content and not by the file name.
@@ -455,6 +470,24 @@ Each requirement lists what the system shall do, its limits, and its messages. M
 6. While the page is visible, the browser shall refresh the unread count every 60 seconds from `/notifications/unread-count` (JSON).
 7. A user shall never read or change another user's notification (HTTP 404).
 
+
+### 6.6 Rationale for the main rules
+
+The lecture advises giving the reason for a requirement, so that readers understand it and know what a change would affect.
+
+| Requirement | Rule | Rationale |
+|---|---|---|
+| FR-1.6 | Lock sign-in for 5 minutes after 5 failures in 15 minutes | Slows down password guessing, while a real user who mistypes waits only a short time |
+| FR-1.4 | One error message for a wrong e-mail and a wrong password | Does not reveal which e-mail addresses are registered |
+| FR-2.1 | A request can be edited only while it is pending | Technicians price the job as it was described; a change after acceptance would break the agreement |
+| FR-2.1 | District, exact address and preferred time are required | A technician must know where and when before pricing a visit (DR-3) |
+| FR-2.3 | Accepting one offer rejects all others in one transaction | Only one technician can be assigned, and two customers' clicks at the same moment cannot both succeed |
+| FR-3.2 | Only verified technicians can send offers | Customers trust that a technician was checked by the platform |
+| FR-3.2 | One offer per technician per request | Keeps the comparison fair and simple; the technician edits the offer instead |
+| FR-4.4 | A category in use cannot be deleted, only disabled | Requests and technicians keep their history |
+| FR-4.5 | Reviews are hidden, not deleted | The decision can be undone and is kept in the audit log |
+| FR-4.7 | Every admin change is written to the audit log | Admin actions can be checked later |
+
 ---
 
 ## 7. Non-functional requirements
@@ -486,7 +519,7 @@ Each requirement lists what the system shall do, its limits, and its messages. M
 | ID | Requirement | How it is checked |
 |---|---|---|
 | NFR-3.1 | In-page filtering shall respond without a server call. Server pages shall answer in under 500 ms on the local XAMPP server with the seed data. | TESTING.md §7.4: 35–59 ms average |
-| NFR-3.2 | The system shall run on a standard local XAMPP installation (PHP 8.0+, MySQL 8 or MariaDB 10.4+) with no cloud service. `database/install.php` shall install it on an empty database. | Fresh install in TESTING.md §1.4 |
+| NFR-3.2 | The system shall run on a standard local XAMPP installation (PHP 8.0+, MySQL 8 or MariaDB 10.4+) with no cloud service. The only outside resource is the Google Fonts stylesheet; without internet the pages fall back to system fonts. `database/install.php` shall install it on an empty database. | Fresh install in TESTING.md §1.4 |
 | NFR-3.3 **(new)** | Changes that touch several rows (sign-up, accept offer, cancel, complete) shall run in one transaction. The schema shall enforce foreign keys and CHECK constraints. | `RepositoriesTest`, `MigratorTest` |
 
 ### 7.4 Maintainability
@@ -494,7 +527,29 @@ Each requirement lists what the system shall do, its limits, and its messages. M
 | ID | Requirement | How it is checked |
 |---|---|---|
 | NFR-4.1 **(new)** | The code shall follow PSR-4 and PSR-12, use `declare(strict_types=1)` and keep the layers separate: controller, service, repository, view. | `composer style`: 0 errors |
-| NFR-4.2 **(new)** | Business rules shall be testable without a database (repository interfaces with in-memory fakes). | 239 PHPUnit tests |
+| NFR-4.2 **(new)** | Business rules shall be testable without a database (repository interfaces with in-memory fakes). | 242 PHPUnit tests |
+
+
+### 7.5 Types of non-functional requirement
+
+The requirements-engineering lecture sorts non-functional requirements by where they come from. Each NFR above has a measure in its "How it is checked" column, so it is verifiable and not only a goal.
+
+| Type | Meaning | HomeFix requirements |
+|---|---|---|
+| Product requirements | How the delivered product must behave: speed, reliability, security, usability | NFR-1.1–1.7 (security), NFR-2.2–2.5 (usability), NFR-3.1 (speed: < 500 ms), NFR-3.3 (reliability: one transaction) |
+| Organisational requirements | Policies and procedures of the people who build it: process standards, implementation rules | NFR-2.1 (keep the Phase 1 design, course rule), NFR-3.2 (XAMPP stack), NFR-4.1 (PSR-12, strict types), NFR-4.2 (testable without a database); constraints §4.3 (no framework, PHP 8.0) |
+| External requirements | Factors outside the system and its development: interoperability, legislation, ethics | Interoperability with current Chrome, Edge and Firefox (§4.2); privacy of customers' phone numbers and addresses until assignment (§6.3 item 4); security controls follow the OWASP Top 10 (TESTING.md §6) |
+
+### 7.6 Domain requirements
+
+Domain requirements come from the field the system works in (home repairs in Egypt), not from one user.
+
+| ID | Requirement | Where it is enforced |
+|---|---|---|
+| DR-1 | Phone numbers shall be Egyptian mobile numbers: `01` followed by 9 digits. | `Validator` rule `egyptian_phone` |
+| DR-2 | Prices and budgets shall be in Egyptian pounds (EGP): a budget from 0 to 100 000, an offer price from 1 to 100 000. | `Validator`, database CHECK constraints |
+| DR-3 | A request shall give the governorate/district and the exact address, because a technician must travel to the home. | `RequestService` (FR-2.1) |
+| DR-4 | A technician shall work in one trade (specialty) and see only requests of that trade. | `TechnicianService::feed()` (FR-3.1) |
 
 ---
 
@@ -630,6 +685,8 @@ The people below are the seed demo accounts. Each scenario is also run as system
 
 ![Figure 5. Administrator use cases](diagrams/04-usecase-admin.png)
 
+The diagrams use «include» (mandatory part of the base use case; arrow from the base), «extend» (optional, under a condition; arrow from the extending use case) actor generalization (a *Verified technician* is a *Technician* and inherits its use cases) and use-case generalization (*Cancel any request* and *Hide / restore review* are kinds of *Moderate content*). SDD §2.3 explains each relationship with its HomeFix example.
+
 ### 10.2 Use-case descriptions
 
 | UC | Name | Actor | Pre-condition | Main flow | Alternative flows | Post-condition | FR |
@@ -648,6 +705,26 @@ The people below are the seed demo accounts. Each scenario is also run as system
 The sequence diagrams for UC-01, 02, 03, 04, 06, 07 and 09 are in SDD §4.1.
 
 ---
+
+### 10.3 Tabular descriptions in the lecture format
+
+| UC-04 | Accept an offer |
+|---|---|
+| **Actors** | Customer; technicians who sent offers (they receive the result) |
+| **Description** | The customer compares the offers on one of their pending requests and accepts one. The system assigns that technician, rejects the other offers and notifies every technician involved. |
+| **Data** | Request id, offer id; the offer's price and ETA; the technician's rating |
+| **Stimulus** | The customer presses **Accept** on an offer and confirms |
+| **Response** | The request shows "Assigned" with the technician's name and the agreed price; the other offers show "Rejected" |
+| **Comments** | The request must still be pending and the technician active and verified. All changes run in one transaction with the request row locked (FR-2.3, §11.3). |
+
+| UC-02 | Post a request |
+|---|---|
+| **Actors** | Customer |
+| **Description** | The customer describes a repair job so that technicians of that trade can send offers. |
+| **Data** | Category, title, description, urgency, district, exact address, preferred time, optional budget, up to 3 photos |
+| **Stimulus** | The customer submits the New Request form |
+| **Response** | The request is saved as pending and appears in the customer's history and in the feed of technicians of that category |
+| **Comments** | Every field is checked on the server (§12.4). If one field is wrong, nothing is saved and the form shows the errors with the typed values kept. |
 
 ## 11. Form-based specifications
 
@@ -804,7 +881,10 @@ The state diagram is SDD Figure 15.
 | Technician sign-up | Experience | 0–60 | — |
 | Request | Title | Required; ≤ 150 | — |
 | Request | Description | Required; 20–5000 | "… at least 20 characters." |
+| Request | District | Required; ≤ 100 | "Governorate / District is required." |
+| Request | Exact address | Required; ≤ 255 | "Exact address is required." |
 | Request | Urgency | One of 4 values | — |
+| Request | Preferred time | Required; ≤ 100 | "Preferred time is required." |
 | Request | Budget | Optional; 0–100 000 | — |
 | Request | Photos | ≤ 3; JPG/PNG/WebP by content; ≤ 5 MB; ≤ 8000 × 8000 px | "Only JPG, PNG or WebP images are allowed." / "Each file must be 5 MB or smaller." / "You can upload up to 3 photos per request." |
 | Offer | Price | Required; 1–100 000 | — |
@@ -888,3 +968,80 @@ All 24 functional requirements are implemented. The full matrix (design → rout
 | 17 | §5 of v1.0 | Architecture and database moved to the SDD | They are design, not requirements |
 | 18 | §7 of v1.0 | Demo script removed; the Phase 2 demo script is a separate document | Not a requirement |
 | 19 | §8 | Mock-up screens replaced by 42 screenshots of the real system | Rubric: prototype of all pages |
+| 20 | §4.5, §6.6, §7.5, §7.6, §15 | Stakeholders, rationale, types of non-functional requirement, domain requirements and the requirements-engineering process added | Requirements-engineering lecture |
+| 21 | FR-2.1, §12.4 | District, exact address and preferred time are now required | A technician needs them to price a visit |
+| 22 | §16 | Product backlog of user stories added | Agile lecture (XP and Scrum) |
+
+---
+
+## 15. Requirements engineering process
+
+The requirements were found, written, checked and changed with the activities of the requirements-engineering lecture: elicitation, specification, validation and management. The process was iterative: Phase 1 produced SRS v1.0 and a prototype; Phase 2 refined both.
+
+### 15.1 Elicitation and analysis
+
+| Activity | What the team did | Result |
+|---|---|---|
+| Requirements discovery | Studied similar marketplaces (§2) and wrote scenarios of real use (§9). The Phase 1 prototype was reviewed and its problems were listed as findings P1–P20 (`docs/PHASE2_PLAN.md`). | Candidate requirements; Phase 1 findings |
+| Classification and organisation | Grouped requirements by role: accounts, customer, technician, administrator, notifications | FR-1.x to FR-5.x |
+| Prioritisation and negotiation | Kept the rubric items first; moved deployment, HTTPS and the other bonus items out of scope | Scope in §1.4 |
+| Specification | Wrote each requirement twice: user requirement (§5) and system requirement (§6), then form-based (§11) and tabular (§12) specifications for the complex ones | This document |
+
+### 15.2 Requirements validation
+
+Validation checks that the requirements describe the system the customer really wants. An error found here is far cheaper to fix than after delivery.
+
+| Check | Question | How it was done for HomeFix |
+|---|---|---|
+| Validity | Do the functions support the users' needs? | Each function is traced to a scenario (§9) or a use case (§10) |
+| Consistency | Are there conflicts? | The status tables (§12.1, §12.2) define one allowed set of moves; the system requirements use the same limits as the validation table (§12.4) |
+| Completeness | Is every needed function there? | Every page of the prototype (§8) maps to a requirement; the traceability matrix (§13) has no empty row |
+| Realism | Can it be built with the time and technology? | Bonus items were left out (§1.4); the system was built and runs on XAMPP |
+| Verifiability | Can each requirement be checked? | Every FR has at least one test (§13), and every NFR has a "How it is checked" column (§7) |
+
+**Techniques used:** reviews of this document by the team, prototyping (the Phase 1 prototype and the Phase 2 screens), and test-case generation (TESTING.md §4–§6: each test case names the requirement it checks).
+
+### 15.3 Requirements management
+
+Requirements change as the system is used and understood. The changes from v1.0 to v2.0 are listed with their reasons in §14, and every requirement is linked to its design, code and tests in §13 and `docs/TRACEABILITY.md`, so the effect of a change can be found.
+
+---
+
+## 16. Product backlog: user stories
+
+In agile development, user requirements are written as user stories and kept in a prioritised product backlog (agile lecture: XP and Scrum). Each story below points to the functional requirements that specify it. *Priority* is the order of value for the users; *Size* is the team's estimate in ideal days (a relative size: a story of size 6 is about three times a story of size 2); *Sprint* is the checkpoint that delivered it (SDD §7.3).
+
+| ID | User story | FRs | Priority | Size | Sprint |
+|---|---|---|---|---|---|
+| US-01 | As a **customer**, I want to create an account and sign in, so that my requests are kept under my name. | FR-1.1, FR-1.4–1.6 | Must | 3 | CP3 |
+| US-02 | As a **technician**, I want to sign up with my specialty and area, so that I see jobs I can do. | FR-1.2 | Must | 1 | CP3 |
+| US-03 | As an **admin**, I want to sign in to my own portal and create other admins, so that only staff can manage the platform. | FR-1.3 | Must | 1 | CP3 |
+| US-04 | As a **customer**, I want to post a repair request with photos, so that technicians understand the job and can price it. | FR-2.1 | Must | 2 | CP4 |
+| US-05 | As a **customer**, I want to compare offers by price, rating or time and accept one, so that I choose the technician that suits me. | FR-2.3 | Must | 2 | CP4 |
+| US-06 | As a **technician**, I want to see open requests in my specialty and send an offer, so that I can win jobs. | FR-3.1, FR-3.2 | Must | 3 | CP5 |
+| US-07 | As a **technician**, I want to mark a job as started and completed, so that the customer knows the progress. | FR-3.3 | Must | 1 | CP5 |
+| US-08 | As an **admin**, I want to verify technicians, so that customers can trust them. | FR-4.2 | Must | 1 | CP6 |
+| US-09 | As a **customer**, I want to rate a technician after the job, so that other customers can choose well. | FR-2.4 | Should | 1 | CP4 |
+| US-10 | As a **customer**, I want to see all my requests and cancel one, so that I stay in control of my jobs. | FR-2.2, FR-2.5 | Should | 1 | CP4 |
+| US-11 | As a **technician**, I want to see my rating and reviews, so that I know how customers see my work. | FR-3.4 | Should | 1 | CP5 |
+| US-12 | As an **admin**, I want to suspend users, moderate requests and reviews, and manage categories, so that the marketplace stays safe and up to date. | FR-4.1, FR-4.3–4.5 | Should | 2 | CP6 |
+| US-13 | As an **admin**, I want to edit each portal's menu, so that navigation can change without code. | FR-4.6 | Should | 1 | CP6 |
+| US-14 | As an **admin**, I want a log of every admin action, so that changes can be checked later. | FR-4.7 | Should | 1 | CP6 |
+| US-15 | As **any user**, I want to be notified about events that concern me, so that I do not miss an offer or a job update. | FR-5.1 | Should | 4 | CP7 |
+| US-16 | As **any user**, I want to update my profile and password, so that my details stay correct and safe. | FR-1.7 | Could | 1 | CP3 |
+
+The backlog also holds technical items that are not user stories: the MVC foundation (CP1, size 4), the database and Phase 1 migration (CP2, size 3), and the quality pass (CP8).
+
+### 16.1 Story broken into tasks
+
+The development team breaks each story into tasks, as in the XP lecture. Story US-05 (*accept an offer*):
+
+| Task | Description | Code |
+|---|---|---|
+| T1 | List the offers on the request with the technician's rating | `OfferRepository::forRequest()` |
+| T2 | Sort the offers by price, rating or time | `OfferSorter` and its three strategies |
+| T3 | Accept one offer: assign the technician, reject the others, all in one transaction | `OfferService::accept()`, `OfferRepository::accept()` |
+| T4 | Notify the accepted and the rejected technicians | `OfferAccepted` event, `NotifyPartiesListener` |
+| T5 | Show the result on the request page | `customer/requests/show.php` |
+| T6 | Write the tests | `CustomerModuleTest::testAcceptAssignsTechnicianRejectsOthersAndNotifies`, `RepositoriesTest::testAcceptOfferIsOneTransaction` |
+
