@@ -5,7 +5,7 @@
 |---|---|
 | **Document version** | 2.0 (Phase 2) |
 | **Replaces** | `SRS_Document.md` version 1.0 (Phase 1) |
-| **Course** | Web Application Development (PHP), MIU, Fall 2025 |
+| **Course** | Web Application Development (PHP), MIU, Fall 2026 |
 | **Status** | Describes the system as built and tested in Phase 2 |
 | **Related documents** | [SDD.md](SDD.md) (design), [TESTING.md](TESTING.md) (tests), [TRACEABILITY.md](TRACEABILITY.md) (requirement → code → test) |
 
@@ -49,11 +49,15 @@
 
 ### Authors
 
-> **To be completed by the team** (names and roles are not invented here; see SDD §7.2).
+The whole team wrote this document. Each student wrote the requirements of the part they built (SDD §7.2).
 
-| Name | Role | Sections |
-|---|---|---|
-| *[name]* | *[role]* | *[sections]* |
+| Name | ID | Role | Requirements |
+|---|---|---|---|
+| Yassin Ehab Mohamed | 2024/05457 | Team lead; MVC core and database | NFR-3.x, NFR-4.x, operating environment (§4.2) |
+| Ammar Tarek Abdelwaly | 2024/02166 | Authentication and navigation | FR-1.1 – FR-1.7, FR-4.6 |
+| Kareem Wael Hassan | 2024/06959 | Customer module | FR-2.1 – FR-2.5 |
+| David Safwat Nagy | 2024/03552 | Technician module and notifications | FR-3.1 – FR-3.4, FR-5.1 |
+| Abdullah Salah Ahmed | 2024/03940 | Admin module | FR-4.1 – FR-4.5, FR-4.7 |
 
 ### How to read this document
 

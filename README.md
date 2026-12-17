@@ -1,6 +1,6 @@
 # HomeFix
 
-Home-repair marketplace (MIU Web Application Development, Fall 2025). Customers post repair
+Home-repair marketplace (MIU Web Application Development, Fall 2026). Customers post repair
 requests, verified technicians send offers, customers accept one, and admins moderate.
 Custom MVC in plain PHP 8 (no framework) on XAMPP.
 
@@ -114,6 +114,7 @@ The full design is in [docs/SDD.md](docs/SDD.md).
 | [docs/TESTING.md](docs/TESTING.md) | Testing Document: test plan, unit test inventory, system, validation and security test cases with results, browser checks, defect log |
 | [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) | Final Report: summary, Phase 1 vs Phase 2, rubric evidence, install guide, lessons, future work |
 | [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 20-minute discussion demo for all 3 roles, with likely questions |
+| [docs/HomeFix_Phase_II_SDD.docx](docs/HomeFix_Phase_II_SDD.docx) | The SDD written into the course's Phase II template, for the discussion |
 | `docs/*.docx`, `docs/*.pdf` | Word and PDF copies of the SRS, SDD, Testing Document and Final Report |
 | `docs/test-results/` | Saved results: PHPUnit (text and JUnit XML), system tests, browser check |
 | [docs/SDD.md](docs/SDD.md) | Software Design Document: architecture, class, sequence and state diagrams, ERD, data dictionary, UI, project plan |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project** | HomeFix: home-repair services marketplace |
-| **Course** | Web Application Development (PHP), MIU, Fall 2025 |
+| **Course** | Web Application Development (PHP), MIU, Fall 2026 |
 | **Document** | Testing Document, version 1.0 (Phase 2) |
 | **Build tested** | Git `main` after Checkpoint 9 (`05198c3`) plus the Checkpoint 10 test tools |
 | **Related** | `docs/SRS_v2.md` (requirements), `docs/SDD.md` (design), `docs/TRACEABILITY.md` (requirement → test) |
@@ -94,13 +94,10 @@ The system tests add their own accounts with a time stamp in the e-mail (for exa
 
 ### 1.6 Roles
 
-> **To be completed by the team** (names and roles not invented, see SDD §7.2).
-
 | Role | Responsibility | Member |
 |---|---|---|
-| Test lead | Plan, exit decision | *[name]* |
-| Test author | Unit and system test cases | *[name]* |
-| Tester | Execution, defect reports, retest | *[name]* |
+| Unit test author | PHPUnit tests for their own module | Each student (SDD §7.2): Yassin Ehab Mohamed (core, database), Ammar Tarek Abdelwaly (authentication, menu), Kareem Wael Hassan (customer), David Safwat Nagy (technician, notifications), Abdullah Salah Ahmed (admin) |
+| Test plan, system tests, defect log | Plan, execution, defect reports, retest, exit decision | The whole team |
 
 ### 1.7 Entry and exit criteria
 

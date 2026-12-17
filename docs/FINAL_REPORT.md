@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Project** | HomeFix: home maintenance and repair services marketplace |
-| **Course** | Software Engineering / Web Application Development (PHP), MIU, Fall 2025 |
+| **Course** | Software Engineering / Web Application Development (PHP), MIU, Fall 2026 |
 | **Instructors** | Dr. Mohamed Shalaby, Dr. Mohamed El Hossiny |
-| **Team** | *[5 team members, to be completed by the team]* |
-| **Discussion date** | *[to be completed by the team]* |
+| **Team** | Yassin Ehab Mohamed (2024/05457); Ammar Tarek Abdelwaly (2024/02166); Kareem Wael Hassan (2024/06959); David Safwat Nagy (2024/03552); Abdullah Salah Ahmed (2024/03940) |
+| **Discussion date** | 19 December 2026 |
 | **Documents** | [SRS v2.0](SRS_v2.md) · [SDD](SDD.md) · [Testing Document](TESTING.md) · [Traceability](TRACEABILITY.md) · [Demo script](DEMO_SCRIPT.md) |
 
 ## Contents
@@ -218,15 +218,15 @@ Every portal has a bell for notifications, and a Profile page for changing detai
 
 ## 9. Team contributions
 
-> **To be completed by the team.** Names, roles and contributions are not invented here. Fill in the same people as SDD §7.2.
+Each student built one part of the system and wrote its unit tests (WP8). The whole team wrote the documents (WP9).
 
 | Member | Role | Main contributions | Work packages (SDD §7.2) |
 |---|---|---|---|
-| *[name]* | *[role]* | *[contributions]* | *[WP]* |
-| *[name]* | *[role]* | *[contributions]* | *[WP]* |
-| *[name]* | *[role]* | *[contributions]* | *[WP]* |
-| *[name]* | *[role]* | *[contributions]* | *[WP]* |
-| *[name]* | *[role]* | *[contributions]* | *[WP]* |
+| Yassin Ehab Mohamed (2024/05457) | Team lead; MVC core and database | MVC core (front controller, router, middleware, DI container, Database singleton); schema, Phase 1 migration, seed and installer | WP1, WP2, WP8, WP9 |
+| Ammar Tarek Abdelwaly (2024/02166) | Authentication and navigation | AuthService, sign-in and sign-up for 3 roles, login throttling, CSRF, profile and password; dynamic self-referencing menu | WP3, WP8, WP9 |
+| Kareem Wael Hassan (2024/06959) | Customer module | Requests with photos, edit and cancel, offer comparison (Strategy), accept-offer transaction, reviews | WP4, WP8, WP9 |
+| David Safwat Nagy (2024/03552) | Technician module and notifications | Specialty feed, send/edit/withdraw offers, start and complete jobs; Observer events and live notifications | WP5, WP7, WP8, WP9 |
+| Abdullah Salah Ahmed (2024/03940) | Admin module | Verify and suspend users, categories CRUD, request and review moderation, Menu Manager, audit log | WP6, WP8, WP9 |
 
 ## 10. Challenges and lessons learned
 
