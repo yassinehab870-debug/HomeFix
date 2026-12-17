@@ -66,13 +66,13 @@ $action = $editing ? '/customer/requests/' . $request->id() . '/edit' : '/custom
 
         <div class="form-grid-2">
             <div class="form-group">
-                <label for="district" class="form-label">Governorate / District</label>
-                <input type="text" id="district" name="district" class="form-control<?= invalid_class('district') ?>" placeholder="e.g. Nasr City, Cairo" maxlength="100" value="<?= e($value('district', $editing ? $request->district() : '')) ?>">
+                <label for="district" class="form-label">Governorate / District <span class="required">*</span></label>
+                <input type="text" id="district" name="district" class="form-control<?= invalid_class('district') ?>" placeholder="e.g. Nasr City, Cairo" required maxlength="100" value="<?= e($value('district', $editing ? $request->district() : '')) ?>">
                 <?= error_for('district') ?>
             </div>
             <div class="form-group">
-                <label for="location_details" class="form-label">Exact Address</label>
-                <input type="text" id="location_details" name="location_details" class="form-control<?= invalid_class('location_details') ?>" placeholder="Building, floor, apartment" maxlength="255" value="<?= e($value('location_details', $editing ? $request->locationDetails() : '')) ?>">
+                <label for="location_details" class="form-label">Exact Address <span class="required">*</span></label>
+                <input type="text" id="location_details" name="location_details" class="form-control<?= invalid_class('location_details') ?>" placeholder="Building, floor, apartment" required maxlength="255" value="<?= e($value('location_details', $editing ? $request->locationDetails() : '')) ?>">
                 <?= error_for('location_details') ?>
             </div>
         </div>
@@ -88,8 +88,8 @@ $action = $editing ? '/customer/requests/' . $request->id() . '/edit' : '/custom
                 <?= error_for('urgency') ?>
             </div>
             <div class="form-group">
-                <label for="preferred_time" class="form-label">Preferred Time</label>
-                <input type="text" id="preferred_time" name="preferred_time" class="form-control<?= invalid_class('preferred_time') ?>" placeholder="e.g. Morning, 10am-2pm" maxlength="100" value="<?= e($value('preferred_time', $editing ? $request->preferredTime() : '')) ?>">
+                <label for="preferred_time" class="form-label">Preferred Time <span class="required">*</span></label>
+                <input type="text" id="preferred_time" name="preferred_time" class="form-control<?= invalid_class('preferred_time') ?>" placeholder="e.g. Morning, 10am-2pm" required maxlength="100" value="<?= e($value('preferred_time', $editing ? $request->preferredTime() : '')) ?>">
                 <?= error_for('preferred_time') ?>
             </div>
         </div>

@@ -8,7 +8,7 @@
 | **Structure** | Follows IEEE Std 1016-2009 (design viewpoints) |
 | **Team** | Yassin Ehab Mohamed, Ammar Tarek Abdelwaly, Kareem Wael Hassan, David Safwat Nagy, Abdullah Salah Ahmed (roles in §7.2) |
 | **Phase 2 discussion** | 19 December 2026 |
-| **Code baseline** | Git `main`, after Checkpoint 8 (`9809785`); Phase 1 baseline is tag `phase1-final` |
+| **Code baseline** | Git `main`, after Checkpoint 8 (`9815f2b`); Phase 1 baseline is tag `phase1-final` |
 
 ---
 
@@ -73,7 +73,7 @@ Phase 1 was a static prototype with mock data. Phase 2 replaces it with a workin
 | R1 | `Project_Regulation.pdf`: grading rubric (SDD 25 marks, implementation 50 marks) |
 | R2 | `Project Plan.docx`: deliverables and course dates |
 | R3 | `docs/SRS_v2.md`: requirements (FR-x.y, NFR-x.y) |
-| R4 | `docs/PHASE2_PLAN.md`: implementation plan and design decisions D1–D25 |
+| R4 | `docs/PHASE2_PLAN.md`: implementation plan and design decisions D1–D26 |
 | R5 | `docs/TRACEABILITY.md`: requirement → route → code → test |
 | R6 | `docs/TESTING.md`: test plan and results |
 | R7 | IEEE Std 1016-2009, *Software Design Descriptions* |
@@ -187,7 +187,7 @@ HomeFix/
 │   ├── Database/          Migrator, SqlScript
 │   ├── Support/           ClockInterface, SystemClock
 │   └── Views/             layouts/, partials/, one folder per area
-├── config/                app.php, database.php, routes.php, services.php
+├── config/                app.php, middleware.php, routes.php, services.php
 ├── database/              schema.sql, migrations/, seed.sql, install.php
 ├── css/ js/ images/       Phase 1 assets (CSS changes additive only)
 ├── uploads/requests/      photos; .htaccess serves images only, never PHP
@@ -460,10 +460,10 @@ A customer's repair job (FR-2.x). Lifecycle in RequestStatus.
 | `title` | varchar(150) | no |  |  | Short summary (≤ 150) |
 | `description` | text | no |  |  | Problem details |
 | `urgency` | enum('Emergency','Today','Within 3 days','Flexible') | no | 'Flexible' |  | Emergency, Today, Within 3 days, Flexible |
-| `preferred_time` | varchar(100) | yes |  |  | Free text, e.g. Morning |
+| `preferred_time` | varchar(100) | yes |  |  | Required on submission; free text, e.g. Morning |
 | `budget_egp` | decimal(10,2) | yes |  |  | Optional budget, CHECK 0–100000; used by "Accept customer budget" |
-| `district` | varchar(100) | yes |  |  | Area used by the technician ?area= filter |
-| `location_details` | varchar(255) | yes |  |  | Building / floor, shown to the technician only after assignment |
+| `district` | varchar(100) | yes |  |  | Required on submission; area used by the technician ?area= filter |
+| `location_details` | varchar(255) | yes |  |  | Required on submission; building / floor, shown to the technician only after assignment |
 | `status` | enum('pending','accepted','in_progress','completed','cancelled','expired') | no | 'pending' | index | pending, accepted, in_progress, completed, cancelled, expired |
 | `final_price` | decimal(10,2) | yes |  |  | Price of the accepted offer |
 | `cancel_reason` | varchar(500) | yes |  |  | Reason given by customer or admin |
@@ -789,7 +789,7 @@ Rules are checked on the server by `App\Core\Validator`. HTML5 attributes (`requ
 
 | Rule | Used for |
 |---|---|
-| `required`, `string`, `min_length`, `max_length` | All text fields (title ≤ 150, offer note ≤ 300, review ≤ 1000) |
+| `required`, `string`, `min_length`, `max_length` | All text fields (title ≤ 150, district ≤ 100, address details ≤ 255, preferred time ≤ 100, offer note ≤ 300, review ≤ 1000) |
 | `email` | Sign-in, sign-up, profile; stored lowercased |
 | `egyptian_phone` | Mobile numbers: `01` + 9 digits |
 | `person_name` | Letters, spaces, hyphens, periods and apostrophes only |
@@ -860,19 +860,19 @@ Each student wrote the unit tests for their own module (WP8). The documents (WP9
 |---|---|---|---|
 | Teams and ideas confirmed | Week 2 (Sep 2026) | Project proposal | Done |
 | Phase 1 discussion: SRS + prototype | Week 6 (Oct 2026) | Tag `phase1-final` | Done |
-| M1 Foundation + schema (CP1–2) | — | `87dc3e2`, `c620540` | Done |
-| M2 Three portals working (CP3–6) | — | `1f662cd`, `a02c6be`, `10e8068`, `c528a46` | Done |
-| M3 Integration + quality (CP7–8) | — | `ca2fb4f`, `9809785` | Done |
-| M4 SDD (CP9) | — | this document | Done |
-| M5 SRS v2.0 + Testing Document (CP10) | — | `9312d64`: `docs/SRS_v2.md`, `docs/TESTING.md` | Done |
-| M6 Final report, fresh-install check, exports, tag `phase2-final` (CP12; deployment bonus skipped) | — | `18c8ae2`: `docs/FINAL_REPORT.md`, `docs/*.docx`, `docs/*.pdf` | Done |
+| M1 Foundation + schema (CP1–2) | 09 Dec 2026 | `5c64d1c`, `a0fd3cc` | Done |
+| M2 Three portals working (CP3–6) | 09–11 Dec 2026 | `6500692`, `9eca9cb`, `9168b8f`, `03ef380` | Done |
+| M3 Integration + quality (CP7–8) | 11 Dec 2026 | `32491fb`, `9815f2b` | Done |
+| M4 SDD (CP9) | 11 Dec 2026 | `05198c3`: this document | Done |
+| M5 SRS v2.0 + Testing Document (CP10) | 12 Dec 2026 | `a0adb18`: `docs/SRS_v2.md`, `docs/TESTING.md` | Done |
+| M6 Final report, fresh-install check, exports, tag `phase2-final` (CP12; deployment bonus skipped) | 12 Dec 2026 | `a437e9e`, `23163e5`: `docs/FINAL_REPORT.md`, `docs/*.docx`, `docs/*.pdf` | Done |
 | Phase 2 discussion | 19 Dec 2026 | Complete system + documents | Planned |
 
 ---
 
 ## 8. Design decisions and rationale
 
-The 25 decisions D1–D25 are recorded with their reasons in §3 of `docs/PHASE2_PLAN.md`. These are the ones that shape the design most:
+The 26 decisions D1–D26 are recorded with their reasons in §3 of `docs/PHASE2_PLAN.md`. These are the ones that shape the design most:
 
 | # | Decision | Effect on the design |
 |---|---|---|

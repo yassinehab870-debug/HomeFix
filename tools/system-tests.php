@@ -910,6 +910,40 @@ tc('TC-VAL-09', 'FR-4.4', 'Category name must be unique and use allowed characte
         return [$a && $b && $before === $after, sprintf('duplicate %s %s; bad characters %s %s; categories %d → %d', $a ? 'refused' : 'ACCEPTED', notes($dup), $b ? 'refused' : 'ACCEPTED', notes($bad), $before, $after)];
     });
 
+tc(
+    'TC-VAL-10',
+    'FR-2.1',
+    'Empty district, address and preferred time are refused',
+    'Signed in as a customer',
+    '1. Leave district, location_details and preferred_time empty, type a title and submit',
+    'title kept; empty district, address, preferred time',
+    'Errors shown for all 3 fields; old title input kept; no request created',
+    function () use ($requestErrors) {
+        $before = lastId('service_requests');
+        $keptTitle = "TC kept title {$GLOBALS['run']}";
+        $page = $requestErrors([
+            'title'            => $keptTitle,
+            'district'         => '',
+            'location_details' => '',
+            'preferred_time'   => '',
+        ]);
+        $created = lastId('service_requests') - $before;
+        $d = str_contains($page['body'], 'Governorate / District is required.');
+        $l = str_contains($page['body'], 'Exact address is required.');
+        $p = str_contains($page['body'], 'Preferred time is required.');
+        $old = str_contains($page['body'], $keptTitle);
+        $summary = sprintf(
+            'district=%s address=%s time=%s old_title=%s created=%d',
+            $d ? 'ok' : 'missing',
+            $l ? 'ok' : 'missing',
+            $p ? 'ok' : 'missing',
+            $old ? 'ok' : 'missing',
+            $created
+        );
+        return [$d && $l && $p && $old && $created === 0, $summary];
+    }
+);
+
 // ---------------------------------------------------------------------------------------
 // Security
 // ---------------------------------------------------------------------------------------

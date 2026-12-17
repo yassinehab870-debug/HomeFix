@@ -168,17 +168,19 @@ final class RequestService
             'category_id'      => ['required', 'integer', fn ($value): ?string => $this->categories->findActive((int) $value) === null
                 ? 'Please select a valid service category.' : null],
             'description'      => 'required|min_length:20|max_length:5000',
-            'district'         => 'nullable|max_length:100',
-            'location_details' => 'nullable|max_length:255',
+            'district'         => 'required|max_length:100',
+            'location_details' => 'required|max_length:255',
             'urgency'          => 'required|in:' . implode(',', Urgency::ALL),
-            'preferred_time'   => 'nullable|max_length:100',
+            'preferred_time'   => 'required|max_length:100',
             'budget_egp'       => 'nullable|numeric|between:0,100000',
             'photos'           => ['image', 'max_file_size:' . UploadService::MAX_KB],
         ], [
             'title'            => 'Problem title',
             'category_id'      => 'Service category',
             'description'      => 'Description',
+            'district'         => 'Governorate / District',
             'location_details' => 'Exact address',
+            'preferred_time'   => 'Preferred time',
             'budget_egp'       => 'Budget',
         ], [], $files)->after(static fn (): array => $photoTotal > UploadService::MAX_FILES ? ['photos' => self::TOO_MANY_PHOTOS] : [])
           ->throwIfFailed();

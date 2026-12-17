@@ -57,7 +57,7 @@ A run-through for the discussion: about **20 minutes**, all 3 roles, every rubri
 3. **Create:** fill in the form:
    - Plumbing, title "Bathroom tap dripping"
    - a description of at least 20 characters
-   - urgency *Today*, budget 300, district "Nasr City"
+   - urgency *Today*, district "Nasr City, Cairo", exact address "Building 10, Floor 3", preferred time "Morning", budget 300
    - attach the photo
 
    Submit. The request page shows **Open** and the photo. (FR-2.1, Create)
@@ -117,10 +117,10 @@ A run-through for the discussion: about **20 minutes**, all 3 roles, every rubri
 
 ## 9. Code, tests and documents (2 min)
 
-1. Run `C:\xampp\php\php.exe composer.phar test`: **239 tests, OK**.
+1. Run `C:\xampp\php\php.exe composer.phar test`: **240 tests, OK**.
 2. Show the folders: `app/Controllers`, `app/Services`, `app/Repositories`, `app/Views` (MVC plus layers).
 3. Open `docs/TRACEABILITY.md`: each FR → route → controller method → service → tests → system test case.
-4. Name the documents: SRS v2.0, SDD with 19 diagrams, Testing Document (59 of 59 system cases), Final Report.
+4. Name the documents: SRS v2.0, SDD with 20 diagrams, Testing Document (60 of 60 system cases), Final Report.
 
 ---
 

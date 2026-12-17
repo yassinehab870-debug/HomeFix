@@ -5,18 +5,18 @@
 | **Project** | HomeFix: home-repair services marketplace |
 | **Course** | Web Application Development (PHP), MIU, Fall 2026 |
 | **Document** | Testing Document, version 1.0 (Phase 2) |
-| **Build tested** | Git `main` after Checkpoint 9 (`3a783b0`) plus the Checkpoint 10 test tools |
+| **Build tested** | Git `main` after Checkpoint 9 (`05198c3`) plus the Checkpoint 10 test tools |
 | **Related** | `docs/SRS_v2.md` (requirements), `docs/SDD.md` (design), `docs/TRACEABILITY.md` (requirement → test) |
 
 ## Summary of results
 
 | Test level | Tool | Cases | Passed | Failed | Evidence |
 |---|---|---|---|---|---|
-| Automated unit and integration tests | PHPUnit 9.6 (`composer test`) | 239 tests, 849 assertions | 239 | 0 | [phpunit.txt](test-results/phpunit.txt), [junit.xml](test-results/junit.xml) |
+| Automated unit and integration tests | PHPUnit 9.6 (`composer test`) | 240 tests, 859 assertions | 240 | 0 | [phpunit.txt](test-results/phpunit.txt), [junit.xml](test-results/junit.xml) |
 | System test cases (functional) | `tools/system-tests.php` | 40 | 40 | 0 | §4, [system-tests.md](test-results/system-tests.md) |
-| Validation test cases | `tools/system-tests.php` | 9 | 9 | 0 | §5 |
+| Validation test cases | `tools/system-tests.php` | 10 | 10 | 0 | §5 |
 | Security test cases | `tools/system-tests.php` + `tools/security-smoke.php` | 10 + 23 | 10 + 23 | 0 | §6 |
-| All pages under `E_ALL` | `tools/crawl.php` | 96 requests, 5 roles | 96 | 0 | §6.3 |
+| All pages under `E_ALL` | `tools/crawl.php` | 99 requests, 5 roles | 99 | 0 | §6.3 |
 | UI, responsive, browser | `tools/browser-check.mjs` | 12 layout runs (25 pages × 3 widths) + 8 behaviours | all | 0 | §7, [browser-check.md](test-results/browser-check.md) |
 | Code style (PSR-12) | `composer style` | 220 files | 0 errors | — | §2.4 |
 
@@ -123,8 +123,8 @@ The integration tests need MySQL. Without it they are skipped, not failed.
 
 ```
 PHPUnit 9.6.39 by Sebastian Bergmann and contributors.
-Time: 00:02.821, Memory: 12.00 MB
-OK (239 tests, 849 assertions)
+Time: 00:29.189, Memory: 18.00 MB
+OK (240 tests, 859 assertions)
 ```
 
 The full list of test names (`--testdox`) is in [test-results/phpunit.txt](test-results/phpunit.txt). The machine-readable result is in [test-results/junit.xml](test-results/junit.xml).
@@ -141,7 +141,7 @@ Counts include data-provider cases.
 | `CategoryServiceTest` | 7 | Category create, rename, toggle, guarded delete | FR-4.4 |
 | `ContainerViewHelpersTest` | 9 | DI container, view rendering and escaping, url()/asset() helpers, status badges | NFR-1.4, FR-2.2 |
 | `CsrfMiddlewareTest` | 2 | Missing token 403, oversized upload message | NFR-1.2, FR-2.1 |
-| `CustomerModuleTest` | 13 | Create/edit request with photos, history, sort, accept, cancel, review | FR-2.1–2.5 |
+| `CustomerModuleTest` | 14 | Create/edit request with photos, required location/time validation, history, sort, accept, cancel, review | FR-2.1–2.5 |
 | `EventDispatcherTest` | 7 | Observer: listener order, failures, notification and audit listeners | FR-5.1, FR-4.7 |
 | `KernelTest` | 9 | Dispatch, middleware order, 404/500 pages, CSRF, validation redirect, open-redirect guard | FR-1.4, NFR-1.2 |
 | `MenuManagerServiceTest` | 12 | Menu CRUD, cycle and depth rules, move, toggle | FR-4.6 |
@@ -160,7 +160,7 @@ Counts include data-provider cases.
 | `UserFactoryTest` | 4 | Factory builds each role with its profile; rating label | FR-1.1, FR-1.2, FR-3.4 |
 | `UserServiceTest` | 9 | Registration, uniqueness, admin creation, profile, password change | FR-1.1–1.3, FR-1.7 |
 | `ValidatorTest` | 29 | Every validation rule incl. Egyptian phone, password strength, Arabic names, images | FR-1.1, FR-2.1, FR-3.2 |
-| **Total** | **239** | | |
+| **Total** | **240** | | |
 
 ### 2.4 Static checks
 
@@ -194,7 +194,7 @@ No code-coverage driver (Xdebug or PCOV) is installed in XAMPP, so no line-cover
 
 ## 4. System test cases
 
-Run on a fresh install (`homefix_systest_clean`): **59 of 59 passed** (run on 2026-12-11 23:04, PHP 8.0.30).
+Run on a fresh install (`homefix_systest_clean`): **60 of 60 passed** (run on 2026-12-17 18:15, PHP 8.5.13).
 
 ### 4.1 Public pages
 
@@ -283,6 +283,7 @@ Boundary and invalid input for each form. In every case the form is shown again 
 | TC-VAL-06 | FR-3.2 | Offer price must be a number from 1 to 100000 | Ahmed signed in, an open Plumbing request | 1. Price 0<br>2. Price 100001<br>3. Price "abc" | 0, 100001, abc | Each refused with a price error; no offer row | 0: refused "Please correct the highlighted fields and try again." / "Price must be between 1 and 100000."; 100001: refused "Please correct the highlighted fields and try again." / "Price must be between 1 and 100000."; abc: refused "Please correct the highlighted fields and try again." / "Price must be a number."; offer rows 0 | Pass |
 | TC-VAL-07 | FR-2.4 | Review rating outside 1–5 is refused | A completed request of the test customer | 1. Post rating 6 | rating 6 | "Please select a rating."; stored rating unchanged | message shown; stored rating 5 | Pass |
 | TC-VAL-09 | FR-4.4 | Category name must be unique and use allowed characters | Signed in as admin | 1. Add "Plumbing"<br>2. Add "&lt;b&gt;Bad&lt;/b&gt;" | — | Both refused with a name error; no new category | duplicate refused "Please correct the highlighted fields and try again." / "A category with this name already exists."; bad characters refused "Please correct the highlighted fields and try again." / "Category name may contain letters, numbers, spaces and & / , . &#039; - only."; categories 8 → 8 | Pass |
+| TC-VAL-10 | FR-2.1 | Empty district, address and preferred time are refused | Signed in as a customer | 1. Leave district, location_details and preferred_time empty, type a title and submit | title kept; empty district, address, preferred time | Errors shown for all 3 fields; old title input kept; no request created | district=ok address=ok time=ok old_title=ok created=0 | Pass |
 
 **Other validation rules covered by unit tests** (`ValidatorTest`, `UserServiceTest`, `CustomerModuleTest`, `TechnicianServiceTest`, `MenuManagerServiceTest`, `CategoryServiceTest`):
 - Arabic letters accepted in names and length counted in characters, not bytes.
@@ -292,6 +293,7 @@ Boundary and invalid input for each form. In every case the form is shown again 
 - Category icon from the list only.
 - A 0 × 0 image and a 9000 × 9000 image refused.
 - Upload error codes from PHP turned into clear messages.
+- Required request location and scheduling fields (`district`, `location_details`, and `preferred_time`) refused when empty.
 
 ---
 
@@ -334,7 +336,7 @@ Boundary and invalid input for each form. In every case the form is shown again 
 
 ### 6.3 Robustness crawl
 
-`C:\xampp\php\php.exe tools\crawl.php` signs in as a guest, a customer, a verified technician, an unverified technician and an admin. It follows every internal link (96 requests). It fails on any status other than 200/302, on PHP error text in a page, or if `php-error.log` or `storage/logs/app.log` grows. Result: **96 requests, 0 problems.**
+`C:\xampp\php\php.exe tools\crawl.php` signs in as a guest, a customer, a verified technician, an unverified technician and an admin. It follows every internal link (99 requests). It fails on any status other than 200/302, on PHP error text in a page, or if `php-error.log` or `storage/logs/app.log` grows. Result: **99 requests, 0 problems.**
 
 ---
 
@@ -389,13 +391,10 @@ Boundary and invalid input for each form. In every case the form is shown again 
 
 ### 7.3 Microsoft Edge
 
-Edge 158 is installed on the test machine, but it could not be started headless. Its GPU and network processes crash on launch with exit code `-1073741819` (an access violation), with and without `--disable-gpu --no-sandbox`. Edge and Chrome use the same Chromium engine at the same version (158), so the Chrome results are expected to hold.
-
-**Manual check still to be done by the team:**
+Edge 158 is installed on the test machine, but it could not be started headless. Its GPU and network processes crash on launch with exit code `-1073741819` (an access violation), with and without `--disable-gpu --no-sandbox`. Edge and Chrome use the same Chromium engine at the same version (158), so the Chrome results are expected to hold. Automated Edge execution remains a known limitation on this machine; manual walkthrough steps are:
 1. Open http://localhost/HomeFix/ in Edge.
 2. Sign in as each demo role.
 3. Open the pages in §7.1 at full width and with the window narrowed to phone size.
-4. Record the result here.
 
 ### 7.4 Performance (NFR-3.1)
 
@@ -419,15 +418,15 @@ Defects found by testing during Phase 2. "Retest" names the test that now covers
 
 | ID | Found in | Severity | Defect | Fix | Commit | Retest |
 |---|---|---|---|---|---|---|
-| D-01 | CP7 click-through | Medium | The browser used a cached `style.css`, so landing cards hidden by the search stayed visible | `asset()` adds `?v=<file time>` to CSS and JS URLs | `ca2fb4f` | `ContainerViewHelpersTest`, browser check "Landing search" — Pass |
-| D-02 | CP7 click-through | Low | `/customer/requests/new?category=99` (unknown id) preselected Plumbing | Preselect only an active category | `ca2fb4f` | Manual — Pass |
-| D-03 | CP8 security review | High | `tools/style-check.php` could be run over HTTP (returned 200) | `.htaccess` blocks `tools/` | `9809785` | `security-smoke.php` #19 — Pass |
-| D-04 | CP8 security review | Low | Error page "Go back" link used `javascript:`, blocked by the new CSP | `data-history-back` handled in `js/app.js` | `9809785` | Crawl, browser check (no CSP errors) — Pass |
-| D-05 | CP8 upload testing | Medium | An upload larger than `post_max_size` showed "403 page expired" (PHP drops the body and the CSRF token with it) | `CsrfMiddleware` detects the dropped body and shows "upload too large" | `9809785` | `CsrfMiddlewareTest`, `RequestTest` — Pass |
-| D-06 | CP8 responsive check | Medium | On phones the notification dropdown opened partly off the left edge of the screen | Additive CSS in `dashboard.css` | `9809785` | Manual 375 px, browser check "bell" — Pass |
-| D-07 | CP8 crawl | Medium | A signed-in technician or admin clicking "Request Service" on the landing page got 403 | Staff see "Go to your dashboard" instead | `9809785` | `crawl.php` — Pass |
-| D-08 | CP8 upload testing | Medium | Image size in pixels was not limited (a small file can decode to a huge image) | Max 8000 × 8000 px; `getimagesize` type must match finfo | `9809785` | `ValidatorTest::testImageHeaderDimensionsAndUploadErrors` — Pass |
-| D-09 | CP9 screenshots | Low | "1 jobs" on offer cards and the technician dashboard | Singular/plural | `3a783b0` | Screenshot 30 — Pass |
+| D-01 | CP7 click-through | Medium | The browser used a cached `style.css`, so landing cards hidden by the search stayed visible | `asset()` adds `?v=<file time>` to CSS and JS URLs | `32491fb` | `ContainerViewHelpersTest`, browser check "Landing search" — Pass |
+| D-02 | CP7 click-through | Low | `/customer/requests/new?category=99` (unknown id) preselected Plumbing | Preselect only an active category | `32491fb` | Manual — Pass |
+| D-03 | CP8 security review | High | `tools/style-check.php` could be run over HTTP (returned 200) | `.htaccess` blocks `tools/` | `9815f2b` | `security-smoke.php` #19 — Pass |
+| D-04 | CP8 security review | Low | Error page "Go back" link used `javascript:`, blocked by the new CSP | `data-history-back` handled in `js/app.js` | `9815f2b` | Crawl, browser check (no CSP errors) — Pass |
+| D-05 | CP8 upload testing | Medium | An upload larger than `post_max_size` showed "403 page expired" (PHP drops the body and the CSRF token with it) | `CsrfMiddleware` detects the dropped body and shows "upload too large" | `9815f2b` | `CsrfMiddlewareTest`, `RequestTest` — Pass |
+| D-06 | CP8 responsive check | Medium | On phones the notification dropdown opened partly off the left edge of the screen | Additive CSS in `dashboard.css` | `9815f2b` | Manual 375 px, browser check "bell" — Pass |
+| D-07 | CP8 crawl | Medium | A signed-in technician or admin clicking "Request Service" on the landing page got 403 | Staff see "Go to your dashboard" instead | `9815f2b` | `crawl.php` — Pass |
+| D-08 | CP8 upload testing | Medium | Image size in pixels was not limited (a small file can decode to a huge image) | Max 8000 × 8000 px; `getimagesize` type must match finfo | `9815f2b` | `ValidatorTest::testImageHeaderDimensionsAndUploadErrors` — Pass |
+| D-09 | CP9 screenshots | Low | "1 jobs" on offer cards and the technician dashboard | Singular/plural | `05198c3` | Screenshot 30 — Pass |
 
 The Phase 1 findings fixed while the system was rebuilt (P1–P20 and C1–C8 in `docs/PHASE2_PLAN.md` §2) are not repeated here. They include:
 - user enumeration at login (P9);

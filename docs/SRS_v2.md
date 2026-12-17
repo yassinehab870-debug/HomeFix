@@ -309,8 +309,8 @@ Each requirement lists what the system shall do, its limits, and its messages. M
 
 **FR-2.1 Create and edit a request**
 1. **Fields:**
-   - Required: category (active), title (up to 150 characters), description (20–5000 characters) and urgency (one of Emergency, Today, Within 3 days, Flexible).
-   - Optional: preferred time, budget (0–100 000 EGP), district and address details.
+   - Required: category (active), title (up to 150 characters), description (20–5000 characters), governorate/district (up to 100 characters), exact address (up to 255 characters), urgency (one of Emergency, Today, Within 3 days, Flexible) and preferred time (up to 100 characters).
+   - Optional: budget (0–100 000 EGP).
 2. **Photos:**
    - At most 3 photos.
    - Each must be JPG, PNG or WebP, judged by the file content and not by the file name.
@@ -494,7 +494,7 @@ Each requirement lists what the system shall do, its limits, and its messages. M
 | ID | Requirement | How it is checked |
 |---|---|---|
 | NFR-4.1 **(new)** | The code shall follow PSR-4 and PSR-12, use `declare(strict_types=1)` and keep the layers separate: controller, service, repository, view. | `composer style`: 0 errors |
-| NFR-4.2 **(new)** | Business rules shall be testable without a database (repository interfaces with in-memory fakes). | 239 PHPUnit tests |
+| NFR-4.2 **(new)** | Business rules shall be testable without a database (repository interfaces with in-memory fakes). | 240 PHPUnit tests |
 
 ---
 
@@ -804,7 +804,10 @@ The state diagram is SDD Figure 15.
 | Technician sign-up | Experience | 0–60 | — |
 | Request | Title | Required; ≤ 150 | — |
 | Request | Description | Required; 20–5000 | "… at least 20 characters." |
+| Request | District | Required; ≤ 100 | "Governorate / District is required." |
+| Request | Exact address | Required; ≤ 255 | "Exact address is required." |
 | Request | Urgency | One of 4 values | — |
+| Request | Preferred time | Required; ≤ 100 | "Preferred time is required." |
 | Request | Budget | Optional; 0–100 000 | — |
 | Request | Photos | ≤ 3; JPG/PNG/WebP by content; ≤ 5 MB; ≤ 8000 × 8000 px | "Only JPG, PNG or WebP images are allowed." / "Each file must be 5 MB or smaller." / "You can upload up to 3 photos per request." |
 | Offer | Price | Required; 1–100 000 | — |

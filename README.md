@@ -89,7 +89,7 @@ Other checks (Apache and MySQL must be running for all but the first):
 | `C:\xampp\php\php.exe composer.phar style` | PSR-12 style on `app/`, `config/`, `tests/`, `tools/`, `database/` |
 | `C:\xampp\php\php.exe tools\security-smoke.php` | 23 live checks: CSRF, SQL injection, XSS, role access, IDOR, headers, blocked folders, uploads |
 | `C:\xampp\php\php.exe tools\crawl.php` | Opens every reachable page for 5 roles; fails on an error status or a PHP warning |
-| `C:\xampp\php\php.exe tools\system-tests.php --base=… --database=…` | 59 system test cases over HTTP. **They change data**, so they run only against a throw-away install (see [docs/TESTING.md](docs/TESTING.md) §1.4); `homefix_db` is refused |
+| `C:\xampp\php\php.exe tools\system-tests.php --base=… --database=…` | 60 system test cases over HTTP. **They change data**, so they run only against a throw-away install (see [docs/TESTING.md](docs/TESTING.md) §1.4); `homefix_db` is refused |
 | `node tools\browser-check.mjs` | Layout at 1366/768/375 px, console and CSP errors, and the JavaScript behaviours, in headless Chrome (needs `npm install` first) |
 
 ## How the code is organised

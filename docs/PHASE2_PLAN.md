@@ -2,7 +2,7 @@
 
 **Version:** 2.0 (revised after review against all source files)
 **Status:** Draft for team approval (Checkpoint 0)
-**Baseline:** git tag `phase1-final` (commit `dc22344`), the untouched Phase 1 prototype
+**Baseline:** git tag `phase1-final` (commit `f8ad496`), the untouched Phase 1 prototype
 
 **Source documents this plan follows:**
 
@@ -10,7 +10,7 @@
 |---|---|
 | `Project_Regulation.pdf` (MIU, Fall 2025, Dr. Mohamed Shalaby & Dr. Mohamed El Hossiny) | Phase 2 grading rubric: SDD 25 marks + Implementation 50 marks + 4 bonus items. It also holds the Phase 1 SRS rubric, which the revised SRS must still satisfy. |
 | `Project Plan (1).docx` | Deliverables list (Proposal, SRS, SDD, Prototype, **Testing Document**, Final Software, **Final Report**), team of **5**, Phase 2 discussion = **Week 15, 25 Dec 2025: "SRS, SDD, Testing Documents & Complete System"** |
-| Phase 2 brief (team notes) | Architecture, schema, FR → CRUD list, rubric tactics, checkpoints, hard rules |
+| Phase 2 master prompt (`PHASE2_CLAUDE_CODE_PROMPT.md`) | Architecture, schema, FR → CRUD list, rubric tactics, checkpoints, hard rules |
 | `SRS_Document.md` | Phase 1 requirements: FR-1.x to FR-4.x, NFR-1.x to NFR-3.x |
 | Phase 1 code (every file read in full) | Current UI, form field names, JS behaviour, CSS classes |
 
