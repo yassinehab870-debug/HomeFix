@@ -1,0 +1,155 @@
+%% Entity-relationship diagram: database/schema.sql (homefix_db)
+erDiagram
+    roles ||--o{ users : "role_id"
+    roles ||--o{ menu_items : "role_id (NULL = all)"
+    users ||--o| customer_profiles : "user_id (1:1)"
+    users ||--o| technician_profiles : "user_id (1:1)"
+    categories ||--o{ technician_profiles : "category_id (specialty)"
+    users |o--o{ technician_profiles : "verified_by (admin)"
+    users ||--o{ service_requests : "customer_id"
+    users |o--o{ service_requests : "assigned_technician_id"
+    users |o--o{ service_requests : "cancelled_by"
+    categories ||--o{ service_requests : "category_id"
+    service_requests ||--o{ request_attachments : "request_id"
+    service_requests ||--o{ offers : "request_id"
+    users ||--o{ offers : "technician_id"
+    offers |o--o| service_requests : "accepted_offer_id"
+    service_requests ||--o| reviews : "request_id (unique)"
+    users ||--o{ reviews : "customer_id / technician_id"
+    users |o--o{ reviews : "hidden_by"
+    users ||--o{ notifications : "user_id"
+    menu_items |o--o{ menu_items : "parent_id (self reference)"
+    users |o--o{ audit_logs : "admin_id"
+
+    roles {
+        TINYINT id PK
+        VARCHAR name UK
+    }
+    users {
+        INT id PK
+        TINYINT role_id FK
+        VARCHAR full_name
+        VARCHAR email "UK with role_id"
+        VARCHAR phone
+        VARCHAR password "bcrypt"
+        ENUM status "active|suspended"
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    customer_profiles {
+        INT user_id PK,FK
+        VARCHAR address
+        VARCHAR district
+    }
+    technician_profiles {
+        INT user_id PK,FK
+        INT category_id FK
+        VARCHAR service_area
+        TINYINT experience_years "0-60"
+        TEXT bio
+        TINYINT is_verified
+        INT verified_by FK
+        DATETIME verified_at
+        DECIMAL rating_avg "NULL or 1-5"
+        INT rating_count
+        INT completed_jobs
+    }
+    categories {
+        INT id PK
+        VARCHAR name UK
+        VARCHAR description
+        VARCHAR icon
+        TINYINT is_active
+        TIMESTAMP created_at
+    }
+    service_requests {
+        INT id PK
+        INT customer_id FK
+        INT category_id FK
+        INT assigned_technician_id FK
+        INT accepted_offer_id FK
+        VARCHAR title
+        TEXT description
+        ENUM urgency
+        VARCHAR preferred_time
+        DECIMAL budget_egp "0-100000"
+        VARCHAR district
+        VARCHAR location_details
+        ENUM status
+        DECIMAL final_price
+        VARCHAR cancel_reason
+        INT cancelled_by FK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        DATETIME completed_at
+    }
+    request_attachments {
+        INT id PK
+        INT request_id FK
+        VARCHAR file_path
+        VARCHAR original_name
+        VARCHAR mime
+        INT size_bytes
+        TIMESTAMP created_at
+    }
+    offers {
+        INT id PK
+        INT request_id FK "UK with technician_id"
+        INT technician_id FK
+        DECIMAL price_egp "1-100000"
+        VARCHAR eta_or_duration
+        TINYINT includes_materials
+        VARCHAR note
+        ENUM status "pending|accepted|rejected|withdrawn"
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    reviews {
+        INT id PK
+        INT request_id FK,UK
+        INT customer_id FK
+        INT technician_id FK
+        TINYINT rating "1-5"
+        VARCHAR comment
+        TINYINT is_hidden
+        INT hidden_by FK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    notifications {
+        INT id PK
+        INT user_id FK
+        VARCHAR message
+        VARCHAR link
+        TINYINT is_read
+        TIMESTAMP created_at
+    }
+    menu_items {
+        INT id PK
+        INT parent_id FK "self"
+        TINYINT role_id FK
+        VARCHAR label
+        VARCHAR route
+        VARCHAR icon
+        SMALLINT sort_order
+        TINYINT is_active
+    }
+    audit_logs {
+        INT id PK
+        INT admin_id FK
+        VARCHAR action
+        VARCHAR target_type
+        INT target_id
+        VARCHAR reason
+        TIMESTAMP created_at
+    }
+    login_attempts {
+        INT id PK
+        VARCHAR email
+        VARCHAR ip_address
+        TIMESTAMP attempted_at
+    }
+    schema_migrations {
+        VARCHAR version PK
+        TIMESTAMP applied_at
+    }

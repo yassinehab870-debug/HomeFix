@@ -1,0 +1,294 @@
+Container View Helpers (Tests\Unit\Core\ContainerViewHelpers)
+ [x] Container autowires constructor dependencies
+ [x] Container bind creates new instance each time
+ [x] Container fails clearly for interfaces without binding
+ [x] View renders template inside layout and escapes output
+ [x] View rejects missing templates and path traversal
+ [x] Url helper uses base path and clean urls
+ [x] Url helper falls back to query route without rewrite
+ [x] Status labels and badge classes match phase 1 mapping
+ [x] Escaping and money formatting
+
+Kernel (Tests\Unit\Core\Kernel)
+ [x] Dispatches closure handler with route params
+ [x] Middleware runs in declared order with params
+ [x] Unknown route renders 404 page
+ [x] Post without csrf token is rejected with 403
+ [x] Post with valid csrf token reaches controller
+ [x] Validation exception redirects back with errors and old input
+ [x] Foreign referer is ignored to prevent open redirect
+ [x] Unexpected exception renders generic 500 without leaking details
+ [x] Redirect response resolves app paths
+
+Request (Tests\Unit\Core\Request)
+ [x] Detects base path from script name
+ [x] Strips base path and front controller name
+ [x] Normalises path
+ [x] Post input takes precedence over query
+ [x] String input is trimmed and ignores arrays
+ [x] Route params are immutable
+ [x] Detects https
+ [x] Detects a post body dropped for being too large
+
+Router (Tests\Unit\Core\Router)
+ [x] Matches static route
+ [x] Matches root path
+ [x] Extracts numeric parameter
+ [x] Regex constraint rejects non numeric id
+ [x] Default placeholder matches any segment
+ [x] Trailing and double slashes are normalised
+ [x] Unknown path throws 404
+ [x] Wrong method throws 405
+ [x] Head request matches get route
+ [x] Group applies middleware only inside group
+
+Session Csrf (Tests\Unit\Core\SessionCsrf)
+ [x] Flash data lives for exactly one request
+ [x] Flash now is readable immediately
+ [x] Basic key value operations
+ [x] Csrf token is stable and verifies
+ [x] Csrf rejects missing wrong or non string tokens
+ [x] Csrf rotate invalidates old token
+
+Validator (Tests\Unit\Core\Validator)
+ [x] Required fails on empty and whitespace
+ [x] Optional empty field skips other rules
+ [x] Email
+ [x] Egyptian phone with data set "valid vodafone"
+ [x] Egyptian phone with data set "valid we"
+ [x] Egyptian phone with data set "too short"
+ [x] Egyptian phone with data set "too long"
+ [x] Egyptian phone with data set "wrong prefix"
+ [x] Egyptian phone with data set "letters"
+ [x] Egyptian phone with data set "with plus"
+ [x] Password strength messages with data set "short"
+ [x] Password strength messages with data set "no upper"
+ [x] Password strength messages with data set "no lower"
+ [x] Password strength messages with data set "no digit"
+ [x] Password strength messages with data set "no special"
+ [x] Password strength messages with data set "strong"
+ [x] Password is not trimmed
+ [x] Person name allows arabic and rejects digits
+ [x] Length rules count multibyte characters
+ [x] Numeric range rules
+ [x] In rule accepts values with spaces
+ [x] Closure rule for uniqueness
+ [x] Only first error per field is reported
+ [x] Custom labels and messages
+ [x] Throw if failed carries errors and safe old input
+ [x] Image rules check real mime type and size
+ [x] Max files and empty upload slots
+ [x] Image header dimensions and upload errors
+ [x] Unknown rule throws
+
+Sql Script (Tests\Unit\Database\SqlScript)
+ [x] Splits on semicolons and trims
+ [x] Last statement without semicolon is kept
+ [x] Removes line and block comments
+ [x] Double dash without space is not a comment
+ [x] Semicolons and comment markers inside literals are kept
+ [x] Bcrypt hashes survive intact
+ [x] Empty input gives no statements
+ [x] Project sql files split into statements
+
+Request Status (Tests\Unit\Domain\RequestStatus)
+ [x] Lifecycle transitions
+ [x] Customer rules
+ [x] Only an admin can stop a job in progress
+
+Event Dispatcher (Tests\Unit\Events\EventDispatcher)
+ [x] Listeners run in subscription order for matching types only
+ [x] Same listener subscribed twice runs once
+ [x] Failing listener is rethrown without error handler
+ [x] Error handler keeps later listeners running
+ [x] Notify listener writes every notice
+ [x] Audit listener records admin events only
+ [x] Admin cancellation tells customer assigned and pending technicians
+
+Auth Middleware (Tests\Unit\Middleware\AuthMiddleware)
+ [x] Guest is sent to the portal login
+ [x] Guest on shared page goes to role selection
+ [x] Active user passes through
+ [x] User suspended mid session is signed out
+ [x] Role middleware allows listed roles only
+ [x] Guest middleware redirects signed in users to their dashboard
+
+Csrf Middleware (Tests\Unit\Middleware\CsrfMiddleware)
+ [x] Oversized post gets a clear message instead of 403
+ [x] Missing token is 403 and valid token passes
+
+Service Request Builder (Tests\Unit\Models\ServiceRequestBuilder)
+ [x] Builds a pending request from only the steps called
+ [x] Refuses to build without the required parts
+
+User Factory (Tests\Unit\Models\UserFactory)
+ [x] Each creator builds its own product
+ [x] Shared steps live in the creator and phone is overridden for admins
+ [x] User model helpers
+ [x] Rating label shows new without reviews
+
+Audit Service (Tests\Unit\Services\AuditService)
+ [x] Record trims blank and long reasons
+ [x] Latest ignores unknown action filters
+ [x] Entry labels and tone
+
+Auth Service (Tests\Unit\Services\AuthService)
+ [x] Successful login stores user and rotates csrf
+ [x] Wrong password and unknown email give the same generic error
+ [x] Account of another role cannot log in through this portal
+ [x] Suspended message only after correct password
+ [x] Empty fields are rejected without recording an attempt
+ [x] Five failures lock the email and ip for five minutes
+ [x] Failures outside the window do not count
+ [x] User is reloaded from repository and logout clears it
+ [x] Forget user keeps the session for flash messages
+ [x] Garbage session value means guest
+
+Category Service (Tests\Unit\Services\CategoryService)
+ [x] Create cleans the name and audits
+ [x] Validation rules
+ [x] Rename keeps its own name and records the old one
+ [x] Toggle flips visibility
+ [x] Delete only when unused
+ [x] Unknown category is 404
+ [x] List includes disabled categories with counts
+
+Customer Module (Tests\Unit\Services\CustomerModule)
+ [x] Creates pending request with stored photos
+ [x] Rejects empty district location details and preferred time
+ [x] Validation messages
+ [x] Rejects more than three photos and non images
+ [x] Edit while pending can remove and add photos within the limit
+ [x] Cannot edit once assigned or someone elses request
+ [x] History shows only own requests newest first
+ [x] Accept assigns technician rejects others and notifies
+ [x] Accept guards
+ [x] Offers are sorted with the chosen strategy
+ [x] Cancel while pending closes offers and notifies technicians
+ [x] Cancel after accept notifies assigned technician but not once work started
+ [x] Review only for completed jobs then editable
+ [x] Cannot review someone elses job
+
+Menu Manager Service (Tests\Unit\Services\MenuManagerService)
+ [x] Create adds a child at the end and audits
+ [x] Field validation
+ [x] An item cannot move under itself or its descendant
+ [x] Parent must be in the same menu or shared
+ [x] Changing role is refused while children belong to another menu
+ [x] Depth is limited to three levels
+ [x] Update saves all fields
+ [x] Toggle hides the item and its subtree from the live menu
+ [x] Move swaps with the neighbour and stops at the edges
+ [x] Move works when siblings share the same order
+ [x] Delete refuses items with children
+ [x] Overview lists every item with blocked parents
+
+Menu Service (Tests\Unit\Services\MenuService)
+ [x] Builds sorted tree from self referencing rows
+ [x] Hides empty headings orphans and cycles
+ [x] For role filters by role and keeps shared items
+ [x] Marks best matching item and its ancestors
+ [x] Prefix match highlights section for detail pages
+ [x] Disabled items are excluded
+ [x] Tree helpers survive a cycle in the data
+
+Moderation Service (Tests\Unit\Services\ModerationService)
+ [x] Verify records the admin notifies and audits
+ [x] Revoke keeps the reason in the notification and audit
+ [x] Verification targets technicians only
+ [x] Suspend and reactivate toggle status with guards
+ [x] Admin accounts cannot be suspended here
+ [x] Optional reason is length checked
+ [x] Cancel requires a reason
+ [x] Cancel notifies customer and offering technicians and audits
+ [x] Admin can stop a job in progress but not a finished one
+ [x] Cancel unknown request is 404
+ [x] Request list filter ignores unknown statuses
+ [x] Hide and restore review with audit
+ [x] Directories come from the repository
+
+Notification Service (Tests\Unit\Services\NotificationService)
+ [x] Pages newest first and clamps the page number
+ [x] Empty history has one page
+ [x] Open marks read and returns the link
+ [x] Open refuses external links
+ [x] Cannot open or mark someone elses notification
+ [x] Mark all read only touches the user
+ [x] Safe link with data set "internal path"
+ [x] Safe link with data set "with query"
+ [x] Safe link with data set "null"
+ [x] Safe link with data set "protocol rel."
+ [x] Safe link with data set "backslash trick"
+ [x] Safe link with data set "absolute url"
+ [x] Safe link with data set "javascript"
+ [x] Safe link with data set "relative"
+ [x] Safe link with data set "header split"
+
+Technician Service (Tests\Unit\Services\TechnicianService)
+ [x] Feed shows open requests in own specialty with area filter
+ [x] Submit offer notifies customer and shows in feed
+ [x] Accept budget uses the posted budget not the submitted price
+ [x] Server side guards on submit
+ [x] Suspended technician is blocked
+ [x] Offer validation messages
+ [x] Edit withdraw and resubmit
+ [x] Cannot touch other technicians offers or closed ones
+ [x] Start then complete by assigned technician only
+ [x] Job lists split active and completed
+
+User Service (Tests\Unit\Services\UserService)
+ [x] Registers customer with normalised email hashed password and profile
+ [x] Customer validation messages
+ [x] Email must be unique across all roles for new accounts
+ [x] Phone is unique per role only
+ [x] Technician needs an active category and valid experience
+ [x] New technician is announced to active admins
+ [x] Create admin has no phone and is audited
+ [x] Update profile allows keeping own phone
+ [x] Change password checks current and strength
+
+Offer Sorter (Tests\Unit\Sorting\OfferSorter)
+ [x] Price is the default and keeps original order on ties
+ [x] Rating puts new technicians last and breaks ties by jobs
+ [x] Eta sorts by parsed hours with unreadable last
+ [x] Eta parsing with data set "minutes"
+ [x] Eta parsing with data set "hours"
+ [x] Eta parsing with data set "range"
+ [x] Eta parsing with data set "days"
+ [x] Eta parsing with data set "an hour"
+ [x] Eta parsing with data set "same day"
+ [x] Eta parsing with data set "tomorrow"
+ [x] Eta parsing with data set "unreadable"
+ [x] Options list every strategy
+
+Migrator (Tests\Integration\Migrator)
+ [x] Copies phase 1 accounts and is rerunnable
+ [x] Seed covers every status and keeps data consistent
+ [x] Menu tree is self referencing and two levels deep
+ [x] Foreign keys reject orphans and checks reject bad values
+ [x] Rating check constraint
+
+Repositories (Tests\Integration\Repositories)
+ [x] Finds seeded users by email and role
+ [x] Create writes user and profile atomically
+ [x] Uniqueness checks
+ [x] Profile and password updates
+ [x] Login attempts window and clear
+ [x] Menu from database builds the seeded tree
+ [x] Notifications belong to their owner
+ [x] Dashboard counters
+ [x] Request create edit attachments and joined fields
+ [x] Accept offer is one transaction
+ [x] Accept refuses unverified technician and changes nothing
+ [x] Cancel rejects pending offers
+ [x] Reviews recalculate technician rating
+ [x] Technician feed offer lifecycle and job progress
+ [x] Completed jobs carry the review including hidden flag
+ [x] Technician directory lists pending first and verification is recorded
+ [x] Category crud refuses to delete a category in use
+ [x] Menu crud keeps an item that still has children
+ [x] Admin cancel stops a job in progress and the audit log names it
+ [x] Hiding a review keeps the rating aggregate
+ [x] Notification history pages and find is owner only
+ [x] Public landing figures match the data
+

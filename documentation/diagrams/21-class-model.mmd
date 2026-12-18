@@ -1,0 +1,79 @@
+%% Class diagram: domain model (entity classes) with associations and multiplicities (lecture 5).
+%% Generalization (every entity extends Model) is shown in 06-class-core. Composition (filled diamond): photos, offers and the
+%% review are deleted with their request (ON DELETE CASCADE). Aggregation (hollow diamond): a category
+%% groups technicians, who stay when the category is disabled (ON DELETE RESTRICT).
+classDiagram
+    direction TB
+    class User {
+        -int id
+        -int roleId
+        -string fullName
+        -string email
+        -string status
+        +role() string
+        +isActive() bool
+    }
+    class CustomerProfile {
+        -string address
+        -string district
+    }
+    class TechnicianProfile {
+        -int categoryId
+        -string serviceArea
+        -bool isVerified
+        -float ratingAvg
+    }
+    class Category {
+        -string name
+        -bool isActive
+    }
+    class ServiceRequest {
+        -string title
+        -string urgency
+        -string status
+        -float budget
+        +isEditable() bool
+    }
+    class RequestAttachment {
+        -string filePath
+    }
+    class Offer {
+        -float price
+        -string eta
+        -string status
+        +isPending() bool
+    }
+    class Review {
+        -int rating
+        -string comment
+        -bool isHidden
+    }
+    class Notification {
+        -string message
+        -bool isRead
+    }
+    class MenuItem {
+        -string label
+        -string route
+        -int sortOrder
+        +children() MenuItem[]
+    }
+    class AuditLog {
+        -string action
+        -string targetType
+    }
+
+
+    User "1" -- "0..1" CustomerProfile : has
+    User "1" -- "0..1" TechnicianProfile : has
+    Category "1" o-- "*" TechnicianProfile : specialty
+    Category "1" -- "*" ServiceRequest : classifies
+    User "1" -- "*" ServiceRequest : posts (customer)
+    User "0..1" -- "*" ServiceRequest : assigned to (technician)
+    ServiceRequest "1" *-- "0..3" RequestAttachment : photos
+    ServiceRequest "1" *-- "*" Offer : receives
+    User "1" -- "*" Offer : sends (technician)
+    ServiceRequest "1" *-- "0..1" Review : rated by
+    User "1" -- "*" Notification : receives
+    User "0..1" -- "*" AuditLog : performed by (admin)
+    MenuItem "0..1" -- "*" MenuItem : parent / children

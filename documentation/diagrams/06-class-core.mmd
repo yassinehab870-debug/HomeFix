@@ -1,0 +1,123 @@
+%% Class diagram: core framework, MVC base classes and the Singleton / Factory Method patterns
+classDiagram
+    direction TB
+    class App { +run() void }
+    class Kernel {
+        -Router router
+        -Container container
+        -array global
+        +handle(Request) Response
+    }
+    class Router {
+        +get(path, action) Route
+        +post(path, action) Route
+        +group(middleware, callback) void
+        +match(method, path) array
+    }
+    class Route
+    class Container {
+        +bind(id, factory) void
+        +singleton(id, factory) void
+        +instance(id, object) void
+        +get(id) mixed
+    }
+    class MiddlewareInterface {
+        <<interface>>
+        +handle(Request, next, params) Response
+    }
+    class CsrfMiddleware
+    class GuestMiddleware
+    class AuthMiddleware
+    class RoleMiddleware
+    class Controller {
+        <<abstract>>
+        #render(view, data, layout) Response
+        #redirect(path) RedirectResponse
+        #back(fallback) RedirectResponse
+    }
+    class AdminController { <<abstract>> }
+    class CustomerRequestController
+    class TechnicianController
+    class View {
+        +composer(template, callable) void
+        +render(template, data, layout) string
+        +partial(name, data) string
+    }
+    class Response
+    class RedirectResponse
+    class Model {
+        <<abstract>>
+        +fromRow(array)$ static
+        +toArray() array
+    }
+    class User
+    class ServiceRequest
+    class Offer
+    class Database {
+        <<Singleton>>
+        -Database instance$
+        -Database(PDO pdo)
+        +getInstance()$ Database
+        +pdo() PDO
+        +transaction(callable) mixed
+    }
+    class UserFactory {
+        <<abstract>>
+        +make(data) array
+        +roleId()* int
+        #createProfile(data)* UserProfile
+        #phone(data) string
+    }
+    class CustomerFactory {
+        +roleId() int
+        #createProfile(data) UserProfile
+    }
+    class TechnicianFactory {
+        +roleId() int
+        #createProfile(data) UserProfile
+    }
+    class AdminFactory {
+        +roleId() int
+        #createProfile(data) UserProfile
+        #phone(data) string
+    }
+    class UserProfile {
+        <<interface>>
+        +userId() int
+    }
+    class CustomerProfile
+    class TechnicianProfile
+    class Validator {
+        +run(rules) self
+        +fails() bool
+        +errors() array
+        +throwIfFailed() void
+    }
+
+    App --> Kernel
+    Kernel --> Router
+    Kernel --> Container
+    Router "1" o-- "*" Route
+    Kernel ..> MiddlewareInterface : pipeline
+    MiddlewareInterface <|.. CsrfMiddleware
+    MiddlewareInterface <|.. GuestMiddleware
+    MiddlewareInterface <|.. AuthMiddleware
+    MiddlewareInterface <|.. RoleMiddleware
+    Controller <|-- AdminController
+    Controller <|-- CustomerRequestController
+    Controller <|-- TechnicianController
+    Controller --> View
+    Controller ..> Response
+    Response <|-- RedirectResponse
+    Model <|-- User
+    Model <|-- ServiceRequest
+    Model <|-- Offer
+    UserFactory <|-- CustomerFactory
+    UserFactory <|-- TechnicianFactory
+    UserFactory <|-- AdminFactory
+    UserFactory ..> User : creates
+    UserFactory ..> UserProfile : factory method
+    UserProfile <|.. CustomerProfile
+    UserProfile <|.. TechnicianProfile
+    CustomerFactory ..> CustomerProfile : creates
+    TechnicianFactory ..> TechnicianProfile : creates

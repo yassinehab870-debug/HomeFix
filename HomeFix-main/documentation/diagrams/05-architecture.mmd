@@ -1,0 +1,39 @@
+%% Layered architecture as built (app/). Arrows between layers show the direction of calls.
+flowchart TB
+    browser["Browser: HTML + css/ + js/app.js, js/home.js"]
+    subgraph web["Apache + .htaccess"]
+        direction LR
+        rewrite["mod_rewrite → index.php"]
+        block["403 for app/ config/ database/ tools/ …"]
+        hdr["nosniff, X-Frame-Options, Referrer-Policy"]
+    end
+    subgraph core["App\Core: front controller"]
+        direction LR
+        index["index.php → App::run()"] --> kernel["Kernel::handle()<br/>maps exceptions to flash / error page"] --> router["Router::match()<br/>Route + params"] --> mw["Middleware pipeline<br/>CsrfMiddleware (global), then<br/>GuestMiddleware or AuthMiddleware → RoleMiddleware"]
+        container["Container (DI, autowiring)<br/>config/services.php"]
+    end
+    subgraph mvc["MVC"]
+        direction LR
+        controllers["Controllers<br/>Home, Auth, Register, Profile, Dashboard,<br/>CustomerRequest, Technician, Notification,<br/>Admin\* extends AdminController"] --> views["Views: app/Views<br/>layouts public / auth / dashboard,<br/>partials, e() escaping"]
+        models["Models: User, ServiceRequest, Offer,<br/>Review, … extend abstract Model"]
+    end
+    subgraph services["Services: business rules"]
+        direction LR
+        svc["AuthService, UserService, RequestService,<br/>OfferService, TechnicianService, ReviewService,<br/>ModerationService, CategoryService, MenuService,<br/>MenuManagerService, NotificationService,<br/>AuditService, UploadService"]
+        validator["Validator →<br/>ValidationException"]
+        sorter["OfferSorter +<br/>OfferSortStrategy (Strategy)"]
+        factory["UserFactory + Customer/Technician/AdminFactory<br/>(Factory Method)"]
+        builder["ServiceRequestBuilder (Builder)"]
+    end
+    subgraph events["Observer"]
+        direction LR
+        dispatcher["EventDispatcher::dispatch()"] --> listeners["NotifyPartiesListener<br/>WriteAuditLogListener"]
+    end
+    subgraph data["Data access: Repository"]
+        direction LR
+        ifaces["*RepositoryInterface"] --> repos["PDO repositories<br/>extend Repository"] --> db["Database<br/>(Singleton PDO)"]
+    end
+    mariadb[("MariaDB homefix_db")]
+
+    browser --> web --> core --> mvc --> services --> data --> mariadb
+    services -- "domain events" --> events -- "notifications, audit_logs" --> data

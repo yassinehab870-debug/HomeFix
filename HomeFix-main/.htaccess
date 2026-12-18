@@ -1,0 +1,27 @@
+# HomeFix — Apache front-controller configuration
+Options -Indexes
+DirectoryIndex index.php
+
+# Never serve internal folders or project files, even without mod_rewrite.
+RedirectMatch 403 (?i)/(app|config|database|tests|tools|vendor|storage|docs|sql)(/|$)
+<FilesMatch "(?i)^(composer\.(json|lock|phar)|phpunit\.xml(\.dist)?|\.env.*|.*\.md|\.git.*)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block dotfiles/dot-folders (.git, .env)
+    RewriteRule (^|/)\. - [F,L]
+
+    # Existing files and folders (css/, images/, uploads/, Phase 1 shims) are served directly.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

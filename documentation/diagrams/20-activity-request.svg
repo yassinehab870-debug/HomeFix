@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1010" viewBox="0 0 1180 1010" font-family="Arial, Helvetica, sans-serif">
+<defs>
+  <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+    <path d="M1,1 L11,6 L1,11" fill="none" stroke="#000" stroke-width="1.4"/></marker>
+  <marker id="filled" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+    <path d="M1,1 L11,6 L1,11 z" fill="#000"/></marker>
+  <marker id="triangle" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M1,1 L19,10 L1,19 z" fill="white" stroke="#000" stroke-width="1.4"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<circle cx="360" cy="40" r="13" fill="#1A9FDB"/>
+<rect x="245.0" y="92.0" width="230" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="360.0" y="116.6" font-size="13" font-weight="normal" text-anchor="middle">Fill in New Request form</text>
+<text x="360.0" y="132.5" font-size="13" font-weight="normal" text-anchor="middle">(title, category, urgency, photos)</text>
+<path d="M360,193 L382,215 L360,237 L338,215 z" fill="white" stroke="#000" stroke-width="1.4"/>
+<rect x="25.0" y="187.0" width="190" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="120.0" y="211.6" font-size="13" font-weight="normal" text-anchor="middle">Show the form again</text>
+<text x="120.0" y="227.5" font-size="13" font-weight="normal" text-anchor="middle">with field errors</text>
+<rect x="260.0" y="282.0" width="200" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="360.0" y="306.6" font-size="13" font-weight="normal" text-anchor="middle">Store request</text>
+<text x="360.0" y="322.5" font-size="13" font-weight="normal" text-anchor="middle">(status pending)</text>
+<rect x="250.0" y="377.0" width="220" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="360.0" y="401.6" font-size="13" font-weight="normal" text-anchor="middle">Technician opens feed of</text>
+<text x="360.0" y="417.5" font-size="13" font-weight="normal" text-anchor="middle">requests in own specialty</text>
+<rect x="260.0" y="472.0" width="200" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="360.0" y="496.6" font-size="13" font-weight="normal" text-anchor="middle">Technician sends offer</text>
+<text x="360.0" y="512.5" font-size="13" font-weight="normal" text-anchor="middle">(price, ETA, note)</text>
+<path d="M360,573 L382,595 L360,617 L338,595 z" fill="white" stroke="#000" stroke-width="1.4"/>
+<rect x="25.0" y="567.0" width="190" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="120.0" y="591.6" font-size="13" font-weight="normal" text-anchor="middle">Show reason,</text>
+<text x="120.0" y="607.5" font-size="13" font-weight="normal" text-anchor="middle">no offer stored</text>
+<rect x="260.0" y="662.0" width="200" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="360.0" y="686.6" font-size="13" font-weight="normal" text-anchor="middle">Store offer (pending),</text>
+<text x="360.0" y="702.5" font-size="13" font-weight="normal" text-anchor="middle">notify customer</text>
+<path d="M360.0,53.0 L360.0,92.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M360.0,148.0 L360.0,193.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M338.0,215.0 L215.0,215.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<rect x="259.1" y="188.3" width="81.8" height="17.9" fill="white"/>
+<text x="300.0" y="204.6" font-size="13" font-weight="normal" text-anchor="middle">[not valid]</text>
+<path d="M120.0,187.0 L120.0,120.0 L245.0,120.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M360.0,237.0 L360.0,282.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<rect x="389.0" y="243.3" width="54.2" height="17.9" fill="white"/>
+<text x="392.0" y="259.6" font-size="13" font-weight="normal" text-anchor="start">[valid]</text>
+<path d="M360.0,338.0 L360.0,377.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M360.0,433.0 L360.0,472.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M360.0,528.0 L360.0,573.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M338.0,595.0 L215.0,595.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<rect x="252.2" y="568.3" width="95.6" height="17.9" fill="white"/>
+<text x="300.0" y="584.5" font-size="13" font-weight="normal" text-anchor="middle">[not allowed]</text>
+<path d="M120.0,567.0 L120.0,405.0 L250.0,405.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M360.0,617.0 L360.0,662.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<rect x="389.0" y="623.3" width="68.0" height="17.9" fill="white"/>
+<text x="392.0" y="639.5" font-size="13" font-weight="normal" text-anchor="start">[allowed]</text>
+<rect x="685.0" y="92.0" width="230" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="800.0" y="116.6" font-size="13" font-weight="normal" text-anchor="middle">Customer compares offers</text>
+<text x="800.0" y="132.5" font-size="13" font-weight="normal" text-anchor="middle">(sort by price / rating / ETA)</text>
+<path d="M360.0,718.0 L360.0,760.0 L530.0,760.0 L530.0,60.0 L800.0,60.0 L800.0,92.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M800,193 L822,215 L800,237 L778,215 z" fill="white" stroke="#000" stroke-width="1.4"/>
+<rect x="970.0" y="187.0" width="180" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="1060.0" y="211.6" font-size="13" font-weight="normal" text-anchor="middle">Cancel request,</text>
+<text x="1060.0" y="227.5" font-size="13" font-weight="normal" text-anchor="middle">notify technicians</text>
+<circle cx="1060" cy="310" r="15" fill="white" stroke="#1A9FDB" stroke-width="2.5"/>
+<circle cx="1060" cy="310" r="9" fill="#1A9FDB"/>
+<rect x="680.0" y="276.0" width="240" height="68" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="800.0" y="298.7" font-size="13" font-weight="normal" text-anchor="middle">Accept offer in one transaction</text>
+<text x="800.0" y="314.6" font-size="13" font-weight="normal" text-anchor="middle">(request accepted, other</text>
+<text x="800.0" y="330.4" font-size="13" font-weight="normal" text-anchor="middle">offers rejected)</text>
+<rect x="650.0" y="391" width="300" height="8" fill="#000"/>
+<rect x="585.0" y="442.0" width="190" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="680.0" y="466.6" font-size="13" font-weight="normal" text-anchor="middle">Notify the assigned</text>
+<text x="680.0" y="482.5" font-size="13" font-weight="normal" text-anchor="middle">technician</text>
+<rect x="825.0" y="442.0" width="190" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="920.0" y="466.6" font-size="13" font-weight="normal" text-anchor="middle">Notify the rejected</text>
+<text x="920.0" y="482.5" font-size="13" font-weight="normal" text-anchor="middle">technicians</text>
+<rect x="650.0" y="541" width="300" height="8" fill="#000"/>
+<rect x="695.0" y="592.0" width="210" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="800.0" y="616.6" font-size="13" font-weight="normal" text-anchor="middle">Technician starts job</text>
+<text x="800.0" y="632.5" font-size="13" font-weight="normal" text-anchor="middle">(request in_progress)</text>
+<rect x="680.0" y="682.0" width="240" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="800.0" y="706.6" font-size="13" font-weight="normal" text-anchor="middle">Technician marks job completed</text>
+<text x="800.0" y="722.5" font-size="13" font-weight="normal" text-anchor="middle">(completed_jobs + 1)</text>
+<rect x="695.0" y="772.0" width="210" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="800.0" y="796.6" font-size="13" font-weight="normal" text-anchor="middle">Customer rates the job</text>
+<text x="800.0" y="812.5" font-size="13" font-weight="normal" text-anchor="middle">(1–5 stars, comment)</text>
+<rect x="695.0" y="862.0" width="210" height="56" rx="22" ry="22" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="800.0" y="886.6" font-size="13" font-weight="normal" text-anchor="middle">Store review,</text>
+<text x="800.0" y="902.5" font-size="13" font-weight="normal" text-anchor="middle">recalculate rating_avg</text>
+<circle cx="800" cy="970" r="15" fill="white" stroke="#1A9FDB" stroke-width="2.5"/>
+<circle cx="800" cy="970" r="9" fill="#1A9FDB"/>
+<path d="M800.0,148.0 L800.0,193.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M822.0,215.0 L970.0,215.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<rect x="839.4" y="188.3" width="61.1" height="17.9" fill="white"/>
+<text x="870.0" y="204.6" font-size="13" font-weight="normal" text-anchor="middle">[cancel]</text>
+<path d="M1060.0,243.0 L1060.0,295.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M800.0,237.0 L800.0,276.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<rect x="829.0" y="243.3" width="61.1" height="17.9" fill="white"/>
+<text x="832.0" y="259.6" font-size="13" font-weight="normal" text-anchor="start">[accept]</text>
+<path d="M800.0,344.0 L800.0,391.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M680.0,399.0 L680.0,442.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M920.0,399.0 L920.0,442.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M680.0,498.0 L680.0,541.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M920.0,498.0 L920.0,541.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M800.0,549.0 L800.0,592.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M800.0,648.0 L800.0,682.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M800.0,738.0 L800.0,772.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M800.0,828.0 L800.0,862.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<path d="M800.0,918.0 L800.0,955.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<rect x="515" y="875" width="150" height="60" fill="white" stroke="#1A9FDB" stroke-width="2"/>
+<text x="590.0" y="901.6" font-size="13" font-weight="normal" text-anchor="middle">«system»</text>
+<text x="590.0" y="917.5" font-size="13" font-weight="normal" text-anchor="middle">HomeFix database</text>
+<path d="M665.0,905.0 L695.0,890.0" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+</svg>

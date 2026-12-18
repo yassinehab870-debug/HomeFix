@@ -1,0 +1,1 @@
+{ "theme": "default", "themeVariables": { "fontFamily": "Arial, sans-serif" }, "flowchart": { "htmlLabels": true }, "er": { "layoutDirection": "TB" } }

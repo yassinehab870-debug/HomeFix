@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="760" viewBox="0 0 1180 760" font-family="Arial, Helvetica, sans-serif">
+<defs>
+  <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+    <path d="M1,1 L11,6 L1,11" fill="none" stroke="#000" stroke-width="1.4"/></marker>
+  <marker id="filled" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+    <path d="M1,1 L11,6 L1,11 z" fill="#000"/></marker>
+  <marker id="triangle" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M1,1 L19,10 L1,19 z" fill="white" stroke="#000" stroke-width="1.4"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="white"/>
+<circle cx="590" cy="380" r="115" fill="#FBBC2E" stroke="#000" stroke-width="1.4"/>
+<text x="590.0" y="374.8" font-size="20" font-weight="bold" text-anchor="middle">HomeFix</text>
+<text x="590.0" y="399.2" font-size="20" font-weight="bold" text-anchor="middle">System</text>
+<rect x="35" y="74" width="210" height="72" fill="#0B4F6C" stroke="#000"/>
+<text x="140" y="115" font-size="16" font-weight="bold" fill="white" text-anchor="middle">Customer</text>
+<rect x="35" y="344" width="210" height="72" fill="#0B4F6C" stroke="#000"/>
+<text x="140" y="385" font-size="16" font-weight="bold" fill="white" text-anchor="middle">Technician</text>
+<rect x="35" y="614" width="210" height="72" fill="#0B4F6C" stroke="#000"/>
+<text x="140" y="655" font-size="16" font-weight="bold" fill="white" text-anchor="middle">Administrator</text>
+<rect x="935" y="164" width="210" height="72" fill="#8E2C55" stroke="#000"/>
+<text x="1040" y="205" font-size="16" font-weight="bold" fill="white" text-anchor="middle">MariaDB database</text>
+<rect x="935" y="524" width="210" height="72" fill="#8E2C55" stroke="#000"/>
+<text x="1040" y="565" font-size="16" font-weight="bold" fill="white" text-anchor="middle">Photo storage</text>
+<rect x="485" y="24" width="210" height="72" fill="#0B4F6C" stroke="#000"/>
+<text x="590" y="65" font-size="16" font-weight="bold" fill="white" text-anchor="middle">Google Fonts</text>
+<path d="M200.0,146.0 L491.4,320.8" stroke="#000" stroke-width="1.4" marker-end="url(#filled)" marker-start="url(#filled)"/>
+<rect x="242.8" y="213.8" width="205.8" height="33.7" fill="white"/>
+<text x="345.7" y="230.0" font-size="13" font-weight="normal" text-anchor="middle">request details, reviews /</text>
+<text x="345.7" y="245.9" font-size="13" font-weight="normal" text-anchor="middle">offers, status, notifications</text>
+<path d="M245.0,380.0 L475.0,380.0" stroke="#000" stroke-width="1.4" marker-end="url(#filled)" marker-start="url(#filled)"/>
+<rect x="270.9" y="360.4" width="178.2" height="33.7" fill="white"/>
+<text x="360.0" y="376.6" font-size="13" font-weight="normal" text-anchor="middle">offers, job updates /</text>
+<text x="360.0" y="392.5" font-size="13" font-weight="normal" text-anchor="middle">matching requests, rating</text>
+<path d="M200.0,614.0 L491.4,439.2" stroke="#000" stroke-width="1.4" marker-end="url(#filled)" marker-start="url(#filled)"/>
+<rect x="249.7" y="507.0" width="192.0" height="33.7" fill="white"/>
+<text x="345.7" y="523.2" font-size="13" font-weight="normal" text-anchor="middle">verifications, moderation /</text>
+<text x="345.7" y="539.1" font-size="13" font-weight="normal" text-anchor="middle">KPIs, audit log</text>
+<path d="M950.0,236.0 L696.8,337.3" stroke="#000" stroke-width="1.4" marker-end="url(#filled)" marker-start="url(#filled)"/>
+<rect x="796.3" y="274.9" width="54.2" height="17.9" fill="white"/>
+<text x="823.4" y="291.2" font-size="13" font-weight="normal" text-anchor="middle">records</text>
+<path d="M950.0,524.0 L696.8,422.7" stroke="#000" stroke-width="1.4" marker-end="url(#filled)" marker-start="url(#filled)"/>
+<rect x="782.5" y="461.7" width="81.8" height="17.9" fill="white"/>
+<text x="823.4" y="477.9" font-size="13" font-weight="normal" text-anchor="middle">photo files</text>
+<path d="M590.0,96.0 L590.0,265.0" stroke="#000" stroke-width="1.4" marker-end="url(#filled)"/>
+<rect x="535.3" y="168.8" width="109.4" height="17.9" fill="white"/>
+<text x="590.0" y="185.1" font-size="13" font-weight="normal" text-anchor="middle">font stylesheet</text>
+</svg>

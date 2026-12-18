@@ -1,0 +1,32 @@
+%% Sequence: admin verifies a technician, audit + notification via Observer (FR-4.2, FR-4.7)
+%% Lecture 5 symbols: lifelines, activation bars, synchronous and return messages, alt fragment, reflexive message.
+sequenceDiagram
+    autonumber
+    actor A as Administrator
+    participant K as Kernel (+ Csrf, Auth, Role:admin)
+    participant UC as UserModerationController
+    participant MS as ModerationService
+    participant UR as UserRepository
+    participant ED as EventDispatcher
+    participant AL as WriteAuditLogListener
+    participant AS as AuditService
+    participant NL as NotifyPartiesListener
+
+    A->>K: POST /admin/technicians/{id}/verify
+    K->>+UC: verify(request, id)
+    UC->>+MS: verifyTechnician(admin, id)
+    MS->>UR: findById(id), technicianProfile(id)
+    UR-->>MS: user: ?User, profile: ?TechnicianProfile
+    alt not a technician
+        MS-->>K: HttpException(404)
+    else already verified
+        MS-->>K: BusinessRuleException(ALREADY_VERIFIED)
+    end
+    MS->>UR: setVerified(id, true, adminId)<br/>is_verified=1, verified_by, verified_at=NOW()
+    MS->>ED: dispatch(TechnicianVerified)
+    ED->>AL: handle(event)
+    AL->>AS: store(auditEntry()) → audit_logs row
+    ED->>NL: handle(event)
+    NL->>NL: notices() → technician "Your account is verified"
+    MS-->>-UC: done
+    UC-->>-A: 302 /admin/technicians + flash
