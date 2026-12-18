@@ -26,7 +26,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'docs', 'diagrams')
+OUT = os.path.join(ROOT, '..', 'documentation', 'diagrams')
 CHROME = r'C:\Program Files\Google\Chrome\Application\chrome.exe'
 
 BLUE = '#1A9FDB'   # outline colour of the lecture figures

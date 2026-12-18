@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * HomeFix system test cases (Testing Document, docs/TESTING.md §4–§6).
+ * HomeFix system test cases (Testing Document, docs/3-Testing/TESTING.docx §4–§6).
  *
  * Each case drives the real site over HTTP like a browser would (forms, CSRF tokens,
  * cookies, redirects) and then checks the page and the database.
@@ -15,7 +15,7 @@ declare(strict_types=1);
  *   php database/install.php --database=homefix_systest --seed
  * The script refuses to run against homefix_db.
  *
- * Writes docs/test-results/system-tests.md. Exit code 0 when every case passes.
+ * Writes docs/3-Testing/test-results/system-tests.md. Exit code 0 when every case passes.
  */
 
 const ROOT = __DIR__ . '/..';
@@ -23,7 +23,7 @@ const ROOT = __DIR__ . '/..';
 $options = getopt('', ['base:', 'database:', 'out::']);
 $base = rtrim((string) ($options['base'] ?? 'http://localhost/HomeFix_systest'), '/');
 $database = (string) ($options['database'] ?? 'homefix_systest');
-$out = (string) ($options['out'] ?? ROOT . '/docs/test-results/system-tests.md');
+$out = (string) ($options['out'] ?? ROOT . '/../documentation/3-Testing/test-results/system-tests.md');
 
 if ($database === 'homefix_db' || preg_match('/^[a-z0-9_]+$/', $database) !== 1) {
     fwrite(STDERR, "Refusing to run: these cases change data. Use a throw-away database such as homefix_systest.\n");

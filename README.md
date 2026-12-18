@@ -20,38 +20,33 @@ Custom MVC in plain PHP 8 (no framework) on XAMPP.
 
 ## Setup
 
-1. Put the project in `C:\xampp\htdocs\HomeFix` and start Apache and MySQL.
-2. Install the autoloader and test tools:
+This folder is the website only. The documents (SRS, SDD, Testing, Final Report,
+discussion guides) are in a separate `documentation` folder.
 
-   ```powershell
-   C:\xampp\php\php.exe composer.phar install
-   ```
+1. Put this folder in `C:\xampp\htdocs\`, then start Apache and MySQL in the XAMPP Control Panel.
+2. Create the database: open <http://localhost/phpmyadmin>, choose **Import**, pick
+   **`database/homefix_db.sql`** and click **Import**. That one file creates `homefix_db`
+   with all tables, the menu, the admin and the demo accounts. It is safe to import again.
+3. Open the site: <http://localhost/HomeFix-phase2-final-updated/> (use your folder's name).
 
-3. Optional: copy `.env.example` to `.env` if your database is not the XAMPP default
-   (`root`, no password, `homefix_db`).
-4. Create or upgrade the database. On a database with real data, back it up first:
+Optional: copy `.env.example` to `.env` if your database is not the XAMPP default
+(`root`, no password, `homefix_db`).
 
-   ```powershell
-   C:\xampp\mysql\bin\mysqldump.exe -u root homefix_db > storage\backups\homefix_db.sql
-   ```
+Alternative to step 2, from the command line (also upgrades a Phase 1 database):
 
-   ```powershell
-   C:\xampp\php\php.exe database\install.php --seed
-   ```
-
-   Leave out `--seed` to skip the demo data. The installer never drops or empties a table,
-   and it is safe to run again.
-5. Open <http://localhost/HomeFix/>.
+```powershell
+C:\xampp\php\php.exe database\install.php --seed
+```
 
 ## Database files
 
 | File | What it does |
 |---|---|
+| `database/homefix_db.sql` | **The one file to import in phpMyAdmin.** Schema + menu + admin + demo data in one file. |
 | `database/schema.sql` | All Phase 2 tables. The single source of truth for the schema. |
 | `database/migrations/001_phase1_to_phase2.sql` | Copies Phase 1 `admins`, `customers` and `technicians` into `users` and the profile tables. Passwords are kept, so Phase 1 accounts still log in. The old tables are not changed. |
 | `database/migrations/002_reference_data.sql` | The dynamic menu tree, and a default admin if none exists. |
 | `database/seed.sql` | Demo accounts, requests in every status, offers, reviews, notifications and audit entries. |
-| `sql/setup.sql` | Phase 1 script, kept for the record. Do not use it. |
 
 ## Demo accounts
 
@@ -89,7 +84,7 @@ Other checks (Apache and MySQL must be running for all but the first):
 | `C:\xampp\php\php.exe composer.phar style` | PSR-12 style on `app/`, `config/`, `tests/`, `tools/`, `database/` |
 | `C:\xampp\php\php.exe tools\security-smoke.php` | 23 live checks: CSRF, SQL injection, XSS, role access, IDOR, headers, blocked folders, uploads |
 | `C:\xampp\php\php.exe tools\crawl.php` | Opens every reachable page for 5 roles; fails on an error status or a PHP warning |
-| `C:\xampp\php\php.exe tools\system-tests.php --base=… --database=…` | 60 system test cases over HTTP. **They change data**, so they run only against a throw-away install (see [docs/TESTING.md](docs/TESTING.md) §1.4); `homefix_db` is refused |
+| `C:\xampp\php\php.exe tools\system-tests.php --base=… --database=…` | 60 system test cases over HTTP. **They change data**, so they run only against a throw-away install (see `documentation/3-Testing/TESTING.docx` §1.4); `homefix_db` is refused |
 | `node tools\browser-check.mjs` | Layout at 1366/768/375 px, console and CSP errors, and the JavaScript behaviours, in headless Chrome (needs `npm install` first) |
 
 ## How the code is organised
@@ -104,27 +99,33 @@ app/Views (layouts, partials)   app/Models   config/routes.php   config/services
 - **Dynamic menu:** the portal navigation is the self-referencing `menu_items` table, edited in Admin → Settings → Menu Manager.
 - **Security:** CSRF tokens on every form, prepared statements, escaped output, Content-Security-Policy, bcrypt, login throttling, owner checks on every `{id}`.
 
-The full design is in [docs/SDD.md](docs/SDD.md).
+The full design is in `documentation/2-SDD/SDD.docx`.
 
 ## Documents
 
-| File | Contents |
-|---|---|
-| [docs/SRS_v2.md](docs/SRS_v2.md) | Software Requirements Specification v2.0: user and system requirements, NFRs, every page, scenarios, use cases, form-based and tabular specifications, change log |
-| [docs/TESTING.md](docs/TESTING.md) | Testing Document: test plan, unit test inventory, system, validation and security test cases with results, browser checks, defect log |
-| [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) | Final Report: summary, Phase 1 vs Phase 2, rubric evidence, install guide, lessons, future work |
-| [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) | 20-minute discussion demo for all 3 roles, with likely questions |
-| [docs/HomeFix_Phase_II_SDD.docx](docs/HomeFix_Phase_II_SDD.docx) | The SDD written into the course's Phase II template, for the discussion |
-| `docs/*.docx`, `docs/*.pdf` | Word and PDF copies of the SRS, SDD, Testing Document and Final Report |
-| `docs/test-results/` | Saved results: PHPUnit (text and JUnit XML), system tests, browser check |
-| [docs/SDD.md](docs/SDD.md) | Software Design Document: architecture, class, sequence and state diagrams, ERD, data dictionary, UI, project plan |
-| [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Requirement → route → code → test |
-| [docs/PHASE2_PLAN.md](docs/PHASE2_PLAN.md) | Phase 2 plan and design decisions D1–D26 |
-| `docs/diagrams/` | Diagram sources (`.svg` from `tools/draw-uml-diagrams.py`, `.mmd` for Mermaid) and PNG renders |
-| `docs/screenshots/` | A screenshot of every page |
-| `SRS_Document.md` | Phase 1 SRS (v1.0), kept for the record; replaced by `docs/SRS_v2.md` |
+The documents are kept outside the code, in a separate `documentation` folder, one folder per document.
+
+```
+documentation/
+├── 1-SRS/            SRS_v2.docx                      Software Requirements Specification v2.0
+├── 2-SDD/            SDD.docx                         Software Design Document
+│                     HomeFix_Phase_II_SDD.docx        The SDD in the course's Phase II template
+├── 3-Testing/        TESTING.docx                     Test plan, test cases and results, defect log
+│                     TRACEABILITY.md                  Requirement → route → code → test
+│                     test-results/                    PHPUnit (text, JUnit XML), system tests, browser check
+├── 4-Final-Report/   FINAL_REPORT.docx                Summary, Phase 1 vs Phase 2, rubric evidence, lessons
+├── 5-Discussion/     HomeFix_Discussion_Guide.pdf     All discussion guides in one PDF
+│                     DEMO_SCRIPT.md                   20-minute demo for all 3 roles, likely questions
+│                     TEAM_SPLIT.md, COMMON_KNOWLEDGE.md, one guide per student
+├── 6-Planning/       PHASE2_PLAN.md                   Phase 2 plan and design decisions D1–D26
+├── diagrams/         .svg / .mmd sources and PNG renders of the 21 diagrams
+├── screenshots/      A screenshot of every page
+└── archive-phase1/   Phase 1 SRS (v1.0) and Phase 1 SQL script, kept for the record only
+```
 
 ### Re-rendering diagrams and screenshots (optional)
+
+These tools write into `../documentation/`, so put the `documentation` folder next to this folder first.
 
 Needs Node.js and Google Chrome. This installs mermaid-cli and Puppeteer into `node_modules/` (git-ignored) without downloading another browser:
 
@@ -133,7 +134,7 @@ $env:PUPPETEER_SKIP_DOWNLOAD = "true"; npm install --no-save @mermaid-js/mermaid
 ```
 
 ```powershell
-Get-ChildItem docs/diagrams/*.mmd | ForEach-Object { node_modules/.bin/mmdc -p docs/diagrams/puppeteer.json -c docs/diagrams/mermaid-config.json -i $_.FullName -o ($_.FullName -replace '\.mmd$', '.png') -s 2 -b white }
+Get-ChildItem ../documentation/diagrams/*.mmd | ForEach-Object { node_modules/.bin/mmdc -p ../documentation/diagrams/puppeteer.json -c ../documentation/diagrams/mermaid-config.json -i $_.FullName -o ($_.FullName -replace '\.mmd$', '.png') -s 2 -b white }
 ```
 
 ```powershell
@@ -145,12 +146,6 @@ node tools/screenshots.mjs
 ```
 
 The screenshot script signs in with the demo accounts and only opens pages; it changes no data.
-
-To rebuild the Word and PDF copies of the documents, install [pandoc](https://pandoc.org) and point `PANDOC` at it (no LaTeX needed: Chrome prints the PDFs):
-
-```powershell
-$env:PANDOC = "C:\path\to\pandoc.exe"; node tools/export-docs.mjs
-```
 
 ## Troubleshooting
 

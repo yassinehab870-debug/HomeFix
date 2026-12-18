@@ -24,7 +24,7 @@ $pending = count(array_filter($technicians, static fn (array $t): bool => !$t['p
     </div>
 
     <div class="data-table-wrapper">
-        <table class="data-table" id="tech-table">
+        <table class="data-table data-table-compact" id="tech-table">
             <thead>
                 <tr>
                     <th style="width:60px;">#ID</th>
@@ -32,14 +32,13 @@ $pending = count(array_filter($technicians, static fn (array $t): bool => !$t['p
                     <th>Specialty & Area</th>
                     <th>Experience & Bio</th>
                     <th>Performance</th>
-                    <th>Verification</th>
-                    <th>Account Status</th>
+                    <th>Status</th>
                     <th style="text-align:right;">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if ($technicians === []): ?>
-                    <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">No technicians registered.</td></tr>
+                    <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">No technicians registered.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($technicians as $row): ?>
                     <?php $t = $row['user']; $p = $row['profile']; $id = (int) $t->id(); ?>
@@ -57,7 +56,7 @@ $pending = count(array_filter($technicians, static fn (array $t): bool => !$t['p
                         <td>
                             <div style="font-size:13px;font-weight:600;"><?= $p->experienceYears() ?> year(s) exp</div>
                             <?php if ($p->bio()): ?>
-                                <div style="font-size:12px;color:var(--text-secondary);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="<?= e($p->bio()) ?>">
+                                <div style="font-size:12px;color:var(--text-secondary);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="<?= e($p->bio()) ?>">
                                     "<?= e($p->bio()) ?>"
                                 </div>
                             <?php endif; ?>
@@ -67,22 +66,21 @@ $pending = count(array_filter($technicians, static fn (array $t): bool => !$t['p
                             <div style="font-size:11px;color:var(--text-muted);"><?= $p->completedJobs() ?> completed · <?= (int) $row['offers'] ?> offers</div>
                         </td>
                         <td>
-                            <?php if ($p->isVerified()): ?>
-                                <span class="badge" style="background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;">✓ Verified</span>
-                                <?php if ($p->verifiedAt()): ?><div style="font-size:11px;color:var(--text-muted);margin-top:4px;">since <?= e(date('M d, Y', (int) strtotime($p->verifiedAt()))) ?></div><?php endif; ?>
-                            <?php else: ?>
-                                <span class="badge" style="background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;">⏳ Pending</span>
-                            <?php endif; ?>
+                            <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;">
+                                <?php if ($p->isVerified()): ?>
+                                    <span class="badge" style="background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;" title="<?= $p->verifiedAt() ? e('Verified since ' . date('M d, Y', (int) strtotime($p->verifiedAt()))) : 'Verified' ?>">✓ Verified</span>
+                                <?php else: ?>
+                                    <span class="badge" style="background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;">⏳ Pending</span>
+                                <?php endif; ?>
+                                <?php if ($t->isActive()): ?>
+                                    <span class="badge badge-accepted">Active</span>
+                                <?php else: ?>
+                                    <span class="badge badge-cancelled" style="background:#FEE2E2;color:#991B1B;">Suspended</span>
+                                <?php endif; ?>
+                            </div>
                         </td>
-                        <td>
-                            <?php if ($t->isActive()): ?>
-                                <span class="badge badge-accepted">Active</span>
-                            <?php else: ?>
-                                <span class="badge badge-cancelled" style="background:#FEE2E2;color:#991B1B;">Suspended</span>
-                            <?php endif; ?>
-                        </td>
-                        <td style="text-align:right;">
-                            <div style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                        <td style="text-align:right;white-space:nowrap;">
+                            <div style="display:inline-flex;flex-direction:column;align-items:stretch;gap:6px;">
                                 <?php if ($p->isVerified()): ?>
                                     <button type="button" class="btn btn-outline btn-sm" style="font-size:11px;padding:4px 8px;color:#92400E;border-color:#FDE68A;" title="Revoke verification" data-panel-toggle="revoke-<?= $id ?>" data-panel-group="tech-<?= $id ?>">Revoke</button>
                                 <?php else: ?>
@@ -105,7 +103,7 @@ $pending = count(array_filter($technicians, static fn (array $t): bool => !$t['p
                     </tr>
                     <?php if ($p->isVerified()): ?>
                         <?= $this->partial('partials/reason-row', [
-                            'id' => 'revoke-' . $id, 'colspan' => 8, 'action' => url('/admin/technicians/' . $id . '/revoke'),
+                            'id' => 'revoke-' . $id, 'colspan' => 7, 'action' => url('/admin/technicians/' . $id . '/revoke'),
                             'label' => 'Reason for revoking ' . $t->fullName() . "'s verification (optional, sent to the technician)",
                             'placeholder' => 'e.g. Expired trade licence', 'button' => 'Revoke Verification', 'buttonClass' => 'btn-outline',
                             'buttonStyle' => 'color:#92400E;border-color:#FDE68A;',
@@ -113,14 +111,14 @@ $pending = count(array_filter($technicians, static fn (array $t): bool => !$t['p
                     <?php endif; ?>
                     <?php if ($t->isActive()): ?>
                         <?= $this->partial('partials/reason-row', [
-                            'id' => 'suspend-' . $id, 'colspan' => 8, 'action' => url('/admin/users/' . $id . '/suspend'),
+                            'id' => 'suspend-' . $id, 'colspan' => 7, 'action' => url('/admin/users/' . $id . '/suspend'),
                             'label' => 'Reason for suspending ' . $t->fullName() . ' (optional, kept in the audit log)',
                             'placeholder' => 'e.g. Repeated no-shows reported by customers', 'button' => 'Suspend Account',
                             'buttonClass' => 'btn-danger', 'hint' => 'The technician is signed out on their next page load and cannot sign in until reactivated.',
                         ]) ?>
                     <?php endif; ?>
                 <?php endforeach; ?>
-                <tr data-filter-empty hidden><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">No technicians match your search.</td></tr>
+                <tr data-filter-empty hidden><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">No technicians match your search.</td></tr>
             </tbody>
         </table>
     </div>

@@ -6,8 +6,8 @@ This matrix links each requirement to where it is designed, built and tested:
 
 - Requirement numbers follow the SRS. Requirements added in Phase 2 are marked **(new)**.
 - Every class and method named here exists in the code. Every test is in `tests/` and runs with `composer test`: 242 tests, all passing.
-- Manual test-case IDs (`TC-…`) are defined and run in the Testing Document, `docs/TESTING.md`.
-- "SDD Fig. n" points to a figure in `docs/SDD.md`.
+- Manual test-case IDs (`TC-…`) are defined and run in the Testing Document, `documentation/3-Testing/TESTING.docx`.
+- "SDD Fig. n" points to a figure in `documentation/2-SDD/SDD.docx`.
 
 **Status of every requirement below: Implemented.**
 
