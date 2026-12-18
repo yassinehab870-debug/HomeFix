@@ -77,6 +77,23 @@ $pending = count(array_filter($technicians, static fn (array $t): bool => !$t['p
                                 <?php else: ?>
                                     <span class="badge badge-cancelled" style="background:#FEE2E2;color:#991B1B;">Suspended</span>
                                 <?php endif; ?>
+                                <?php
+                                $idPhotos = array_filter([
+                                    'Front' => $p->idFrontPath(),
+                                    'Back'  => $p->idBackPath(),
+                                ], static fn (?string $path): bool => $path !== null && $path !== '');
+                                ?>
+                                <?php if ($idPhotos !== []): ?>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+                                        <?php foreach ($idPhotos as $side => $fileName): ?>
+                                            <?php $src = asset(App\Services\UploadService::technicianIdPublicPath($fileName)); ?>
+                                            <a href="<?= e($src) ?>" target="_blank" rel="noopener" title="Inspect National ID (<?= e($side) ?>)" style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:3px;border:1px solid var(--border-color);border-radius:6px;background:var(--bg-surface-alt);text-decoration:none;font-size:10px;font-weight:600;color:var(--secondary);">
+                                                <img src="<?= e($src) ?>" alt="National ID <?= e($side) ?>" loading="lazy" style="width:48px;height:34px;object-fit:cover;border-radius:4px;display:block;">
+                                                <span>ID <?= e($side) ?></span>
+                                            </a>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </td>
                         <td style="text-align:right;white-space:nowrap;">

@@ -4,6 +4,8 @@
 /config/local.php
 /uploads/requests/*
 !/uploads/requests/.htaccess
+/uploads/technician-ids/*
+!/uploads/technician-ids/.htaccess
 /storage/logs/*
 !/storage/logs/.gitignore
 /.phpunit.result.cache

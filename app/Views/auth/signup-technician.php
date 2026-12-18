@@ -11,7 +11,7 @@
 
     <?= $this->partial('partials/flash') ?>
 
-    <form method="POST" action="<?= e(url('/technician/signup')) ?>" novalidate>
+    <form method="POST" action="<?= e(url('/technician/signup')) ?>" enctype="multipart/form-data" novalidate>
         <?= csrf_field() ?>
         <div class="auth-grid-2">
             <div class="form-group">
@@ -55,6 +55,19 @@
                 <input type="number" id="experience_years" name="experience_years" class="form-control<?= invalid_class('experience_years') ?>" placeholder="e.g. 5" min="0" max="60" value="<?= e(old('experience_years')) ?>">
                 <?= error_for('experience_years') ?>
             </div>
+        </div>
+
+        <div class="form-group">
+            <?php $idPhotosError = field_error('id_photos'); ?>
+            <label for="id_photos" class="form-label">National ID Photo (Front &amp; Back)</label>
+            <input type="file" id="id_photos" name="id_photos[]" class="form-control<?= invalid_class('id_photos') ?>"
+                   accept="image/jpeg,image/png,image/webp" multiple style="padding:8px;"
+                   aria-describedby="id_photos-hint<?= $idPhotosError !== null ? ' id_photos-error' : '' ?>"
+                   <?php if ($idPhotosError !== null): ?>aria-invalid="true"<?php endif; ?>>
+            <small class="form-hint" id="id_photos-hint">Upload 1 or 2 photos (front &amp; back, JPG/PNG/WebP, max 5 MB each).</small>
+            <?php if ($idPhotosError !== null): ?>
+                <span class="field-error" id="id_photos-error"><?= e($idPhotosError) ?></span>
+            <?php endif; ?>
         </div>
 
         <div class="form-group">

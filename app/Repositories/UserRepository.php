@@ -61,9 +61,18 @@ final class UserRepository extends Repository implements UserRepositoryInterface
                 );
             } elseif ($profile instanceof TechnicianProfile) {
                 $this->execute(
-                    'INSERT INTO technician_profiles (user_id, category_id, service_area, experience_years, bio, is_verified)
-                     VALUES (?, ?, ?, ?, ?, 0)',
-                    [$id, $profile->categoryId(), $profile->serviceArea(), $profile->experienceYears(), $profile->bio()]
+                    'INSERT INTO technician_profiles
+                        (user_id, category_id, service_area, experience_years, bio, id_front_path, id_back_path, is_verified)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, 0)',
+                    [
+                        $id,
+                        $profile->categoryId(),
+                        $profile->serviceArea(),
+                        $profile->experienceYears(),
+                        $profile->bio(),
+                        $profile->idFrontPath(),
+                        $profile->idBackPath(),
+                    ]
                 );
             }
 

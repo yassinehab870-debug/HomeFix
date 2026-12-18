@@ -68,7 +68,21 @@ final class InMemoryUserRepository implements UserRepositoryInterface
         if ($profile instanceof CustomerProfile) {
             $this->customers[$id] = new CustomerProfile($id, $profile->address(), $profile->district());
         } elseif ($profile instanceof TechnicianProfile) {
-            $this->technicians[$id] = new TechnicianProfile($id, $profile->categoryId(), null, $profile->serviceArea(), $profile->experienceYears(), $profile->bio());
+            $this->technicians[$id] = new TechnicianProfile(
+                $id,
+                $profile->categoryId(),
+                null,
+                $profile->serviceArea(),
+                $profile->experienceYears(),
+                $profile->bio(),
+                false,
+                null,
+                0,
+                0,
+                null,
+                $profile->idFrontPath(),
+                $profile->idBackPath()
+            );
         }
         return $user;
     }
@@ -79,8 +93,19 @@ final class InMemoryUserRepository implements UserRepositoryInterface
         $user = $this->add($user);
         $id = (int) $user->id();
         $this->technicians[$id] = new TechnicianProfile(
-            $id, $profile->categoryId(), $profile->categoryName(), $profile->serviceArea(), $profile->experienceYears(),
-            $profile->bio(), $profile->isVerified(), $profile->ratingAvg(), $profile->ratingCount(), $profile->completedJobs()
+            $id,
+            $profile->categoryId(),
+            $profile->categoryName(),
+            $profile->serviceArea(),
+            $profile->experienceYears(),
+            $profile->bio(),
+            $profile->isVerified(),
+            $profile->ratingAvg(),
+            $profile->ratingCount(),
+            $profile->completedJobs(),
+            $profile->verifiedAt(),
+            $profile->idFrontPath(),
+            $profile->idBackPath()
         );
         return $user;
     }
@@ -109,7 +134,21 @@ final class InMemoryUserRepository implements UserRepositoryInterface
     public function updateTechnicianProfile(int $userId, ?string $serviceArea, int $experienceYears, ?string $bio): void
     {
         $t = $this->technicians[$userId];
-        $this->technicians[$userId] = new TechnicianProfile($userId, $t->categoryId(), null, $serviceArea, $experienceYears, $bio);
+        $this->technicians[$userId] = new TechnicianProfile(
+            $userId,
+            $t->categoryId(),
+            $t->categoryName(),
+            $serviceArea,
+            $experienceYears,
+            $bio,
+            $t->isVerified(),
+            $t->ratingAvg(),
+            $t->ratingCount(),
+            $t->completedJobs(),
+            $t->verifiedAt(),
+            $t->idFrontPath(),
+            $t->idBackPath()
+        );
     }
 
     public function updatePassword(int $userId, string $passwordHash): void
@@ -156,8 +195,19 @@ final class InMemoryUserRepository implements UserRepositoryInterface
     {
         $t = $this->technicians[$technicianId];
         $this->technicians[$technicianId] = new TechnicianProfile(
-            $technicianId, $t->categoryId(), $t->categoryName(), $t->serviceArea(), $t->experienceYears(), $t->bio(),
-            $verified, $t->ratingAvg(), $t->ratingCount(), $t->completedJobs(), $verified ? '2026-12-10 10:00:00' : null
+            $technicianId,
+            $t->categoryId(),
+            $t->categoryName(),
+            $t->serviceArea(),
+            $t->experienceYears(),
+            $t->bio(),
+            $verified,
+            $t->ratingAvg(),
+            $t->ratingCount(),
+            $t->completedJobs(),
+            $verified ? '2026-12-10 10:00:00' : null,
+            $t->idFrontPath(),
+            $t->idBackPath()
         );
         $this->verifiedBy[$technicianId] = $verified ? $adminId : null;
     }

@@ -11,6 +11,9 @@ use App\Core\View;
 use App\Core\Config;
 use App\Events\DomainEvent;
 use App\Events\EventDispatcher;
+use App\Factories\AdminFactory;
+use App\Factories\CustomerFactory;
+use App\Factories\TechnicianFactory;
 use App\Listeners\NotifyPartiesListener;
 use App\Listeners\WriteAuditLogListener;
 use App\Repositories\AuditLogRepository;
@@ -34,6 +37,7 @@ use App\Repositories\UserRepositoryInterface;
 use App\Services\AuthService;
 use App\Services\DashboardComposer;
 use App\Services\UploadService;
+use App\Services\UserService;
 use App\Sorting\OfferSorter;
 use App\Support\ClockInterface;
 use App\Support\SystemClock;
@@ -78,6 +82,15 @@ return static function (Container $c): void {
 
     // Services with configuration
     $c->singleton(UploadService::class, static fn (): UploadService => new UploadService(BASE_PATH . '/uploads/requests'));
+    $c->singleton(UserService::class, static fn (Container $c): UserService => new UserService(
+        $c->get(UserRepositoryInterface::class),
+        $c->get(CategoryRepositoryInterface::class),
+        $c->get(CustomerFactory::class),
+        $c->get(TechnicianFactory::class),
+        $c->get(AdminFactory::class),
+        $c->get(EventDispatcher::class),
+        new UploadService(BASE_PATH . '/uploads/technician-ids')
+    ));
     $c->singleton(OfferSorter::class, static fn (): OfferSorter => new OfferSorter());
 
     // Observer pattern (D22): services dispatch domain events, listeners notify and audit.

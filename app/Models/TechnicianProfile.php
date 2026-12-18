@@ -19,7 +19,9 @@ final class TechnicianProfile extends Model implements UserProfile
         private ?float $ratingAvg = null,
         private int $ratingCount = 0,
         private int $completedJobs = 0,
-        private ?string $verifiedAt = null
+        private ?string $verifiedAt = null,
+        private ?string $idFrontPath = null,
+        private ?string $idBackPath = null
     ) {
     }
 
@@ -36,7 +38,9 @@ final class TechnicianProfile extends Model implements UserProfile
             self::floatOrNull($row, 'rating_avg'),
             (int) ($row['rating_count'] ?? 0),
             (int) ($row['completed_jobs'] ?? 0),
-            self::stringOrNull($row, 'verified_at')
+            self::stringOrNull($row, 'verified_at'),
+            self::stringOrNull($row, 'id_front_path'),
+            self::stringOrNull($row, 'id_back_path')
         );
     }
 
@@ -54,6 +58,8 @@ final class TechnicianProfile extends Model implements UserProfile
             'rating_count'     => $this->ratingCount,
             'completed_jobs'   => $this->completedJobs,
             'verified_at'      => $this->verifiedAt,
+            'id_front_path'    => $this->idFrontPath,
+            'id_back_path'     => $this->idBackPath,
         ];
     }
 
@@ -116,5 +122,24 @@ final class TechnicianProfile extends Model implements UserProfile
     public function verifiedAt(): ?string
     {
         return $this->verifiedAt;
+    }
+
+    public function idFrontPath(): ?string
+    {
+        return $this->idFrontPath;
+    }
+
+    public function idBackPath(): ?string
+    {
+        return $this->idBackPath;
+    }
+
+    /** @return string[] stored non-empty ID photo filenames (front, back) */
+    public function idPhotoPaths(): array
+    {
+        return array_values(array_filter(
+            [$this->idFrontPath, $this->idBackPath],
+            static fn (?string $path): bool => $path !== null && $path !== ''
+        ));
     }
 }
