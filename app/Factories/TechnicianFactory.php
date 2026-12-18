@@ -25,7 +25,14 @@ final class TechnicianFactory extends UserFactory
             null,
             self::text($data, 'service_area'),
             (int) ($data['experience_years'] ?? 0),
-            self::text($data, 'bio')
+            self::text($data, 'bio'),
+            false,
+            null,
+            0,
+            0,
+            null,
+            self::text($data, 'id_front_path'),
+            self::text($data, 'id_back_path')
         );
     }
 }

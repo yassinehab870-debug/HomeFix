@@ -67,4 +67,23 @@ final class UserFactoryTest extends TestCase
         self::assertSame('New', (new TechnicianProfile(1, 1))->ratingLabel());
         self::assertSame('4.50', (new TechnicianProfile(1, 1, null, null, 0, null, true, 4.5, 2))->ratingLabel());
     }
+
+    public function testTechnicianFactoryPreservesIdPhotoPaths(): void
+    {
+        $base = [
+            'full_name'   => 'Karim Adel',
+            'email'       => 'karim@example.com',
+            'phone'       => '01001234567',
+            'password'    => 'Demo@1234',
+            'category_id' => '2',
+            'id_front_path' => str_repeat('a', 32) . '.jpg',
+            'id_back_path'  => ' ',
+        ];
+
+        [, $tp] = (new TechnicianFactory())->make($base);
+        self::assertInstanceOf(TechnicianProfile::class, $tp);
+        self::assertSame(str_repeat('a', 32) . '.jpg', $tp->idFrontPath());
+        self::assertNull($tp->idBackPath());
+        self::assertSame([str_repeat('a', 32) . '.jpg'], $tp->idPhotoPaths());
+    }
 }

@@ -102,9 +102,17 @@ final class RepositoriesTest extends TestCase
         $users = new UserRepository($this->db());
         $hash = password_hash('Demo@1234', PASSWORD_BCRYPT, ['cost' => 4]);
 
-        $created = $users->create(new User(null, User::ROLE_TECHNICIAN, 'New Tech', 'newtech@example.com', '01099990000', $hash), new TechnicianProfile(0, 1, null, 'Giza', 4, null));
+        $front = str_repeat('a', 32) . '.jpg';
+        $back = str_repeat('b', 32) . '.png';
+        $created = $users->create(
+            new User(null, User::ROLE_TECHNICIAN, 'New Tech', 'newtech@example.com', '01099990000', $hash),
+            new TechnicianProfile(0, 1, null, 'Giza', 4, null, false, null, 0, 0, null, $front, $back)
+        );
         self::assertNotNull($created->id());
-        self::assertFalse($users->technicianProfile((int) $created->id())?->isVerified());
+        $saved = $users->technicianProfile((int) $created->id());
+        self::assertFalse($saved?->isVerified());
+        self::assertSame($front, $saved?->idFrontPath());
+        self::assertSame($back, $saved?->idBackPath());
 
         // Invalid category: the profile insert fails, so the user row must be rolled back too.
         try {

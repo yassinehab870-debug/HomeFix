@@ -16,6 +16,7 @@ use RuntimeException;
 final class UploadService
 {
     public const MAX_FILES = 3;
+    public const MAX_ID_FILES = 2;
     public const MAX_KB = 5120;
 
     private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
@@ -32,6 +33,12 @@ final class UploadService
     public static function publicPath(string $fileName): string
     {
         return 'uploads/requests/' . rawurlencode($fileName);
+    }
+
+    /** Public URL path of a stored technician ID photo, relative to the app root. */
+    public static function technicianIdPublicPath(string $fileName): string
+    {
+        return 'uploads/technician-ids/' . rawurlencode($fileName);
     }
 
     /**

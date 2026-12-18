@@ -27,14 +27,18 @@ final class UserService
     public const EMAIL_TAKEN = 'This email is already registered on the platform.';
     public const PHONE_TAKEN = 'This phone number is already registered.';
 
+    private UploadService $idUploads;
+
     public function __construct(
         private UserRepositoryInterface $users,
         private CategoryRepositoryInterface $categories,
         private CustomerFactory $customerFactory,
         private TechnicianFactory $technicianFactory,
         private AdminFactory $adminFactory,
-        private EventDispatcher $events
+        private EventDispatcher $events,
+        ?UploadService $idUploads = null
     ) {
+        $this->idUploads = $idUploads ?? new UploadService(BASE_PATH . '/uploads/technician-ids');
     }
 
     /** @param array<string, mixed> $input */
@@ -47,15 +51,37 @@ final class UserService
         return $this->create($this->customerFactory, $input);
     }
 
-    /** @param array<string, mixed> $input */
-    public function registerTechnician(array $input): User
+    /**
+     * @param array<string, mixed> $input
+     * @param array<string, mixed> $files raw $_FILES
+     */
+    public function registerTechnician(array $input, array $files = []): User
     {
+        $categoryRule = fn ($value): ?string => $this->categories->findActive((int) $value) === null
+            ? 'Please select a valid specialty from the list.' : null;
+        $idPhotoRules = [
+            'nullable',
+            'max_files:' . UploadService::MAX_ID_FILES,
+            'image',
+            'max_file_size:' . UploadService::MAX_KB,
+        ];
         $this->validate($input, $this->accountRules(User::ROLE_TECHNICIAN) + $this->technicianDetailRules() + [
-            'category_id' => ['required', 'integer', fn ($value): ?string => $this->categories->findActive((int) $value) === null
-                ? 'Please select a valid specialty from the list.' : null],
-        ]);
+            'category_id' => ['required', 'integer', $categoryRule],
+            'id_photos'   => $idPhotoRules,
+        ], [], $files);
 
-        $technician = $this->create($this->technicianFactory, $input);
+        $idPhotos = Validator::normalizeFiles($files['id_photos'] ?? null);
+        $stored = $idPhotos === [] ? [] : $this->idUploads->store($idPhotos);
+
+        try {
+            $input['id_front_path'] = $stored[0]['file_path'] ?? null;
+            $input['id_back_path'] = $stored[1]['file_path'] ?? null;
+            $technician = $this->create($this->technicianFactory, $input);
+        } catch (\Throwable $e) {
+            $this->idUploads->delete(array_column($stored, 'file_path'));
+            throw $e;
+        }
+
         $this->events->dispatch(new TechnicianRegistered(
             $technician,
             $this->categories->findActive((int) $input['category_id'])?->name() ?? 'no specialty',
@@ -204,16 +230,18 @@ final class UserService
      * @param array<string, mixed> $input
      * @param array<string, mixed> $rules
      * @param array<string, string> $labels
+     * @param array<string, mixed> $files
      */
-    private function validate(array $input, array $rules, array $labels = []): void
+    private function validate(array $input, array $rules, array $labels = [], array $files = []): void
     {
         Validator::make($input, $rules, $labels + [
             'experience_years' => 'Years of experience',
             'category_id'      => 'Specialty',
             'service_area'     => 'Service area',
+            'id_photos'        => 'National ID photo',
         ], [
             'confirm_password.same' => 'Passwords do not match.',
-        ])->throwIfFailed();
+        ], $files)->throwIfFailed();
     }
 
 }

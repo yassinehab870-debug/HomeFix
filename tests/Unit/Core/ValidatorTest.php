@@ -252,4 +252,61 @@ final class ValidatorTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         Validator::make(['x' => '1'], ['x' => 'no_such_rule']);
     }
+
+    public function testOptionalIdPhotosRulesAcceptOneOrTwoImagesAndRejectMoreOrNonImages(): void
+    {
+        $pngData = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+        );
+        $img1 = (string) tempnam(sys_get_temp_dir(), 'hfid1');
+        $img2 = (string) tempnam(sys_get_temp_dir(), 'hfid2');
+        $txt = (string) tempnam(sys_get_temp_dir(), 'hfidtxt');
+        file_put_contents($img1, $pngData);
+        file_put_contents($img2, $pngData);
+        file_put_contents($txt, 'plain text');
+
+        $rules = ['id_photos' => ['nullable', 'max_files:2', 'image', 'max_file_size:5120']];
+
+        try {
+            self::assertSame([], $this->errors([], $rules, []));
+            self::assertSame([], $this->errors([], $rules, ['id_photos' => [
+                'name'     => ['front.png'],
+                'type'     => ['image/png'],
+                'tmp_name' => [$img1],
+                'error'    => [UPLOAD_ERR_OK],
+                'size'     => [filesize($img1)],
+            ]]));
+            self::assertSame([], $this->errors([], $rules, ['id_photos' => [
+                'name'     => ['front.png', 'back.png'],
+                'type'     => ['image/png', 'image/png'],
+                'tmp_name' => [$img1, $img2],
+                'error'    => [UPLOAD_ERR_OK, UPLOAD_ERR_OK],
+                'size'     => [filesize($img1), filesize($img2)],
+            ]]));
+            self::assertSame(
+                ['id_photos' => 'You can upload at most 2 files.'],
+                $this->errors([], $rules, ['id_photos' => [
+                    'name'     => ['1.png', '2.png', '3.png'],
+                    'type'     => ['image/png', 'image/png', 'image/png'],
+                    'tmp_name' => [$img1, $img2, $img1],
+                    'error'    => [UPLOAD_ERR_OK, UPLOAD_ERR_OK, UPLOAD_ERR_OK],
+                    'size'     => [100, 100, 100],
+                ]])
+            );
+            self::assertSame(
+                ['id_photos' => 'Only JPG, PNG or WebP images are allowed.'],
+                $this->errors([], $rules, ['id_photos' => [
+                    'name'     => ['fake.jpg'],
+                    'type'     => ['image/jpeg'],
+                    'tmp_name' => [$txt],
+                    'error'    => [UPLOAD_ERR_OK],
+                    'size'     => [filesize($txt)],
+                ]])
+            );
+        } finally {
+            unlink($img1);
+            unlink($img2);
+            unlink($txt);
+        }
+    }
 }

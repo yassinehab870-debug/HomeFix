@@ -114,6 +114,8 @@ CREATE TABLE IF NOT EXISTS technician_profiles (
     service_area     VARCHAR(150) NULL,
     experience_years TINYINT UNSIGNED NOT NULL DEFAULT 0,
     bio              TEXT NULL,
+    id_front_path    VARCHAR(255) NULL,
+    id_back_path     VARCHAR(255) NULL,
     is_verified      TINYINT(1) NOT NULL DEFAULT 0,
     verified_by      INT UNSIGNED NULL,
     verified_at      DATETIME NULL,

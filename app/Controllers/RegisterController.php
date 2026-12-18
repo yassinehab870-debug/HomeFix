@@ -37,7 +37,7 @@ final class RegisterController extends Controller
     public function store(Request $request): Response
     {
         if ($request->param('role') === 'technician') {
-            $this->users->registerTechnician($request->post());
+            $this->users->registerTechnician($request->post(), $request->files());
             return $this->redirect(
                 '/technician/login',
                 'Technician account created! Your account will be reviewed by an admin before you can submit offers.'
