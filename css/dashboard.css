@@ -341,7 +341,7 @@
     border-radius: var(--radius-card);
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-xs);
-    overflow: hidden;
+    overflow-x: auto;
     margin-bottom: 36px;
 }
 
@@ -383,6 +383,13 @@
     font-size: 14px;
     color: var(--text-primary);
     vertical-align: middle;
+}
+
+/* Wide tables (many columns): tighter cells so every column, Actions included, fits. */
+.data-table-compact thead th,
+.data-table-compact tbody td {
+    padding-left: 12px;
+    padding-right: 12px;
 }
 
 .td-id {

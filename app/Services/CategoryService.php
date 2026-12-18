@@ -13,6 +13,7 @@ use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\User;
 use App\Repositories\CategoryRepositoryInterface;
+use App\Support\Text;
 
 /**
  * FR-4.4 service categories: create, list with technician supply, rename / edit,
@@ -41,7 +42,7 @@ final class CategoryService
         $category = $this->categories->create(new Category(
             null,
             self::cleanName((string) $input['name']),
-            self::nullable($input['description'] ?? null),
+            Text::nullable($input['description'] ?? null),
             (string) ($input['icon'] ?? 'maintenance') ?: 'maintenance'
         ));
         $this->events->dispatch(new AdminActionPerformed(
@@ -61,7 +62,7 @@ final class CategoryService
         $this->validate($input, $id);
         $name = self::cleanName((string) $input['name']);
 
-        $this->categories->update($id, $name, self::nullable($input['description'] ?? null), (string) ($input['icon'] ?? $old->icon()) ?: $old->icon());
+        $this->categories->update($id, $name, Text::nullable($input['description'] ?? null), (string) ($input['icon'] ?? $old->icon()) ?: $old->icon());
         $this->events->dispatch(new AdminActionPerformed(
             $admin,
             AuditLog::CATEGORY_UPDATE,
@@ -137,9 +138,4 @@ final class CategoryService
         return (string) preg_replace('/\s+/u', ' ', trim($name));
     }
 
-    private static function nullable(mixed $value): ?string
-    {
-        $value = trim((string) $value);
-        return $value === '' ? null : $value;
-    }
 }

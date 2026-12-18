@@ -44,7 +44,7 @@ $http = static function (string $method, string $path, array $form = [], ?string
         'headers'  => substr($raw, 0, $size),
         'body'     => substr($raw, $size),
     ];
-    curl_close($curl);
+    unset($curl);
     return $result;
 };
 

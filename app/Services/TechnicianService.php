@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Repositories\OfferRepositoryInterface;
 use App\Repositories\ServiceRequestRepositoryInterface;
 use App\Repositories\UserRepositoryInterface;
+use App\Support\Text;
 
 /**
  * Technician module (FR-3.1–3.4): job feed, offers (send, accept budget, edit, withdraw)
@@ -95,24 +96,9 @@ final class TechnicianService
      */
     public function submitOffer(User $technician, int $requestId, array $input): Offer
     {
-        $profile = $this->requireVerified($technician);
-        $request = $this->requests->findById($requestId) ?? throw new HttpException(404);
-        if ($request->status() !== RequestStatus::PENDING) {
-            throw new BusinessRuleException(self::REQUEST_CLOSED);
-        }
-        if ($request->categoryId() !== $profile->categoryId()) {
-            throw new BusinessRuleException(self::WRONG_SPECIALTY);
-        }
-        $existing = $this->offers->findForTechnician($requestId, (int) $technician->id());
-        if ($existing !== null && $existing->isPending()) {
-            throw new BusinessRuleException(self::ALREADY_OFFERED);
-        }
-
+        $request = $this->requestOpenForOffer($technician, $requestId);
         if (($input['mode'] ?? '') === 'budget') {
-            if ($request->budget() === null || $request->budget() < 1) {
-                throw new BusinessRuleException(self::NO_BUDGET);
-            }
-            $input['price_egp'] = (string) $request->budget();
+            $input['price_egp'] = self::postedBudget($request);
         }
         $this->validate($input);
 
@@ -123,7 +109,7 @@ final class TechnicianService
             round((float) $input['price_egp'], 2),
             trim((string) $input['eta_or_duration']),
             self::checked($input['includes_materials'] ?? null),
-            self::nullable($input['note'] ?? null)
+            Text::nullable($input['note'] ?? null)
         ));
 
         $this->events->dispatch(new OfferSubmitted($request, $offer, $technician));
@@ -147,7 +133,7 @@ final class TechnicianService
             $price,
             trim((string) $input['eta_or_duration']),
             self::checked($input['includes_materials'] ?? null),
-            self::nullable($input['note'] ?? null)
+            Text::nullable($input['note'] ?? null)
         );
         if (!$updated) {
             throw new BusinessRuleException(self::OFFER_LOCKED);
@@ -192,6 +178,36 @@ final class TechnicianService
             throw new BusinessRuleException(self::CANNOT_COMPLETE);
         }
         $this->events->dispatch(new JobCompleted($request, $technician));
+    }
+
+    /**
+     * The request a technician may quote on: open, in the technician's own specialty, and with
+     * no pending offer from this technician yet.
+     */
+    private function requestOpenForOffer(User $technician, int $requestId): ServiceRequest
+    {
+        $profile = $this->requireVerified($technician);
+        $request = $this->requests->findById($requestId) ?? throw new HttpException(404);
+        if ($request->status() !== RequestStatus::PENDING) {
+            throw new BusinessRuleException(self::REQUEST_CLOSED);
+        }
+        if ($request->categoryId() !== $profile->categoryId()) {
+            throw new BusinessRuleException(self::WRONG_SPECIALTY);
+        }
+        $existing = $this->offers->findForTechnician($requestId, (int) $technician->id());
+        if ($existing !== null && $existing->isPending()) {
+            throw new BusinessRuleException(self::ALREADY_OFFERED);
+        }
+        return $request;
+    }
+
+    /** "Accept the customer's budget": the posted budget becomes the offer price. */
+    private static function postedBudget(ServiceRequest $request): string
+    {
+        if ($request->budget() === null || $request->budget() < 1) {
+            throw new BusinessRuleException(self::NO_BUDGET);
+        }
+        return (string) $request->budget();
     }
 
     private function requireVerified(User $technician): TechnicianProfile
@@ -240,9 +256,4 @@ final class TechnicianService
         return in_array($value, ['1', 'on', 'yes', 'true', true, 1], true);
     }
 
-    private static function nullable(mixed $value): ?string
-    {
-        $value = trim((string) $value);
-        return $value === '' ? null : $value;
-    }
 }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * HomeFix system test cases (Testing Document, docs/TESTING.md §4–§6).
+ * HomeFix system test cases (Testing Document, docs/3-Testing/TESTING.docx §4–§6).
  *
  * Each case drives the real site over HTTP like a browser would (forms, CSRF tokens,
  * cookies, redirects) and then checks the page and the database.
@@ -15,7 +15,7 @@ declare(strict_types=1);
  *   php database/install.php --database=homefix_systest --seed
  * The script refuses to run against homefix_db.
  *
- * Writes docs/test-results/system-tests.md. Exit code 0 when every case passes.
+ * Writes docs/3-Testing/test-results/system-tests.md. Exit code 0 when every case passes.
  */
 
 const ROOT = __DIR__ . '/..';
@@ -23,7 +23,7 @@ const ROOT = __DIR__ . '/..';
 $options = getopt('', ['base:', 'database:', 'out::']);
 $base = rtrim((string) ($options['base'] ?? 'http://localhost/HomeFix_systest'), '/');
 $database = (string) ($options['database'] ?? 'homefix_systest');
-$out = (string) ($options['out'] ?? ROOT . '/docs/test-results/system-tests.md');
+$out = (string) ($options['out'] ?? ROOT . '/../documentation/3-Testing/test-results/system-tests.md');
 
 if ($database === 'homefix_db' || preg_match('/^[a-z0-9_]+$/', $database) !== 1) {
     fwrite(STDERR, "Refusing to run: these cases change data. Use a throw-away database such as homefix_systest.\n");
@@ -909,6 +909,40 @@ tc('TC-VAL-09', 'FR-4.4', 'Category name must be unique and use allowed characte
         $b = !str_contains($bad['body'], '<b>Bad</b>') && (bool) preg_match('/letters|may only|can only/i', notes($bad));
         return [$a && $b && $before === $after, sprintf('duplicate %s %s; bad characters %s %s; categories %d → %d', $a ? 'refused' : 'ACCEPTED', notes($dup), $b ? 'refused' : 'ACCEPTED', notes($bad), $before, $after)];
     });
+
+tc(
+    'TC-VAL-10',
+    'FR-2.1',
+    'Empty district, address and preferred time are refused',
+    'Signed in as a customer',
+    '1. Leave district, location_details and preferred_time empty, type a title and submit',
+    'title kept; empty district, address, preferred time',
+    'Errors shown for all 3 fields; old title input kept; no request created',
+    function () use ($requestErrors) {
+        $before = lastId('service_requests');
+        $keptTitle = "TC kept title {$GLOBALS['run']}";
+        $page = $requestErrors([
+            'title'            => $keptTitle,
+            'district'         => '',
+            'location_details' => '',
+            'preferred_time'   => '',
+        ]);
+        $created = lastId('service_requests') - $before;
+        $d = str_contains($page['body'], 'Governorate / District is required.');
+        $l = str_contains($page['body'], 'Exact address is required.');
+        $p = str_contains($page['body'], 'Preferred time is required.');
+        $old = str_contains($page['body'], $keptTitle);
+        $summary = sprintf(
+            'district=%s address=%s time=%s old_title=%s created=%d',
+            $d ? 'ok' : 'missing',
+            $l ? 'ok' : 'missing',
+            $p ? 'ok' : 'missing',
+            $old ? 'ok' : 'missing',
+            $created
+        );
+        return [$d && $l && $p && $old && $created === 0, $summary];
+    }
+);
 
 // ---------------------------------------------------------------------------------------
 // Security

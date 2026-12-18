@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Core\BusinessRuleException;
+use App\Domain\RequestStatus;
 use App\Events\EventDispatcher;
 use App\Events\OfferAccepted;
 use App\Models\Offer;
@@ -42,7 +43,7 @@ final class OfferService
     public function accept(User $customer, int $requestId, int $offerId): Offer
     {
         $request = $this->requests->findOwned($customer, $requestId);
-        if ($request->status() !== 'pending') {
+        if ($request->status() !== RequestStatus::PENDING) {
             throw new BusinessRuleException(self::REQUEST_CLOSED);
         }
         $offer = $this->offers->findById($offerId);

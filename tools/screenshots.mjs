@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'docs', 'screenshots');
+const outDir = path.join(root, '..', 'documentation', 'screenshots');
 const base = (process.argv[2] ?? 'http://localhost/HomeFix').replace(/\/$/, '');
 const chrome = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 

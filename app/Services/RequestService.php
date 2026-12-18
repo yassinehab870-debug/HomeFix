@@ -13,10 +13,12 @@ use App\Events\EventDispatcher;
 use App\Events\RequestCancelled;
 use App\Models\RequestAttachment;
 use App\Models\ServiceRequest;
+use App\Models\ServiceRequestBuilder;
 use App\Models\User;
 use App\Repositories\CategoryRepositoryInterface;
 use App\Repositories\OfferRepositoryInterface;
 use App\Repositories\ServiceRequestRepositoryInterface;
+use App\Support\Text;
 
 /** Customer side of a service request: create, edit while pending, cancel, history (FR-2.1, 2.2, 2.5). */
 final class RequestService
@@ -61,19 +63,15 @@ final class RequestService
 
         $stored = $this->uploads->store($photos);
         try {
-            $request = $this->requests->create(new ServiceRequest(
-                null,
-                (int) $customer->id(),
-                (int) $input['category_id'],
-                trim((string) $input['title']),
-                trim((string) $input['description']),
-                (string) ($input['urgency'] ?? Urgency::FLEXIBLE),
-                'pending',
-                self::nullable($input['preferred_time'] ?? null),
-                self::money($input['budget_egp'] ?? null),
-                self::nullable($input['district'] ?? null),
-                self::nullable($input['location_details'] ?? null)
-            ));
+            $request = $this->requests->create((new ServiceRequestBuilder())
+                ->forCustomer((int) $customer->id())
+                ->inCategory((int) $input['category_id'])
+                ->describedAs(trim((string) $input['title']), trim((string) $input['description']))
+                ->withUrgency((string) ($input['urgency'] ?? Urgency::FLEXIBLE))
+                ->preferredAt(Text::nullable($input['preferred_time'] ?? null))
+                ->withBudget(self::money($input['budget_egp'] ?? null))
+                ->at(Text::nullable($input['district'] ?? null), Text::nullable($input['location_details'] ?? null))
+                ->build());
             $this->attach((int) $request->id(), $stored);
         } catch (\Throwable $e) {
             $this->uploads->delete(array_column($stored, 'file_path'));
@@ -95,39 +93,65 @@ final class RequestService
             throw new BusinessRuleException(self::NOT_EDITABLE);
         }
 
-        $existing = [];
-        foreach ($request->attachments() as $attachment) {
-            $existing[(int) $attachment->id()] = $attachment;
-        }
-        $remove = array_values(array_intersect(array_map('intval', (array) ($input['remove_photos'] ?? [])), array_keys($existing)));
+        $keptCount = count($request->attachments());
+        $remove = $this->photosToRemove($request, $input);
         $photos = Validator::normalizeFiles($files['photos'] ?? null);
-        $this->validate($input, $files, count($existing) - count($remove) + count($photos));
+        $this->validate($input, $files, $keptCount - count($remove) + count($photos));
 
         $stored = $this->uploads->store($photos);
-        $changed = $this->requests->updateDetails($id, [
-            'category_id'      => (int) $input['category_id'],
-            'title'            => trim((string) $input['title']),
-            'description'      => trim((string) $input['description']),
-            'urgency'          => (string) ($input['urgency'] ?? Urgency::FLEXIBLE),
-            'preferred_time'   => self::nullable($input['preferred_time'] ?? null),
-            'budget_egp'       => self::money($input['budget_egp'] ?? null),
-            'district'         => self::nullable($input['district'] ?? null),
-            'location_details' => self::nullable($input['location_details'] ?? null),
-        ]);
-        if (!$changed) {
+        if (!$this->requests->updateDetails($id, self::details($input))) {
             // An offer was accepted between loading the form and saving it.
             $this->uploads->delete(array_column($stored, 'file_path'));
             throw new BusinessRuleException(self::NOT_EDITABLE);
         }
 
         $this->attach($id, $stored);
-        foreach ($remove as $attachmentId) {
-            $removed = $this->requests->removeAttachment($attachmentId, $id);
+        $this->removePhotos($id, $remove);
+        return $this->requests->findById($id) ?? $request;
+    }
+
+    /**
+     * Ids of the request's own photos that the customer ticked for removal; other ids are ignored.
+     *
+     * @param array<string, mixed> $input
+     * @return int[]
+     */
+    private function photosToRemove(ServiceRequest $request, array $input): array
+    {
+        $own = array_map(static fn (RequestAttachment $a): int => (int) $a->id(), $request->attachments());
+        $ticked = array_map('intval', (array) ($input['remove_photos'] ?? []));
+        return array_values(array_intersect($ticked, $own));
+    }
+
+    /**
+     * The editable columns of a request, cleaned from the validated form input.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    private static function details(array $input): array
+    {
+        return [
+            'category_id'      => (int) $input['category_id'],
+            'title'            => trim((string) $input['title']),
+            'description'      => trim((string) $input['description']),
+            'urgency'          => (string) ($input['urgency'] ?? Urgency::FLEXIBLE),
+            'preferred_time'   => Text::nullable($input['preferred_time'] ?? null),
+            'budget_egp'       => self::money($input['budget_egp'] ?? null),
+            'district'         => Text::nullable($input['district'] ?? null),
+            'location_details' => Text::nullable($input['location_details'] ?? null),
+        ];
+    }
+
+    /** @param int[] $attachmentIds */
+    private function removePhotos(int $requestId, array $attachmentIds): void
+    {
+        foreach ($attachmentIds as $attachmentId) {
+            $removed = $this->requests->removeAttachment($attachmentId, $requestId);
             if ($removed !== null) {
                 $this->uploads->delete([$removed->filePath()]);
             }
         }
-        return $this->requests->findById($id) ?? $request;
     }
 
     /** FR-2.5: cancel while pending or accepted; technicians involved are notified. */
@@ -137,7 +161,7 @@ final class RequestService
         if (!$request->isCancellable()) {
             throw new BusinessRuleException(self::NOT_CANCELLABLE);
         }
-        $reason = self::nullable($reason);
+        $reason = Text::nullable($reason);
         if ($reason !== null && mb_strlen($reason) > 500) {
             $reason = mb_substr($reason, 0, 500);
         }
@@ -168,17 +192,19 @@ final class RequestService
             'category_id'      => ['required', 'integer', fn ($value): ?string => $this->categories->findActive((int) $value) === null
                 ? 'Please select a valid service category.' : null],
             'description'      => 'required|min_length:20|max_length:5000',
-            'district'         => 'nullable|max_length:100',
-            'location_details' => 'nullable|max_length:255',
+            'district'         => 'required|max_length:100',
+            'location_details' => 'required|max_length:255',
             'urgency'          => 'required|in:' . implode(',', Urgency::ALL),
-            'preferred_time'   => 'nullable|max_length:100',
+            'preferred_time'   => 'required|max_length:100',
             'budget_egp'       => 'nullable|numeric|between:0,100000',
             'photos'           => ['image', 'max_file_size:' . UploadService::MAX_KB],
         ], [
             'title'            => 'Problem title',
             'category_id'      => 'Service category',
             'description'      => 'Description',
+            'district'         => 'Governorate / District',
             'location_details' => 'Exact address',
+            'preferred_time'   => 'Preferred time',
             'budget_egp'       => 'Budget',
         ], [], $files)->after(static fn (): array => $photoTotal > UploadService::MAX_FILES ? ['photos' => self::TOO_MANY_PHOTOS] : [])
           ->throwIfFailed();
@@ -192,11 +218,6 @@ final class RequestService
         }
     }
 
-    private static function nullable(mixed $value): ?string
-    {
-        $value = trim((string) $value);
-        return $value === '' ? null : $value;
-    }
 
     private static function money(mixed $value): ?float
     {

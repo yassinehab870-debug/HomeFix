@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Core\Model;
 use App\Domain\OfferStatus;
+use App\Domain\RequestStatus;
 
 /** A technician's quotation on a request, with the technician's public stats joined in. */
 final class Offer extends Model
@@ -140,7 +141,7 @@ final class Offer extends Model
     /** FR-3.2: editable / withdrawable only while both offer and request are open. */
     public function isEditable(): bool
     {
-        return $this->isPending() && ($this->requestStatus() ?? 'pending') === 'pending';
+        return $this->isPending() && ($this->requestStatus() ?? RequestStatus::PENDING) === RequestStatus::PENDING;
     }
 
     public function technicianName(): string

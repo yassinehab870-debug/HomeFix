@@ -4,40 +4,49 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Models;
 
+use App\Factories\AdminFactory;
+use App\Factories\CustomerFactory;
+use App\Factories\TechnicianFactory;
 use App\Factories\UserFactory;
 use App\Models\CustomerProfile;
 use App\Models\TechnicianProfile;
 use App\Models\User;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class UserFactoryTest extends TestCase
 {
-    public function testBuildsEachRoleWithTheRightProfile(): void
+    public function testEachCreatorBuildsItsOwnProduct(): void
     {
-        $factory = new UserFactory();
         $base = ['full_name' => ' Sara Ahmed ', 'email' => ' SARA@EXAMPLE.COM ', 'phone' => '01001234567', 'password' => 'Demo@1234'];
 
-        [$customer, $cp] = $factory->make('customer', $base + ['address' => 'Maadi']);
-        [$tech, $tp] = $factory->make('technician', $base + ['category_id' => '3', 'experience_years' => '7']);
-        [$admin, $ap] = $factory->make('admin', $base);
+        [$customer, $cp] = (new CustomerFactory())->make($base + ['address' => 'Maadi', 'district' => ' ']);
+        [$tech, $tp] = (new TechnicianFactory())->make($base + ['category_id' => '3', 'experience_years' => '7', 'bio' => '']);
+        [$admin, $ap] = (new AdminFactory())->make($base);
 
         self::assertInstanceOf(CustomerProfile::class, $cp);
         self::assertInstanceOf(TechnicianProfile::class, $tp);
-        self::assertNull($ap);
-        self::assertSame('sara@example.com', $customer->email());
-        self::assertSame('Sara Ahmed', $customer->fullName());
+        self::assertNull($ap, 'Admins have no profile');
+        self::assertNull($cp->district(), 'Blank optional field becomes NULL');
+        self::assertNull($tp->bio());
         self::assertSame(3, $tp->categoryId());
         self::assertSame(7, $tp->experienceYears());
-        self::assertNull($admin->phone(), 'Admins have no phone (D12)');
+        self::assertSame(User::ROLE_CUSTOMER, $customer->roleId());
         self::assertSame(User::ROLE_TECHNICIAN, $tech->roleId());
-        self::assertTrue(password_verify('Demo@1234', $customer->passwordHash()));
+        self::assertSame(User::ROLE_ADMIN, $admin->roleId());
     }
 
-    public function testUnknownRoleIsRejected(): void
+    public function testSharedStepsLiveInTheCreatorAndPhoneIsOverriddenForAdmins(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        (new UserFactory())->make('superuser', ['full_name' => 'x', 'email' => 'x', 'password' => 'x']);
+        $base = ['full_name' => ' Sara Ahmed ', 'email' => ' SARA@EXAMPLE.COM ', 'phone' => ' 01001234567 ', 'password' => 'Demo@1234'];
+
+        /** @var UserFactory $factory */
+        foreach ([new CustomerFactory(), new TechnicianFactory(), new AdminFactory()] as $factory) {
+            [$user] = $factory->make($base);
+            self::assertSame('sara@example.com', $user->email());
+            self::assertSame('Sara Ahmed', $user->fullName());
+            self::assertTrue(password_verify('Demo@1234', $user->passwordHash()));
+            self::assertSame($factory instanceof AdminFactory ? null : '01001234567', $user->phone(), 'Admins have no phone (D12)');
+        }
     }
 
     public function testUserModelHelpers(): void

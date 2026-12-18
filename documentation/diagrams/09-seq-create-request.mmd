@@ -1,0 +1,48 @@
+%% Sequence: customer creates a request with photos (FR-2.1)
+%% Lecture 5 symbols: lifelines, activation bars, synchronous and return messages,
+%% participant creation and destruction (the Builder), reflexive message, alt fragment.
+sequenceDiagram
+    autonumber
+    actor Cu as Customer
+    participant K as Kernel (+ Csrf, Auth, Role:customer)
+    participant RC as CustomerRequestController
+    participant RS as RequestService
+    participant V as Validator
+    participant US as UploadService
+    participant RR as ServiceRequestRepository
+
+    Cu->>K: POST /customer/requests (fields + photos[] ≤ 3)
+    K->>+RC: store(request)
+    RC->>+RS: create(customer, input, files)
+    RS->>RS: validate(input, files, photoCount)
+    RS->>+V: make(input, rules)->throwIfFailed()
+    alt input invalid
+        V-->>RS: ValidationException(errors)
+        RS-->>RC: rethrow
+        RC-->>K: rethrow
+        K-->>Cu: 302 back, per-field errors + old input
+    else input valid
+        V-->>-RS: valid
+        RS->>+US: store(photos)
+        US->>US: check type and size, move_uploaded_file()
+        US-->>-RS: stored: array (file_path, mime, size)
+        create participant B as ServiceRequestBuilder
+        RS->>B: new ServiceRequestBuilder()
+        RS->>B: forCustomer(id), inCategory(id), describedAs(title, text),<br/>withUrgency(u), preferredAt(t), withBudget(b), at(district, address)
+        RS->>B: build()
+        B-->>RS: request = build(): ServiceRequest (status pending)
+        destroy B
+        RS-xB: «destroy» (builder no longer needed)
+        RS->>+RR: create(request): ServiceRequest
+        RS->>RR: addAttachment(attachment) × n
+        alt database error
+            RR-->>RS: PDOException
+            RS->>US: delete(stored paths)
+            RS-->>K: rethrow → 500 page
+        else saved
+            RR-->>-RS: request = findById(id): ServiceRequest
+            RS-->>-RC: request: ServiceRequest
+            RC-->>-K: redirect
+            K-->>Cu: 302 /customer/requests/{id} + flash "Request posted"
+        end
+    end

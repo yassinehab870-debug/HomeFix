@@ -19,7 +19,7 @@ import path from 'node:path';
 import puppeteer from 'puppeteer';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const docs = path.join(root, 'docs');
+const docs = path.join(root, '..', 'documentation');
 const pandoc = process.env.PANDOC || 'pandoc';
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const documents = [

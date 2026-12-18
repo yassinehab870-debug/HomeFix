@@ -70,8 +70,14 @@ final class CustomerModuleTest extends TestCase
     private function input(array $overrides = []): array
     {
         return $overrides + [
-            'title' => 'Leaking kitchen sink', 'category_id' => '1', 'urgency' => 'Today',
-            'description' => 'Water drips under the sink for two days now.', 'budget_egp' => '350', 'district' => '',
+            'title'            => 'Leaking kitchen sink',
+            'category_id'      => '1',
+            'urgency'          => 'Today',
+            'description'      => 'Water drips under the sink for two days now.',
+            'district'         => 'Maadi, Cairo',
+            'location_details' => 'Building 7, Floor 2',
+            'preferred_time'   => 'Evening',
+            'budget_egp'       => '350',
         ];
     }
 
@@ -119,16 +125,48 @@ final class CustomerModuleTest extends TestCase
 
     public function testCreatesPendingRequestWithStoredPhotos(): void
     {
-        $request = $this->requests->create($this->sara, $this->input(), $this->photos(2));
+        $request = $this->requests->create($this->sara, $this->input(['budget_egp' => '']), $this->photos(2));
 
         self::assertSame(RequestStatus::PENDING, $request->status());
-        self::assertSame(350.0, $request->budget());
-        self::assertNull($request->district(), 'Blank optional fields become NULL');
+        self::assertNull($request->budget(), 'Blank optional budget becomes NULL');
+        self::assertSame('Maadi, Cairo', $request->district());
+        self::assertSame('Building 7, Floor 2', $request->locationDetails());
+        self::assertSame('Evening', $request->preferredTime());
         self::assertCount(2, $request->attachments());
         foreach ($request->attachments() as $photo) {
             self::assertMatchesRegularExpression('/^[a-f0-9]{32}\.png$/', $photo->filePath());
             self::assertFileExists($this->uploadDir . DIRECTORY_SEPARATOR . $photo->filePath());
         }
+    }
+
+    public function testRejectsEmptyDistrictLocationDetailsAndPreferredTime(): void
+    {
+        try {
+            $this->requests->create($this->sara, $this->input([
+                'title'            => 'Kept request title',
+                'district'         => '   ',
+                'location_details' => '',
+                'preferred_time'   => '',
+            ]));
+            self::fail('Expected ValidationException');
+        } catch (ValidationException $e) {
+            $errors = $e->errors();
+            self::assertSame('Governorate / District is required.', $errors['district']);
+            self::assertSame('Exact address is required.', $errors['location_details']);
+            self::assertSame('Preferred time is required.', $errors['preferred_time']);
+            self::assertSame('Kept request title', $e->oldInput()['title']);
+            self::assertSame([], $this->requestRepo->rows);
+        }
+
+        $created = $this->requests->create($this->sara, $this->input());
+        $errors = $this->errorsOf(fn () => $this->requests->update($this->sara, (int) $created->id(), $this->input([
+            'district'         => '',
+            'location_details' => '',
+            'preferred_time'   => '',
+        ])));
+        self::assertSame('Governorate / District is required.', $errors['district']);
+        self::assertSame('Exact address is required.', $errors['location_details']);
+        self::assertSame('Preferred time is required.', $errors['preferred_time']);
     }
 
     public function testValidationMessages(): void

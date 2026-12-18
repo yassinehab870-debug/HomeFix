@@ -1,4 +1,4 @@
-// Cross-browser UI check for the Testing Document (docs/TESTING.md §7).
+// Cross-browser UI check for the Testing Document (docs/3-Testing/TESTING.docx §7).
 //
 //   node tools/browser-check.mjs [baseUrl]
 //
@@ -8,7 +8,7 @@
 //   - console errors and Content-Security-Policy violations,
 //   - that the front-end behaviours in js/app.js and js/home.js work.
 // Read-only: it signs in with the seed demo accounts and never submits a change.
-// Writes docs/test-results/browser-check.md.
+// Writes docs/3-Testing/test-results/browser-check.md.
 
 import puppeteer from 'puppeteer';
 import { writeFileSync, mkdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -162,7 +162,7 @@ md += '\n## Front-end behaviour\n\n| Behaviour | ' + ran.map(([n]) => n).join(' 
 for (const [name] of behaviours) {
     md += `| ${name} | ` + ran.map(([n]) => (behaviourRows.find((r) => r.browser === n && r.name === name)?.ok ? 'Pass' : '**Fail**')).join(' | ') + ' |\n';
 }
-mkdirSync(path.join(root, 'docs', 'test-results'), { recursive: true });
-writeFileSync(path.join(root, 'docs', 'test-results', 'browser-check.md'), md);
+mkdirSync(path.join(root, '..', 'documentation', '3-Testing', 'test-results'), { recursive: true });
+writeFileSync(path.join(root, '..', 'documentation', '3-Testing', 'test-results', 'browser-check.md'), md);
 console.log(failed === 0 ? 'All checks passed.' : `${failed} check(s) failed.`);
 process.exit(failed === 0 ? 0 : 1);
